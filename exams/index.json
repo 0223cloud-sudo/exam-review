@@ -2,9 +2,9 @@
  "check": {
   "v": 1,
   "iter": 200000,
-  "salt": "QzznxujHO1N6iadYb+6bmQ==",
-  "iv": "LUEagQ3OogOEL1wS",
-  "data": "bU+pEJBjegHOqrzsXYa9LixuuLU="
+  "salt": "/RJgEKvaPmLmLaoIrbuU6Q==",
+  "iv": "hcDTfe0r2nmCvuuq",
+  "data": "YGlxKXxrtjttCxubtHipArMWcuM="
  },
  "exams": [
   {
@@ -14,7 +14,7 @@
    "date": "2026-12-09",
    "total": 42,
    "ready": 42,
-   "hidden": true
+   "hidden": false
   },
   {
    "id": "2026-10-28-mock2",
@@ -23,15 +23,6 @@
    "date": "2026-10-28",
    "total": 42,
    "ready": 42,
-   "hidden": false
-  },
-  {
-   "id": "demo",
-   "title": "示範：一二冊平時複習考（4題）",
-   "subject": "國文",
-   "date": "2026-10-01",
-   "total": 42,
-   "ready": 4,
    "hidden": true
   }
  ]
