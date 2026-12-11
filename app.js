@@ -116,11 +116,30 @@ function studentApp(){
     const ready = Object.values(exam.questions).filter(isReady).length;
     $("esub").textContent = `${exam.subject || ""}．共 ${exam.total} 題．有講解 ${ready} 題`;
     $("toList").hidden = !!params.get("exam") && !document.referrer;
+    drawAnswers();
     drawGrid();
     $("home").hidden = false;
     if(q && isReady(exam.questions[q])) openQ(q);
   }
   $("toList").onclick = () => { stop(); $("home").hidden = true; $("list").hidden = false; };
+
+  // 對答案：列出每一題的正確答案（每份考試都自動有）
+  function drawAnswers(){
+    const box = $("ansList"); box.innerHTML = "";
+    const sections = exam.sections && exam.sections.length ? exam.sections : [{name:"", from:1, to:exam.total}];
+    for(const s of sections){
+      if(s.name){ const h = document.createElement("div"); h.className = "sec"; h.textContent = s.name; box.append(h); }
+      const grid = document.createElement("div"); grid.className = "agrid";
+      for(let n = s.from; n <= s.to; n++){
+        const q = exam.questions[n], c = document.createElement("div");
+        c.className = "acell";
+        c.innerHTML = `<span>${n}</span><b>${q && q.answer ? q.answer : "—"}</b>`;
+        grid.append(c);
+      }
+      box.append(grid);
+    }
+    $("ans").hidden = !Object.values(exam.questions).some(q => q.answer);
+  }
 
   function drawGrid(){
     const st = ls.get(stKey(), {});
