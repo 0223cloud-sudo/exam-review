@@ -109,6 +109,8 @@ window.CH_BOAT=async function(){
  for(const k in CL)R.spot({x:CL[k].x,y:CL[k].y,label:'調查・'+CLUE[k].n,when:()=>phase==='explore'&&!found[k],fn:async()=>{
    await R.talk(CLUE[k].lines);found[k]=1;R.chime();R.unspark(CL[k]);upd();if(Object.keys(found).length>=4){phase='wait';R.hold=true;climaxDone()}}});
  R.spot({x:su.x,y:su.y,label:'靠近他',when:()=>phase==='explore',fn:()=>R.talk([['','船頭坐著一個人，背對著甲板，一動也不動，望著黑黑的湖水。'],['我','……那個，請問……','me'],['','他沒有回頭。好像根本沒聽見。'],['我','（先看看這艘船上到底發生了什麼事吧。）','me']])});
+ // 2026-12-12 老師用 Gemini 做的太湖開場（img/taihu_open.mp4，原檔 taihu_open_src.mp4）：月夜湖面，鏡頭慢慢推近押解的官船
+ await R.clip('img/taihu_open.mp4',[[0.8,'元豐二年，秋夜。'],[3.8,'太湖上，一艘押解犯人的官船，正往京城開去。'],[7.2,'船上，有一個人，一夜沒睡。']],0);
  await R.fade(0,1800);
  await R.talk([['','……好冷。'],['','水聲。木頭被風吹得吱吱作響。'],['我','這裡是……哪裡？','me'],['我','我剛剛不是在房間裡滑手機嗎？','me'],['','手機沒有訊號，螢幕上的時間，停在 23:47。'],['我','（先四處看看吧。）','me']]);
  upd();R.hint('靠近發光的東西，按「調查」');R.lock=false;setTimeout(()=>R.hint(''),6000);

@@ -435,7 +435,10 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
    lp.type='lowpass';lp.frequency.value=700;g.gain.value=v/notes.length;o.connect(lp);lp.connect(g);send(g,bus,.4);o.start();nodes.push(o)})});return nodes}
  // 2026-12-11 老師用 Suno 生成的配樂（audio/*.mp3）：有檔案的情境就播檔案（循環），沒有的照舊用程式合成；讀不到檔案也退回合成
  const FILES={chibi:'audio/chibi.mp3',mirror:'audio/mirror.mp3',boat:'audio/boat.mp3',huang:'audio/huang.mp3',dawn:'audio/dawn.mp3',night:'audio/night.mp3',home:'audio/night.mp3',rain:'audio/rain.mp3',rain2:'audio/rain2.mp3',title:'audio/title.mp3',huang2:'audio/huang2.mp3',farm:'audio/farm.mp3',glory:'audio/glory.mp3',prison:'audio/prison.mp3',moon:'audio/moon.mp3',ding:'audio/ding.mp3'},BUF={};
- function loadBuf(name){if(BUF[name])return BUF[name];BUF[name]=fetch(FILES[name]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no)));return BUF[name]}
+ const RAW={};   // 原始音檔（壓縮過的 mp3，2～3MB）先下載好；解碼後的聲音很佔記憶體，只留正在播的那首
+ function fetchRaw(name){const src=FILES[name];if(!RAW[src])RAW[src]=fetch(src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});return RAW[src]}
+ function loadBuf(name){if(BUF[name])return BUF[name];for(const k in BUF)if(FILES[k]!==FILES[name])delete BUF[k];
+   BUF[name]=fetchRaw(name).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b.slice(0),ok,no)));BUF[name].catch(()=>{delete BUF[name]});return BUF[name]}
  function startFile(name){const bus=AC.createGain();bus.gain.value=.0001;bus.connect(out);const st={file:1,src:FILES[name],bus,pads:[]};
    loadBuf(name).then(buf=>{if(st.dead)return;const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bus);s.start();st.pads.push(s);
      const t=AC.currentTime;bus.gain.setValueAtTime(.0001,t);bus.gain.exponentialRampToValueAtTime(1.6,t+2)}).catch(()=>{if(st.dead||cur!==st)return;delete FILES[name];cur=start(name)});
@@ -461,7 +464,9 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  document.addEventListener('pointerdown',()=>{if(want){const w=want;want=null;R.music(w)}},true);
  R.musicNow=()=>curName;
  R.musicDuck=function(k){if(!AC||!out)return;duck=k;const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(on?.5*k:0,t+1.5)};
- R.music=function(name){if(name===curName)return;if(!window.__AC&&!AC){want=name;return}if(!ctx())return;curName=name;if(AC.state==='suspended')AC.resume();
+ let pre=0;   // 2026-12-12 老師：開頭房間的音樂好像沒有 → 音檔要整個下載完才會開始播，房間那段太短就沒聽到。第一次有聲音時就在背景先把接下來的配樂依序下載好
+ const preload=()=>{if(pre)return;pre=1;setTimeout(()=>{['title','night','boat','glory','mirror','prison','huang','ding'].reduce((p,n)=>p.then(()=>FILES[n]?fetchRaw(n).catch(()=>{}):0),Promise.resolve())},300)};
+ R.music=function(name){if(name===curName)return;if(!window.__AC&&!AC){want=name;return}if(!ctx())return;preload();curName=name;if(AC.state==='suspended')AC.resume();
    if(cur&&cur.file&&cur.src===FILES[name])return;   // 同一個音檔（深夜房間 night／home）就繼續播，不重來
    if(cur){stop(cur);cur=null}if(name&&M[name])cur=start(name);if(!tid)tid=setInterval(tick,100);if(btn)btn.style.display='block'};
  R.musicOn=function(v){on=v;if(btn)btn.textContent=on?'🎵 音樂：開':'🔇 音樂：關';if(out){const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(on?.5*duck:0,t,.3)}};
@@ -494,11 +499,11 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
     const main=btns.filter(b=>!b.closest('.qo,.pops,.ops,.ml,.mr,.menu')&&!/pvback|pvclose|pbclose|pextra|pvreplay/.test(b.className));
     const b=main[main.length-1];if(b){e.preventDefault();b.click()}}
   if(e.key==='Escape'){const c=T.querySelector('.pvback,.pbclose,.pvclose');if(c)c.click()}});
- // 手機直拿：提醒橫過來（可以按「直接玩」不理它）
+ // 手機、平板直拿：提醒橫過來（可以按「直接玩」不理它；2026-12-12 平板直拿也提醒）
  let dismissed=false;
- const rot=document.createElement('div');rot.id='rotate';rot.innerHTML='<div class="rbox"><div class="ricon">📱↻</div><p>把手機<b>橫過來</b>玩，畫面會大很多。</p><button>直接玩</button></div>';
+ const rot=document.createElement('div');rot.id='rotate';rot.innerHTML='<div class="rbox"><div class="ricon">📱↻</div><p>把手機或平板<b>橫過來</b>玩，畫面會大很多。</p><button>直接玩</button></div>';
  rot.querySelector('button').onclick=e=>{e.stopPropagation();dismissed=true;chk()};
- const chk=()=>{const portrait=innerHeight>innerWidth*1.15&&innerWidth<820&&matchMedia('(pointer:coarse)').matches;rot.style.display=portrait&&!dismissed?'flex':'none'};
+ const chk=()=>{const portrait=innerHeight>innerWidth*1.15&&innerWidth<1100&&matchMedia('(pointer:coarse)').matches;rot.style.display=portrait&&!dismissed?'flex':'none'};
  const add=()=>{document.body.appendChild(rot);chk()};if(document.body)add();else addEventListener('DOMContentLoaded',add);
  addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,300));
  // 全螢幕（iPhone 的 Safari 不支援，就不顯示）
