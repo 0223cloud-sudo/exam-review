@@ -76,16 +76,25 @@ function mapScene(at){
   refresh();bag();return su}
 function npcPose(N,dx,mv){if(dx)N.flip=dx<0;N.ph=mv?N.ph+.35:0;N.e.dy=mv?-Math.abs(Math.sin(N.ph))*5:0;
   N.img.style.transform=(N.flip?'scaleX(-1) ':'')+(N.base||'');R.put(N.e);N.sp.forEach(s=>{s.x=N.e.x;s.y=N.e.y})}
+/* 2026-12-12 老師：城裡的人站著時也要「晃來晃去」：輕輕左右搖、呼吸起伏；醉漢晃得比較大 */
+function npcIdle(N,k){N.ip=(N.ip||Math.random()*6)+.06;N.img.style.transformOrigin='50% 100%';
+  const amp=k==='drunk'?4.5:1.8,rot=Math.sin(N.ip)*amp;N.e.dy=-Math.abs(Math.sin(N.ip*.5))*1.6;
+  N.img.style.transform=(N.flip?'scaleX(-1) ':'')+(N.base||'')+` rotate(${rot.toFixed(2)}deg)`;R.put(N.e)}
 const ROAM=[[250,250],[470,365],[600,200],[700,390],[880,330],[1000,180],[1120,280],[1250,420],[1450,450],[1050,600],[1260,640],[690,585],[300,470],[560,520],[150,520],[820,500]];   // 2026-12-11 老師第 57 項：整張黃州地圖（避開右上池塘）
 function wander(){const tick=()=>{if(!document.getElementById('hmap')||!G.npc)return;
   for(const k in G.npc){const N=G.npc[k];if(!N.e.el.isConnected)continue;
-    const busy=N.stop||R.lock||(N.still&&N.still())||(R.me&&Math.hypot(R.me.x-N.e.x,R.me.y-N.e.y)<150);
-    if(busy){if(N.e.dy)npcPose(N,0,false);continue}
+    const busy=N.stop||R.lock||(N.still&&N.still())||(R.me&&Math.hypot(R.me.x-N.e.x,R.me.y-N.e.y)<95);   // 2026-12-12 原本 150：玩家一出場就站在漁夫、醉漢旁邊，他們整場不動
+    if(busy){if(N.still&&N.still()){if(N.e.dy)npcPose(N,0,false)}else if(!N.stop)npcIdle(N,k);continue}   // 醉漢睡著時不晃
     const dx=N.tx-N.e.x,dy=N.ty-N.e.y,d=Math.hypot(dx,dy);
-    if(d<3){if((N.wait-=.05)<=0){N.wait=1.5+Math.random()*3;
+    if(d<3){if((N.wait-=.05)<=0){N.wait=.8+Math.random()*2;
         // 2026-12-11 老師第 44 項：剛到黃州（三個人都還沒遇到）只在原地附近；之後會走到定惠院、東坡、沙湖道、江邊一帶
+        // 2026-12-12：剛到黃州時也會走到附近（離家 320 以內）的地方，範圍加大，停得短一點
         if(done()>=1&&Math.random()<.75){const a=ROAM[Math.floor(Math.random()*ROAM.length)];N.ax=a[0];N.ay=a[1]}
-        const ax=N.ax||N.hx,ay=N.ay||N.hy;N.tx=ax+(Math.random()*2-1)*80;N.ty=ay+(Math.random()*2-1)*22}if(N.e.dy)npcPose(N,0,false);continue}
+        else if(!G[k]&&done()===0&&k!=='kid'){N.ax=0;N.ay=0;N.tx=N.hx+(Math.random()*2-1)*55;N.ty=N.hy+(Math.random()*2-1)*14;npcIdle(N,k);continue}   // 還沒遇到的人留在路上，劇情一定會遇到
+        else if(Math.random()<.5){const near=ROAM.filter(a=>Math.hypot(a[0]-N.hx,a[1]-N.hy)<320);if(near.length){const a=near[Math.floor(Math.random()*near.length)];N.ax=a[0];N.ay=a[1]}}
+        else{N.ax=0;N.ay=0}
+        if(Math.random()<.35)N.flip=!N.flip;   // 東張西望
+        const ax=N.ax||N.hx,ay=N.ay||N.hy;N.tx=ax+(Math.random()*2-1)*130;N.ty=ay+(Math.random()*2-1)*34}npcIdle(N,k);continue}
     const sp=Math.min(d,N.ax?3:2.2);N.e.x+=dx/d*sp;N.e.y+=dy/d*sp;npcPose(N,dx,true)}
   setTimeout(tick,50)};tick()}
 /* 某個城裡的人走到 (x,y)（劇情用） */

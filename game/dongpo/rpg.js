@@ -428,7 +428,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  function pad(bus,notes,v){const nodes=[];notes.forEach(m=>{[-4,4].forEach(dt=>{const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='triangle';o.frequency.value=hz(m);o.detune.value=dt;
    lp.type='lowpass';lp.frequency.value=700;g.gain.value=v/notes.length;o.connect(lp);lp.connect(g);send(g,bus,.4);o.start();nodes.push(o)})});return nodes}
  // 2026-12-11 老師用 Suno 生成的配樂（audio/*.mp3）：有檔案的情境就播檔案（循環），沒有的照舊用程式合成；讀不到檔案也退回合成
- const FILES={chibi:'audio/chibi.mp3',mirror:'audio/mirror.mp3',boat:'audio/boat.mp3',huang:'audio/huang.mp3',dawn:'audio/dawn.mp3',night:'audio/night.mp3',home:'audio/night.mp3',rain:'audio/rain.mp3',rain2:'audio/rain2.mp3',title:'audio/title.mp3',huang2:'audio/huang2.mp3',farm:'audio/farm.mp3',glory:'audio/glory.mp3',memory:'audio/memory.mp3'},BUF={};
+ const FILES={chibi:'audio/chibi.mp3',mirror:'audio/mirror.mp3',boat:'audio/boat.mp3',huang:'audio/huang.mp3',dawn:'audio/dawn.mp3',night:'audio/night.mp3',home:'audio/night.mp3',rain:'audio/rain.mp3',rain2:'audio/rain2.mp3',title:'audio/title.mp3',huang2:'audio/huang2.mp3',farm:'audio/farm.mp3',glory:'audio/glory.mp3',memory:'audio/memory.mp3',prison:'audio/prison.mp3'},BUF={};
  function loadBuf(name){if(BUF[name])return BUF[name];BUF[name]=fetch(FILES[name]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no)));return BUF[name]}
  function startFile(name){const bus=AC.createGain();bus.gain.value=.0001;bus.connect(out);const st={file:1,src:FILES[name],bus,pads:[]};
    loadBuf(name).then(buf=>{if(st.dead)return;const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bus);s.start();st.pads.push(s);
