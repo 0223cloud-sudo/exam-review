@@ -576,3 +576,15 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
  .pp .ppaper{gap:calc(1.6vh / var(--z,1));padding:calc(2.4vh / var(--z,1)) calc(2vh / var(--z,1))}
  .pp .plines{gap:calc(1.2vh / var(--z,1))}
 }
+/* 2026-12-12 封面：赤壁月夜影片當背景、標題《蘇軾的千年已讀》 */
+.scr.cover{background:#05070d;isolation:isolate}
+.scr.cover .covbg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.scr.cover::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.15) 0%,rgba(5,7,13,.35) 40%,rgba(5,7,13,.72) 100%)}
+.scr.cover h1.covt{font-size:64px;letter-spacing:10px;margin:3vh 0 14px;color:#fff6dc;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;text-shadow:0 2px 6px #000,0 0 26px rgba(0,0,0,.8),0 0 40px rgba(255,236,190,.35);animation:covin 2.6s ease both;text-align:center}
+.scr.cover h1.covt small{display:block;font-size:26px;letter-spacing:8px;margin-top:10px;color:#e8d9b4;font-weight:normal}
+@keyframes covin{from{opacity:0;filter:blur(6px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
+.scr.cover>p,.scr.cover .howto,.scr.cover>div:not(.menu):not(.gsel){text-shadow:0 1px 4px #000}
+.scr.cover .menu button{background:rgba(12,14,22,.78)}
+@media (max-height:600px){.scr.cover h1.covt{font-size:40px;margin-top:1vh}.scr.cover h1.covt small{font-size:18px}}
+@media (max-height:430px),(max-width:760px){.scr>.covbg{zoom:1!important}}
+@media (max-height:300px){.scr.cover .howto{display:none}}
