@@ -392,7 +392,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
   boat:{root:50,sc:'yu',bpm:52,ins:'pl',den:.26,step:2,lo:-2,hi:7,pad:[38,45],pv:.07,fl:.08,vol:.9},      // 太湖夜船：絕望、冷
   prison:{root:52,sc:'yu',bpm:44,ins:'bell',den:.14,step:2,lo:-3,hi:5,pad:[28,35],pv:.08,drum:[.6,0,.35,0,0,0,0,0,0,0,0,0,0,0,0,0],vol:.85}, // 大牢：壓迫、心跳
   huang:{root:50,sc:'shang',bpm:64,ins:'pl',den:.4,step:1,lo:0,hi:9,pad:[38,45],pv:.05,vol:.85},          // 黃州地圖：荒涼但溫和
-  ding:{root:57,sc:'yu',bpm:48,ins:'fl',den:.22,step:2,lo:2,hi:11,pad:[45,52],pv:.045,pl:.12,vol:.85},    // 定惠院：孤鴻、寂寞沙洲冷
+  ding:{root:57,sc:'yu',bpm:48,ins:'fl',den:.3,step:2,lo:2,hi:9,pad:[45,52,57],pv:.075,pl:.12,vol:.85,lv:.55,norest:1},   // 2026-12-12 老師：定惠院音樂忽大忽小 → 笛聲調小、背景加厚、不要長時間留白    // 定惠院：孤鴻、寂寞沙洲冷
   farm:{root:55,sc:'gong',bpm:84,ins:'pl',den:.6,step:1,lo:0,hi:9,pad:[43,50],pv:.05,drum:[.5,0,0,0,.35,0,0,0,.5,0,0,0,.35,0,0,0],vol:.85}, // 東坡：踏實、溫暖、有希望
   rain:{root:52,sc:'yu',bpm:72,ins:'pl',den:.55,step:1,lo:-2,hi:7,pad:[40,47],pv:.06,vol:.8},             // 沙湖道雨中：從容慢走
   rain2:{root:53,sc:'gong',bpm:66,ins:'pl',den:.45,step:1,lo:2,hi:11,pad:[41,48,57],pv:.05,fl:.18,vol:.85}, // 雨停：也無風雨也無晴
@@ -428,7 +428,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  function pad(bus,notes,v){const nodes=[];notes.forEach(m=>{[-4,4].forEach(dt=>{const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='triangle';o.frequency.value=hz(m);o.detune.value=dt;
    lp.type='lowpass';lp.frequency.value=700;g.gain.value=v/notes.length;o.connect(lp);lp.connect(g);send(g,bus,.4);o.start();nodes.push(o)})});return nodes}
  // 2026-12-11 老師用 Suno 生成的配樂（audio/*.mp3）：有檔案的情境就播檔案（循環），沒有的照舊用程式合成；讀不到檔案也退回合成
- const FILES={chibi:'audio/chibi.mp3',mirror:'audio/mirror.mp3',boat:'audio/boat.mp3',huang:'audio/huang.mp3',dawn:'audio/dawn.mp3',night:'audio/night.mp3',home:'audio/night.mp3',rain:'audio/rain.mp3',rain2:'audio/rain2.mp3',title:'audio/title.mp3',huang2:'audio/huang2.mp3',farm:'audio/farm.mp3',glory:'audio/glory.mp3',memory:'audio/memory.mp3',prison:'audio/prison.mp3'},BUF={};
+ const FILES={chibi:'audio/chibi.mp3',mirror:'audio/mirror.mp3',boat:'audio/boat.mp3',huang:'audio/huang.mp3',dawn:'audio/dawn.mp3',night:'audio/night.mp3',home:'audio/night.mp3',rain:'audio/rain.mp3',rain2:'audio/rain2.mp3',title:'audio/title.mp3',huang2:'audio/huang2.mp3',farm:'audio/farm.mp3',glory:'audio/glory.mp3',memory:'audio/memory.mp3',prison:'audio/prison.mp3',moon:'audio/moon.mp3'},BUF={};
  function loadBuf(name){if(BUF[name])return BUF[name];BUF[name]=fetch(FILES[name]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no)));return BUF[name]}
  function startFile(name){const bus=AC.createGain();bus.gain.value=.0001;bus.connect(out);const st={file:1,src:FILES[name],bus,pads:[]};
    loadBuf(name).then(buf=>{if(st.dead)return;const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bus);s.start();st.pads.push(s);
@@ -442,10 +442,10 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  function tick(){if(!cur||!AC||cur.file)return;const st=cur,c=st.c,e8=60/c.bpm/2;
   while(st.t<AC.currentTime+.4){const t=st.t,k=st.n%16;
    if(c.drum&&c.drum[k])I.drum(st.bus,t,c.drum[k],c.big);
-   if(st.n%16===0&&Math.random()<.25)st.rest=4;   // 樂句之間留白
+   if(!c.norest&&st.n%16===0&&Math.random()<.25)st.rest=4;   // 樂句之間留白
    if(st.rest>0)st.rest--;
    else if(k%c.step===0&&Math.random()<c.den){const r=Math.random();st.idx+=r<.35?-1:r<.7?1:r<.8?-2:r<.9?2:0;
-     if(st.idx<st.lo)st.idx=st.lo+1;if(st.idx>st.hi)st.idx=st.hi-1;const f=hz(st.notes[st.idx]),v=.13*(k%4===0?1:.75)*(.85+Math.random()*.3);
+     if(st.idx<st.lo)st.idx=st.lo+1;if(st.idx>st.hi)st.idx=st.hi-1;const f=hz(st.notes[st.idx]),v=.13*(c.lv||1)*(k%4===0?1:.75)*(.85+Math.random()*.3);
      if(c.ins==='fl')I.fl(st.bus,f,t,v*.9,e8*c.step*(2+Math.floor(Math.random()*3)));else I[c.ins](st.bus,f,t,v);
      if(c.pl&&Math.random()<c.pl*3)I.pl(st.bus,hz(st.notes[Math.max(st.lo,st.idx-5)]),t,v*.6);
      if(c.fl&&k%8===0&&Math.random()<c.fl*3)I.fl(st.bus,hz(st.notes[Math.min(st.hi+3,st.idx+5)]),t,v*.5,e8*8)}
