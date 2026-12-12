@@ -60,6 +60,84 @@ function stroll(su,hm,path,lines){
     if(done){me.fw=null;me.dir=Math.abs(dvx)>Math.abs(dvy)?(dvx<0?'l':'r'):(dvy<0?'u':'d');res();return}
     me.fw=[dvx,dvy];requestAnimationFrame(f)})(last)});
   return Promise.all([walkP,lines?R.talk(lines):0])}
+/* 2026-12-12 老師：突圍卡改版（2～7）＋保存
+   ・照作文四段排：我的烏臺詩案／我的黃州（＋那碗熱湯）／我的赤壁（轉念公式）／我的成熟微光（先選再寫）
+   ・蘇軾給我的一句話：五首挑一句
+   ・自動存在這台平板（localStorage dongpo_card，不上傳）；選單也能再打開來寫
+   ・「做成卡片」：畫成一張直式宣紙圖，長按可存到相簿 */
+const BK_KEY='dongpo_card';
+const BK_WK=[['〈答李端叔書〉','輒自喜漸不為人識'],['〈卜算子〉','揀盡寒枝不肯棲，寂寞沙洲冷'],['〈定風波〉','回首向來蕭瑟處，歸去，也無風雨也無晴'],['〈記承天寺夜遊〉','但少閑人如吾兩人者耳'],['〈念奴嬌〉','人生如夢，一尊還酹江月']];
+const BK_MAT=['從容','淡漠','厚實'];
+const bkLoad=()=>{try{return JSON.parse(localStorage.getItem(BK_KEY)||'{}')}catch(e){return {}}};
+const bkSave=o=>{try{localStorage.setItem(BK_KEY,JSON.stringify(o))}catch(e){}};
+R.breakCard=breakCard;
+function breakCard(){return new Promise(done=>{
+  const D=Object.assign({keep:R.keep||'',quote:-1},bkLoad());
+  const esc=t=>String(t==null?'':t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  const ta=(k,rows,ph)=>`<textarea data-k="${k}" rows="${rows}" placeholder="${ph}">${esc(D[k])}</textarea>`;
+  const inp=(k,ph,w)=>`<input data-k="${k}" placeholder="${ph}" value="${esc(D[k])}" style="width:${w}">`;
+  const words=(R.words||[]).map(w=>esc(w.ret)).join('<br>');
+  const s=document.createElement('div');s.className='scr bkscr';
+  s.innerHTML=`<h1>我的突圍卡</h1><p class="bknote">寫的字會<b>自動存在這台平板</b>，不會上傳。只寫稱呼，不寫名字。寫不出來可以先空著，作文課再從選單打開來寫。</p>
+  <div class="card bk">
+   <h3>蘇軾給我的一句話 <small>挑一句最打動你的</small></h3>
+   <div class="bkq">${BK_WK.map((w,i)=>`<button data-q="${i}" class="${D.quote==i?'on':''}">${w[1]}<small>${w[0]}</small></button>`).join('')}</div>
+   <h3>一、我的烏臺詩案 <small>遇到了什麼事</small></h3>${ta('wu',3,'我曾經被誤會、被曲解，或覺得撐不下去的一次經驗……')}
+   <h3>二、我的黃州 <small>那時候的心情</small></h3>${ta('huang',3,'那段時間，我覺得……')}
+   <p class="bksub">🍲 我的那碗熱湯：那時候，是誰、或是什麼接住了我？</p>${ta('soup',2,'一句話、一個人、一碗湯、一隻貓都算')}
+   <h3>三、我的赤壁 <small>怎麼轉念</small></h3>
+   <p class="bkf">雖然這件事讓我感到 ${inp('feel','難過、委屈……','9em')}，<br>但它讓我提早發現了 ${inp('ability','分辨真朋友、自己撐住……','13em')} 的能力。</p>
+   ${words?`<details><summary>想不出來？看看這一路你對蘇軾說過的話</summary><div class="bkw">${words}</div></details>`:''}
+   <h3>四、我的成熟微光 <small>先選一個，再寫</small></h3>
+   <div class="bkm">${BK_MAT.map(m=>`<button data-m="${m}" class="${D.mat2===m?'on':''}">${m}</button>`).join('')}${inp('mat2x','或自己寫','6em')}</div>
+   <p class="bkf">成熟，是一種 ${inp('mat1','在＿＿的時候，不＿＿','14em')} 的 <b class="bkmv">${esc(D.mat2x||D.mat2||'＿＿')}</b>。</p>
+   <details><summary>看看仿寫例句</summary><div class="bkw">成熟是一種不理會背後竊竊私語的微笑。（從容）<br>成熟是一種面對誤解時，不急著大聲辯解的淡漠。（淡漠）<br>成熟是一種考砸了，還能拍拍灰塵繼續訂正的厚實。（厚實）</div></details>
+   <h3>我想留給自己的話</h3>${ta('keep',2,'')}
+  </div>
+  <div class="bkbtns"><button class="bkimg">🖼 做成卡片（可存到相簿）</button><button class="bkok">完成</button></div><p class="bksaved"></p>`;
+  document.body.appendChild(s);
+  const saved=s.querySelector('.bksaved');let tm;
+  const put=()=>{bkSave(D);saved.textContent='✓ 已自動存在這台平板';clearTimeout(tm);tm=setTimeout(()=>saved.textContent='',1800)};
+  const mv=()=>{s.querySelector('.bkmv').textContent=D.mat2x||D.mat2||'＿＿'};
+  s.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{D[e.dataset.k]=e.value;if(e.dataset.k==='mat2x')mv();put()});
+  s.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{D.quote=+b.dataset.q;s.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('on',x===b));put()});
+  s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{D.mat2=b.dataset.m;D.mat2x='';s.querySelector('[data-k=mat2x]').value='';s.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));mv();put()});
+  s.querySelector('.bkimg').onclick=()=>bkImage(D);
+  s.querySelector('.bkok').onclick=()=>{bkSave(D);s.remove();done()};
+  if(window.AUTO)setTimeout(()=>{bkSave(D);s.remove();done()},20)})}
+/* 畫成直式宣紙卡片（1080×自動高度），顯示成圖片：iPad 長按 →「加入照片」；電腦按下載 */
+function bkImage(D){
+  const W=1080,P=90,FT='"Kaiti TC","STKaiti","BiauKai","DFKai-SB","標楷體","KaiTi","Noto Serif TC",serif';
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  const wrap=(t,size,maxW)=>{x.font=`${size}px ${FT}`;const out=[];String(t||'').split('\n').forEach(par=>{let line='';for(const ch of par){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}out.push(line)});return out};
+  const blocks=[];const q=BK_WK[D.quote];
+  if(q)blocks.push(['quote',q]);
+  const mat=D.mat2x||D.mat2||'＿＿';
+  blocks.push(['h','一、我的烏臺詩案'],['t',D.wu||'（還沒寫）'],['h','二、我的黃州'],['t',D.huang||'（還沒寫）'],['s','我的那碗熱湯：'+(D.soup||'＿＿')],
+    ['h','三、我的赤壁'],['t',`雖然這件事讓我感到「${D.feel||'＿＿'}」，但它讓我提早發現了「${D.ability||'＿＿'}」的能力。`],
+    ['h','四、我的成熟微光'],['t',`成熟，是一種${D.mat1||'＿＿'}的${mat}。`]);
+  if(D.keep)blocks.push(['h','留給自己的話'],['t',D.keep]);
+  // 先量高度
+  const lay=[];let y=250;
+  for(const [k,v] of blocks){if(k==='quote'){const L=wrap(v[1],50,W-2*P-40);lay.push([k,L,y,v[0]]);y+=L.length*72+80}
+    else if(k==='h'){y+=24;lay.push([k,v,y]);y+=62}else{const sz=k==='s'?32:36,L=wrap(v,sz,W-2*P);lay.push([k,L,y,sz]);y+=L.length*sz*1.55+10}}
+  const H=Math.max(1350,y+190);c.width=W;c.height=H;
+  // 宣紙底
+  x.fillStyle='#f2e8d2';x.fillRect(0,0,W,H);
+  for(let i=0;i<2600;i++){x.fillStyle=`rgba(${120+Math.random()*60|0},${100+Math.random()*40|0},60,${Math.random()*.05})`;x.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*3,1+Math.random()*3)}
+  x.strokeStyle='rgba(140,40,26,.55)';x.lineWidth=3;x.strokeRect(40,40,W-80,H-80);x.lineWidth=1;x.strokeRect(52,52,W-104,H-104);
+  x.textBaseline='top';x.fillStyle='#2b2116';x.font=`bold 64px ${FT}`;x.textAlign='center';x.fillText('我的突圍卡',W/2,100);
+  x.font=`30px ${FT}`;x.fillStyle='#7a5a3a';x.fillText('他的黃州，你的突圍',W/2,180);x.textAlign='left';
+  for(const [k,L,yy,sz] of lay){
+    if(k==='quote'){x.fillStyle='rgba(140,40,26,.08)';x.fillRect(P-10,yy-20,W-2*P+20,L.length*72+50);x.fillStyle='#8a2a1a';x.font=`50px ${FT}`;L.forEach((l,i)=>x.fillText(l,P+20,yy+i*72));x.font=`28px ${FT}`;x.fillStyle='#7a5a3a';x.textAlign='right';x.fillText('—— 蘇軾'+sz,W-P,yy+L.length*72);x.textAlign='left'}
+    else if(k==='h'){x.fillStyle='#8a2a1a';x.font=`bold 40px ${FT}`;x.fillText(L,P,yy)}
+    else{x.fillStyle='#2b2116';x.font=`${sz}px ${FT}`;L.forEach((l,i)=>x.fillText(l,P+(k==='s'?20:0),yy+i*sz*1.55))}}
+  // 落款＋印章
+  x.font=`28px ${FT}`;x.fillStyle='#7a5a3a';x.textAlign='right';x.fillText('〈蘇軾的千年已讀〉',W-P-110,H-150);
+  x.fillStyle='#b23a26';x.fillRect(W-P-90,H-190,80,80);x.fillStyle='#f2e8d2';x.font=`bold 30px ${FT}`;x.textAlign='center';x.fillText('突',W-P-66,H-180);x.fillText('圍',W-P-34,H-146);x.textAlign='left';
+  const url=c.toDataURL('image/jpeg',.9);
+  const o=R.overlay(`<div class="bkpic"><p>📱 平板／手機：<b>長按圖片</b> →「加入照片」，就存到相簿了。<br>💻 電腦：按下面的「下載」。</p><img src="${url}" alt="我的突圍卡"><div><a class="btn" href="${url}" download="我的突圍卡.jpg">下載</a> <button>關閉</button></div></div>`,'bkov');
+  o.querySelector('button').onclick=()=>o.remove()}
 /* 2026-12-12 隱藏結局（老師的 Gemini 影片 img/egg_end.mp4）：書桌上的宣紙被風吹起又落下，金色光點飄過，紙上慢慢浮出蘇軾的字 */
 R.eggEnding=()=>eggEnding();
 function eggEnding(){return new Promise(done=>{if(R.musicDuck)R.musicDuck(.6);
@@ -268,15 +346,6 @@ window.CH_END=async function(){R.calm=true;R.FACES['su+']='img/su_face.jpg';R.mu
   await R.card(`<h1>這一路，你做到了</h1>
    <div class="card"><p><b>你陪他寫下的詩稿</b></p><p>〈答李端叔書〉：閉塞、害怕<br>〈卜算子〉：孤獨、驚恐<br>〈定風波〉：轉念<br>〈記承天寺夜遊〉：有伴<br>〈念奴嬌・赤壁懷古〉：超越</p><p>連起來，就是他一步一步走出來的路。</p></div>
    <div class="wronglist">${W.length?`<h2>再看一次（${W.length} 題）</h2>`+W.map(w=>`<div class="w">${w.q}<br>你選：${w.mine}<br><b>正確：${w.right}</b><br>${w.why||''}${w.src?`<br><small>出處：${w.src}</small>`:''}</div>`).join(''):'<h2>全部答對！</h2><p>這一路的詩，你都讀懂了。</p>'}</div>`,'我的突圍卡（接作文）');
-  // 突圍卡（接作文）：我的困境／我對蘇軾說的話／蘇軾的回應／我想留給自己的話
-  const WK=[['〈答李端叔書〉','輒自喜漸不為人識'],['〈卜算子〉','揀盡寒枝不肯棲，寂寞沙洲冷'],['〈定風波〉','回首向來蕭瑟處，歸去，也無風雨也無晴'],['〈念奴嬌〉','人生如夢，一尊還酹江月'],['〈記承天寺夜遊〉','但少閑人如吾兩人者耳']];
-  const esc=t=>String(t).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
-  await R.card(`<h1>我的突圍卡</h1><p style="font-size:19px">寫在這裡的字，只留在這台平板，不會上傳。只寫稱呼，不寫名字。寫不出來可以先空著，作文課再寫。</p>
-   <div class="card tcard" style="width:min(820px,92vw);text-align:left;font-size:20px;line-height:1.7">
-   <p><b>1. 我的困境（我的「烏臺詩案」）</b><br><small>我曾經被誤會、被曲解，或覺得撐不下去的一次經驗。</small></p><textarea rows="3" style="width:100%;font-size:18px"></textarea>
-   <p><b>2. 我對蘇軾說的話</b></p><div style="background:rgba(255,255,255,.06);padding:6px 12px;border-radius:8px">${R.words.map(w=>esc(w.ret)).join('<br>')||'（這一路你說過的話）'}</div>
-   <p><b>3. 蘇軾的回應</b><br><small>他聽了你的話，寫出了這些作品。</small></p><div style="background:rgba(255,255,255,.06);padding:6px 12px;border-radius:8px">${WK.map(w=>w[0]+'：'+w[1]).join('<br>')}</div>
-   <p><b>4. 我想留給自己的話</b></p><textarea rows="2" style="width:100%;font-size:18px">${esc(R.keep||'')}</textarea>
-   <p><b>5. 寫作提示</b>：我的「黃州」是＿＿＿；我的「赤壁」是＿＿＿；成熟，是一種＿＿＿。</p></div>`,'完成');
+  await breakCard();   // 突圍卡（接作文），2026-12-12 改版
 };
 })();
