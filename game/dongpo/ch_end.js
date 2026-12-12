@@ -39,8 +39,20 @@ async function waterGame(){
   await R.talk([['我','可是你看，「水」裡還有水草，一條一條的，在晃耶。','me?']]);
   await tapSpot(760,500,'點一下「水」裡的水草');
   await R.talk([['','你順著「水草」抬起頭——'],['我','原來是竹子和柏樹的影子！','me'],['張懷民','風一吹，影子就在月光裡晃，像水草在水裡漂一樣。','懷'],['蘇軾','好。這一句，我知道怎麼寫了。','su+']])}
+/* 2026-12-12 老師：承天寺要有「散步」的感覺——張懷民和蘇軾並肩走，在庭院裡來回走一走，再摸水
+   張懷民跟在蘇軾身旁（和走路方向垂直的那一邊），慢慢跟上 */
+function pairWalk(su,hm){let on=1,last=performance.now(),ox=0,oy=1,ph=0;const wk=hm.el.querySelector('.wk');
+  (function f(t){if(!on)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+    const mx=R.me.x-su.x,my=R.me.y-su.y,d=Math.hypot(mx,my);
+    if(d>20){let px=-my/d,py=mx/d;if(py<0||(Math.abs(py)<.3&&px<0)){px=-px;py=-py}const k=Math.min(1,dt*1.5);ox+=(px-ox)*k;oy+=(py-oy)*k}
+    const tx=su.x+ox*96,ty=su.y+oy*56,dx=tx-hm.x,dy=ty-hm.y,dd=Math.hypot(dx,dy);
+    if(dd>(hm.moving?2:12)){const sp=Math.min(dd,(R.speed||230)*1.05*dt);hm.x+=dx/dd*sp;hm.y+=dy/dd*sp;ph+=dt*11;if(wk)R.wstep(hm,wk,dx,dy,true,ph);hm.moving=1}
+    else if(hm.moving){hm.moving=0;hm.dir=Math.abs(mx)>Math.abs(my)?(mx<0?'l':'r'):(my<0?'u':'d');if(wk)R.wstep(hm,wk,0,0,false,0)}
+    hm.el.style.transform=`translate(${hm.x-80}px,${hm.y-210}px)`;hm.el.style.zIndex=Math.round(hm.y);
+    requestAnimationFrame(f)})(last);
+  return()=>{on=0}}
 async function moon(){
-  R.stage2('huang_moon',[[560,420],[1300,370],[1400,470],[1420,540],[1330,680],[1180,880],[100,880],[60,620],[480,570]],[700,840],[600,780],{night:1,block:[[1350,560,60]],extra:'<video id="moonv" src="img/moon_sway.mp4" poster="img/moon_sway.jpg" muted loop playsinline preload="auto" style="position:absolute;left:0;top:0;width:1600px;height:900px;object-fit:cover"></video><div class="mwater" id="mwater"></div>'});   // 2026-12-11 老師：竹柏影一開始不動，出現「積水」時才晃（img/moon_sway.mp4）
+  const su=R.stage2('huang_moon',[[560,420],[1300,370],[1400,470],[1420,540],[1330,680],[1180,880],[100,880],[60,620],[480,570]],[700,840],[600,780],{night:1,block:[[1350,560,60]],extra:'<video id="moonv" src="img/moon_sway.mp4" poster="img/moon_sway.jpg" muted loop playsinline preload="auto" style="position:absolute;left:0;top:0;width:1600px;height:900px;object-fit:cover"></video><div class="mwater" id="mwater"></div>'});   // 2026-12-11 老師：竹柏影一開始不動，出現「積水」時才晃（img/moon_sway.mp4）
   await R.fade(0,900);
   const hm=R.ent(1180,460,R.wsheet('img/huai_walk.webp',160,210),{w:160,h:210,shadow:false});
   await R.talk([['','承天寺的庭院，靜悄悄的。'],['蘇軾','這麼晚了，懷民應該睡了吧……','su+']]);
@@ -52,10 +64,16 @@ async function moon(){
     R.hold=false;R.lock=false;if(window.AUTO)setTimeout(()=>{R.me.x=hm.x-140;R.me.y=hm.y+60},300)});
   R.hold=false;R.lock=true;R.stop();R.face('r');
   await R.walkTo(hm,hm.x-40,hm.y+40,700);
-  await R.talk([['張懷民','子瞻？這麼晚了……我也還沒睡。','懷'],['','兩個人相視一笑，一起在庭院裡慢慢走。']]);
+  await R.talk([['張懷民','子瞻？這麼晚了……我也還沒睡。','懷'],['蘇軾','月色這麼好，睡了可惜。走，我們在庭院裡走走。','su+'],['','兩個人相視一笑，並肩慢慢走。']]);
+  const sp0=R.speed;R.speed=150;const stopPair=pairWalk(su,hm);   // 散步：走慢一點
+  await R.reach(330,770,'陪他們在庭院裡散散步（走到發光的地方）');
+  await R.talk([['張懷民','子瞻，你來黃州幾年了？','懷'],['蘇軾','第四年了。剛來的時候，一個人住在定惠院，夜裡常常睡不著。','su'],['張懷民','我也是。被貶到這裡，連個說話的人都沒有。','懷']]);
+  await R.reach(1000,760,'再陪他們走回去');
+  await R.talk([['蘇軾','今晚不急，慢慢走。','su+'],['','走過來，又走過去。誰也沒說要回去睡。']]);
+  R.speed=sp0;
   document.getElementById('mwater').classList.add('on');
   {const v=document.getElementById('moonv');if(v){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}
-  await waterGame();
+  await waterGame();stopPair();
   const M=R.paper('〈記承天寺夜遊〉','節錄');
   await M.write('庭下如積水空明，');await M.note('月光照在地上，像一池清水');
   await M.write('水中藻荇交橫，蓋竹柏影也。');await M.note('藻荇：水草。原來是竹子和柏樹的影子');
