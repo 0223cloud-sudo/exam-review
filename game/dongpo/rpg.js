@@ -464,9 +464,11 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  document.addEventListener('pointerdown',()=>{if(want){const w=want;want=null;R.music(w)}},true);
  R.musicNow=()=>curName;
  R.musicDuck=function(k){if(!AC||!out)return;duck=k;const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(on?.5*k:0,t+1.5)};
- let pre=0;   // 2026-12-12 老師：開頭房間的音樂好像沒有 → 音檔要整個下載完才會開始播，房間那段太短就沒聽到。第一次有聲音時就在背景先把接下來的配樂依序下載好
- const preload=()=>{if(pre)return;pre=1;setTimeout(()=>{['title','night','boat','glory','mirror','prison','huang','ding'].reduce((p,n)=>p.then(()=>FILES[n]?fetchRaw(n).catch(()=>{}):0),Promise.resolve())},300)};
- R.music=function(name){if(name===curName)return;if(!window.__AC&&!AC){want=name;return}if(!ctx())return;preload();curName=name;if(AC.state==='suspended')AC.resume();
+ // 2026-12-12 老師：開頭房間的音樂好像沒有 → 音檔要整個下載完才會開始播。改成：每換一首，就在背景先下載「接下來兩首」的原始檔（不解碼）。
+ // 不一次全下載：全班同時開，一人 20MB 會塞爆學校網路
+ const SEQ=['title','night','boat','glory','mirror','prison','huang','ding','farm','huang2','rain','rain2','moon','chibi','dawn'];
+ const preload=name=>{const i=SEQ.indexOf(name);if(i<0)return;setTimeout(()=>{SEQ.slice(i+1,i+3).reduce((p,n)=>p.then(()=>FILES[n]?fetchRaw(n).catch(()=>{}):0),Promise.resolve())},1500)};
+ R.music=function(name){if(name===curName)return;if(!window.__AC&&!AC){want=name;return}if(!ctx())return;preload(name);curName=name;if(AC.state==='suspended')AC.resume();
    if(cur&&cur.file&&cur.src===FILES[name])return;   // 同一個音檔（深夜房間 night／home）就繼續播，不重來
    if(cur){stop(cur);cur=null}if(name&&M[name])cur=start(name);if(!tid)tid=setInterval(tick,100);if(btn)btn.style.display='block'};
  R.musicOn=function(v){on=v;if(btn)btn.textContent=on?'🎵 音樂：開':'🔇 音樂：關';if(out){const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(on?.5*duck:0,t,.3)}};
