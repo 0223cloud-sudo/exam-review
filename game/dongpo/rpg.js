@@ -199,12 +199,13 @@ R.phoneBuzz=async function(){if(window.AUTO||FAST)return;const p=document.create
 R.flashback=async function(level,lines,img,o){o=o||{};const fb=$('fb');if(level>0&&o.phone!==false)await R.phoneBuzz();const blur=[3,1.6,.6,0,0][level],gray=[1,1,.85,.4,0][level],sep=[0,0,.2,.5,0][level];
   fb.style.setProperty('--blur',blur+'px');fb.style.setProperty('--gray',gray);fb.style.setProperty('--sep',sep);
   fb.querySelector('.fbimg').style.backgroundImage=img?`url("${img}")`:'none';fb.classList.toggle('noimg',!img);
-  document.body.classList.add('rip');tone(392,1.2,.05);setTimeout(()=>tone(311,1.4,.05),300);await wait(700);fb.classList.add('on');await wait(500);
+  const prevMus=R.musicNow?R.musicNow():'';if(R.music)R.music('memory');   // 2026-12-12 回憶片段：一段很輕的鋼琴
+   document.body.classList.add('rip');tone(392,1.2,.05);setTimeout(()=>tone(311,1.4,.05),300);await wait(700);fb.classList.add('on');await wait(500);
   const tx=fb.querySelector('.fbtx');
   for(let l of lines){if(l&&l.m!==undefined)l=l[R.gender];if(l==null)continue;tx.innerHTML=typeof l==='string'?l:`<b>${l[0]}</b>${l[1]}`;tx.style.opacity=1;logPush(typeof l==='string'?'（回憶）':l[0],typeof l==='string'?l:l[1]);
     await new Promise(r=>{const go=()=>{fb.removeEventListener('pointerdown',go);removeEventListener('keydown',kg);r()};const kg=e=>{if(e.key===' '||e.key==='Enter')go()};setTimeout(()=>{fb.addEventListener('pointerdown',go);addEventListener('keydown',kg)},FAST?0:300);if(window.AUTO)setTimeout(go,20)});
     tx.style.opacity=0;await wait(200)}
-  fb.classList.remove('on');await wait(500);document.body.classList.remove('rip')};
+  fb.classList.remove('on');if(R.music&&R.musicNow&&R.musicNow()==='memory')R.music(prevMus||null);await wait(500);document.body.classList.remove('rip')};
 
 /* ---------- 小遊戲面板 ---------- */
 R.wrong=[];
@@ -399,6 +400,9 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
   chibi:{root:50,sc:'shang',bpm:78,ins:'pl',den:.55,step:1,lo:-2,hi:9,pad:[38,45,50],pv:.08,drum:[1,0,0,.4,0,0,.7,0,1,0,0,0,.6,0,.4,0],big:1,fl:.15,vol:.95}, // 赤壁：大江東去、壯闊
   mirror:{root:62,sc:'gong',bpm:40,ins:'bell',den:.16,step:2,lo:0,hi:9,pad:[50,57],pv:.04,vol:.7},        // 杯中倒影：安靜、內省
   home:{root:57,sc:'yu',bpm:60,ins:'ep',den:.3,step:2,lo:0,hi:9,pad:[45,52,60],pv:.04,vol:.75},           // 醒來的房間
+  title:{root:62,sc:'gong',bpm:56,ins:'ep',den:.3,step:2,lo:0,hi:9,pad:[50,57],pv:.04,vol:.75},        // 開始畫面（老師 Gemini 配樂 title.mp3）
+  huang2:{root:50,sc:'gong',bpm:72,ins:'pl',den:.45,step:1,lo:0,hi:9,pad:[38,45,54],pv:.05,fl:.12,vol:.85}, // 東坡之後的黃州：振作、溫暖（老師 Gemini 配樂 huang2.mp3）
+  memory:{root:57,sc:'yu',bpm:60,ins:'ep',den:.3,step:2,lo:0,hi:9,pad:[45,52,60],pv:.04,vol:.7},          // 主角回憶片段（程式作曲 memory.mp3）
   dawn:{root:60,sc:'gong',bpm:70,ins:'ep',den:.5,step:1,lo:2,hi:12,pad:[48,55,64],pv:.05,fl:.1,vol:.85}   // 天亮：黑夜看到光明
  };
  let AC=null,out=null,rev=null,cur=null,curName='',on=true,tid=0,btn=null;
@@ -424,7 +428,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  function pad(bus,notes,v){const nodes=[];notes.forEach(m=>{[-4,4].forEach(dt=>{const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='triangle';o.frequency.value=hz(m);o.detune.value=dt;
    lp.type='lowpass';lp.frequency.value=700;g.gain.value=v/notes.length;o.connect(lp);lp.connect(g);send(g,bus,.4);o.start();nodes.push(o)})});return nodes}
  // 2026-12-11 老師用 Suno 生成的配樂（audio/*.mp3）：有檔案的情境就播檔案（循環），沒有的照舊用程式合成；讀不到檔案也退回合成
- const FILES={chibi:'audio/chibi.mp3',mirror:'audio/mirror.mp3',boat:'audio/boat.mp3',huang:'audio/huang.mp3',dawn:'audio/dawn.mp3',night:'audio/night.mp3',home:'audio/night.mp3',rain:'audio/rain.mp3',rain2:'audio/rain2.mp3'},BUF={};
+ const FILES={chibi:'audio/chibi.mp3',mirror:'audio/mirror.mp3',boat:'audio/boat.mp3',huang:'audio/huang.mp3',dawn:'audio/dawn.mp3',night:'audio/night.mp3',home:'audio/night.mp3',rain:'audio/rain.mp3',rain2:'audio/rain2.mp3',title:'audio/title.mp3',huang2:'audio/huang2.mp3',farm:'audio/farm.mp3',glory:'audio/glory.mp3',memory:'audio/memory.mp3'},BUF={};
  function loadBuf(name){if(BUF[name])return BUF[name];BUF[name]=fetch(FILES[name]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no)));return BUF[name]}
  function startFile(name){const bus=AC.createGain();bus.gain.value=.0001;bus.connect(out);const st={file:1,src:FILES[name],bus,pads:[]};
    loadBuf(name).then(buf=>{if(st.dead)return;const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bus);s.start();st.pads.push(s);
@@ -449,6 +453,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
    st.t+=e8;st.n++}}
  let want=null;
  document.addEventListener('pointerdown',()=>{if(want){const w=want;want=null;R.music(w)}},true);
+ R.musicNow=()=>curName;
  R.music=function(name){if(name===curName)return;if(!window.__AC&&!AC){want=name;return}if(!ctx())return;curName=name;if(AC.state==='suspended')AC.resume();
    if(cur&&cur.file&&cur.src===FILES[name])return;   // 同一個音檔（深夜房間 night／home）就繼續播，不重來
    if(cur){stop(cur);cur=null}if(name&&M[name])cur=start(name);if(!tid)tid=setInterval(tick,100);if(btn)btn.style.display='block'};

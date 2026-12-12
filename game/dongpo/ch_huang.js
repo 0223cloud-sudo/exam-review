@@ -57,7 +57,7 @@ function mapScene(at){
   const labels=ORDER.map(k=>`<div class="mlab" id="ml_${k}" style="left:${P[k].x}px;top:${P[k].y-118}px"></div>`).join('');
   const pos=at||[560,590];
   R.scene({bg:`<img id="hmap" src="img/huang_map.jpg" style="position:absolute;left:0;top:0;width:1600px;height:900px;transition:filter 1.5s" draggable="false">${labels}`,walk:MAPWALK,block:[[1355,152,120]],/* 右上角的池塘不能走 */start:pos});
-  R.stage.classList.add('hmapst');
+  R.stage.classList.add('hmapst');if(G.done.farm)R.music('huang2');   // 2026-12-12 東坡之後，黃州地圖換成振作、溫暖的配樂
   const su=R.ent(pos[0]+40,pos[1]+10,suImg(),{w:163,h:215,shadow:false});su.gap=55;R.follower=su;G.su=su;
   // 城裡的人（課文〈答李端叔書〉「與樵漁雜處，往往為醉人所推罵」）：剛到黃州一定會遇到；之後對話隨走過的站數改變（2026-12-11 拿掉小孩）
   // 2026-12-11 老師第 37 項：城裡的人在自己的位置附近走來走去（只有一張站姿圖：左右移動＋身體上下晃）

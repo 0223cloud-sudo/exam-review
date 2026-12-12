@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>蘇軾的千年已讀</title>
-<link rel="stylesheet" href="rpg.css?v=12114600">
+<link rel="stylesheet" href="rpg.css?v=12114700">
 </head>
 <body>
 <script>window.STUDENT=1</script>
-<script src="rpg.js?v=12114600"></script>
-<script src="ch_boat.js?v=12114600"></script>
-<script src="ch_prison.js?v=12114600"></script>
-<script src="ch_huang.js?v=12114600"></script>
-<script src="ch_end.js?v=12114600"></script>
+<script src="rpg.js?v=12114700"></script>
+<script src="ch_boat.js?v=12114700"></script>
+<script src="ch_prison.js?v=12114700"></script>
+<script src="ch_huang.js?v=12114700"></script>
+<script src="ch_end.js?v=12114700"></script>
 <script>
 /* 章節清單：老師試玩時可以直接跳到任一章，不用每次從頭玩。
    網址也可以直接指定：game.html?ch=prison&g=f（g=f 女主角） */
@@ -40,7 +40,7 @@ function save(k){if(!STU||DONE)return;ls(LS.at,String(k));ls(LS.g,RPG.gender);
 window.SAVEPT_EGG=()=>{if(!STU||DONE)return;try{const o=JSON.parse(ls(ST)||'{}');o.eggs=RPG.eggs;ls(ST,JSON.stringify(o))}catch(e){}};   // 找到彩蛋就存
 window.SAVEPT=id=>{const k=CHAPTERS.findIndex(c=>c.id===id);if(k>=0)save(k)};
 function restore(){try{const o=JSON.parse(ls(ST)||'null');if(!o)return;RPG.words=o.words||[];RPG.wrong=o.wrong||[];if(o.keep)RPG.keep=o.keep;if(o.eggs)RPG.eggs=o.eggs;(o.poems||[]).forEach(p=>RPG.savePoem(p.title,p.sub,p.html))}catch(e){}}
-async function playFrom(i){RPG.audio();for(let k=i;k<CHAPTERS.length;){const c=CHAPTERS[k];if(!c.fn)break;save(k);await c.fn();k=c.next?CHAPTERS.findIndex(x=>x.id===c.next):k+1}
+async function playFrom(i){RPG.audio();if(RPG.musicNow&&RPG.musicNow()==='title')RPG.music(null);for(let k=i;k<CHAPTERS.length;){const c=CHAPTERS[k];if(!c.fn)break;save(k);await c.fn();k=c.next?CHAPTERS.findIndex(x=>x.id===c.next):k+1}
  if(STU){const first=!DONE;ls(LS.done,'1');ls(LS.at,null);ls(ST,null);
   await RPG.card(first?`<h1>旅程完成</h1><p>謝謝你陪蘇軾走完這一段路。</p><p>現在可以挑任何一章，再去看看。</p>`:`<h1>這一章結束了</h1><p>可以回首頁，再挑一章。</p>`,'回首頁')}
  else await RPG.card(`<h1>試玩結束</h1><p>謝謝試玩。可以回選單，挑任何一章再玩一次。</p>`,'回章節選單');
@@ -60,7 +60,7 @@ function start(){const s=document.createElement('div');s.className='scr cover';c
  if(at>0&&ls(LS.g))RPG.gender=ls(LS.g);
  s.innerHTML=`${COVER}${at>0?`<p style="margin:0 0 6px">上次玩到：${CHAPTERS[at].s||CHAPTERS[at].n.replace(/^[\s└　]+/,'')}</p>`:GSEL}
  <div class="menu">${at>0?`<button data-a="go">▶ 從上次的章節繼續</button><button data-a="new">從頭開始</button>`:`<button data-a="new">▶ 開始</button>`}</div>${HOWTO}${RPG.fullscreenBtn()}`;
- document.body.appendChild(s);if(!(at>0))genderSel(s);
+ document.body.appendChild(s);if(!(at>0))genderSel(s);RPG.music('title');
  s.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{
   if(b.dataset.a==='new'&&at>0){ls(LS.at,null);ls(ST,null);s.remove();start();return}
   if(b.dataset.a==='go')restore();
@@ -70,7 +70,7 @@ function menu(){const s=document.createElement('div');s.className='scr cover';
  ${GSEL}
  <div class="menu">${CHAPTERS.map((c,i)=>`<button data-i="${i}" ${c.fn?'':'disabled'}>${i+1}. ${c.n}<small>${c.t}</small></button>`).join('')}</div>
  ${HOWTO}${RPG.fullscreenBtn()}`;
- document.body.appendChild(s);genderSel(s);
+ document.body.appendChild(s);genderSel(s);RPG.music('title');
  s.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{s.remove();playFrom(+b.dataset.i)})}
 const q=new URLSearchParams(location.search).get('ch');
 const qi=(!STU||DONE)?CHAPTERS.findIndex(c=>c.id===q):-1;
