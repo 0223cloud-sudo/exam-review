@@ -123,7 +123,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;let vx=0,vy=0;
    let moved=true;const sx=me.x+Math.sign(vx)*sp,sy=me.y+Math.sign(vy)*sp*.8;
    if(ok(nx,ny)){me.x=nx;me.y=ny}else if(Math.abs(vx)>=Math.abs(vy)&&vx&&ok(sx,me.y)){me.x=sx}else if(vy&&ok(me.x,sy)){me.y=sy}else if(vx&&ok(sx,me.y)){me.x=sx}else{moved=false;target=null}
    me.dir=Math.abs(vx)>Math.abs(vy)*1.1?(vx<0?'l':'r'):(vy<0?'u':'d');const p0=ph;ph+=dt*11;if(moved&&Math.floor(ph/Math.PI)!==Math.floor(p0/Math.PI))step()}
-  else ph=0;
+  else if(!me.fw)ph=0;   // 2026-12-12 劇情帶著走（me.fw）時不歸零，腳才會動（承天寺散步主角腳不動）
   if(R.follower){const f=R.follower,dx=me.x-f.x,dy=me.y-f.y,d=Math.hypot(dx,dy);/* 2026-12-11 修正：跟到差不多的距離就停（原本在剛好的距離上一直原地踏步、方向轉來轉去）；拉開 14px 以上才再跟 */if(d>(f.gap||80)+(f.moving?1.5:14)){const sp2=Math.min(d-(f.gap||80),(R.speed||230)*.95*dt);f.x+=dx/d*sp2;f.y+=dy/d*sp2;const fw=f.el.querySelector('.wk');if(fw){f.fph=(f.fph||0)+dt*11;/* 2026-12-12 跟隨的人方向也要平滑（承天寺蘇軾一下前一下後） */const sk=Math.min(1,dt*4);f.svx=(f.svx==null?dx/d:f.svx+(dx/d-f.svx)*sk);f.svy=(f.svy==null?dy/d:f.svy+(dy/d-f.svy)*sk);R.wstep(f,fw,f.svx,f.svy,true,f.fph);f.moving=1;put(f)}else{const pu=f.el.querySelector('.pup'),im=pu||f.el.querySelector('img');const fs=Math.sin(t/110);if(im&&Math.abs(dx)>4)im.style.transform=`scaleX(${dx<0?-1:1}) rotate(${fs*2}deg)`;if(pu)R.pupStep(pu,fs,true,false);f.dy=-Math.abs(fs)*3;put(f)}}else if(f.moving){f.moving=0;f.fph=0;R.wstep(f,f.el.querySelector('.wk'),0,0,false,0)}else if(f.dy){f.dy=0;const pu=f.el.querySelector('.pup');if(pu){R.pupStep(pu,0,false);pu.style.transform=pu.style.transform.replace(/rotate\([^)]*\)/,'')}put(f)}}
   if(me.fw){vx=me.fw[0];vy=me.fw[1];ph+=dt*11}   // 劇情帶著走（例：沙湖道按住慢慢走）：腳照樣會動
   const s=Math.sin(ph),mv=!!(vx||vy);

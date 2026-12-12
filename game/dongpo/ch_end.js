@@ -155,7 +155,7 @@ function bkImage(D){
 /* 2026-12-12 隱藏結局（老師的 Gemini 影片 img/egg_end.mp4）：書桌上的宣紙被風吹起又落下，金色光點飄過，紙上慢慢浮出蘇軾的字 */
 R.eggEnding=()=>eggEnding();
 function eggEnding(){return new Promise(done=>{if(R.musicDuck)R.musicDuck(.6);
-  const o=R.overlay(`<div class="eebox"><video src="img/egg_end.mp4" poster="img/egg_end.jpg" muted playsinline preload="auto"></video><div class="eetxt">孩子，<br>謝謝你把黃州<br>走得這麼仔細。<span class="eesig">——子瞻</span></div></div><div class="gcap eecap">書桌上，好像多了什麼……</div><div class="gskip eego" style="display:none">點一下畫面繼續</div>`,'gcine eggend');
+  const o=R.overlay(`<div class="eebox"><video src="img/egg_end.mp4" poster="img/egg_end.jpg" muted playsinline preload="auto"></video><div class="eetxt"><div class="eecol"><span>孩</span><span>子</span><span class="pu">，</span></div><div class="eecol"><span>謝</span><span>謝</span><span>你</span><span>把</span><span>黃</span><span>州</span></div><div class="eecol"><span>走</span><span>得</span><span>這</span><span>麼</span><span>仔</span><span>細</span><span class="pu">。</span></div><div class="eecol eesig"><span>子</span><span>瞻</span></div></div></div><div class="gcap eecap">書桌上，好像多了什麼……</div><div class="gskip eego" style="display:none">點一下畫面繼續</div>`,'gcine eggend');
   const v=o.querySelector('video'),t=o.querySelector('.eetxt'),go=o.querySelector('.eego');let ready=false,fin=false;
   const show=()=>{t.classList.add('on');o.querySelector('.eecap').textContent='';setTimeout(()=>{ready=true;go.style.display=''},R.FAST?20:3500)};
   const p=v.play();if(p&&p.catch)p.catch(()=>{});

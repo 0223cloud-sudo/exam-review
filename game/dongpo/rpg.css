@@ -603,9 +603,13 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 /* 2026-12-12 隱藏結局：影片固定 16:9 置中，字疊在宣紙上（跟著紙的角度斜一點） */
 .eggend .eebox{position:absolute;left:50%;top:50%;width:min(100vw,177.78vh);height:min(56.25vw,100vh);transform:translate(-50%,-50%)}
 .eggend .eebox video{width:100%;height:100%;display:block;object-fit:cover}
-.eggend .eetxt{position:absolute;left:50%;top:59%;transform:translate(-50%,-50%) rotate(-11deg);text-align:left;font-family:"DFKai-SB","BiauKai","Kaiti TC","STKaiti","標楷體","KaiTi",serif;font-size:min(2.9vw,5.2vh);line-height:1.45;letter-spacing:.08em;color:#2b2116;white-space:nowrap;opacity:0;filter:blur(6px);transition:opacity 2.8s ease,filter 2.8s ease}
+.eggend .eetxt{position:absolute;left:49%;top:60%;transform:translate(-50%,-50%) rotate(-11deg) skewX(-4deg);display:flex;flex-direction:row-reverse;align-items:flex-start;gap:.55em;font-family:"DFKai-SB","BiauKai","Kaiti TC","STKaiti","標楷體","KaiTi",serif;font-size:min(1.8vw,3.2vh);color:#2b2116;opacity:0;filter:blur(6px);transition:opacity 2.8s ease,filter 2.8s ease}
+/* 2026-12-12 老師：照宣紙的樣式，直式、由右到左（每一行是一欄，字一個一個往下排） */
+.eggend .eecol{display:flex;flex-direction:column;align-items:center;line-height:1.12}
+.eggend .eecol span{display:block;width:1.1em;text-align:center}
+.eggend .eecol span.pu{height:.55em;line-height:.55em;transform:translate(.38em,-.15em)}
 .eggend .eetxt.on{opacity:.88;filter:blur(0)}
-.eggend .eesig{display:block;text-align:right;font-size:.66em;color:#8a2a1a;margin-top:.2em}
+.eggend .eesig{font-size:.7em;color:#8a2a1a;margin-top:4.3em}
 .eggend .eecap{bottom:6vh}
 
 /* 2026-12-12 突圍卡改版 */
