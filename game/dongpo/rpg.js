@@ -10,7 +10,7 @@ const R=window.RPG={W,H,FAST,gender:/g=f/.test(Q)?'f':'m',flags:{}};
 /* ---------- DOM ---------- */
 document.body.insertAdjacentHTML('beforeend',`
 <div id="view"><div id="stage"></div></div>
-<div id="fade"></div><div id="hint"></div><div id="clues"></div>${window.STUDENT?'':'<div id="tag">試做版・部分場景為暫代圖</div>'}
+<div id="fade"></div><div id="hint"></div><div id="clues"></div>${window.STUDENT||window.TEACHER?'':'<div id="tag">試做版・部分場景為暫代圖</div>'}
 <button id="act">調查</button>
 <div id="dlg"><div class="box"><div class="face"></div><div class="nm"></div><div class="tx"></div><div class="ops"></div><div class="more">▼</div></div></div>
 <div id="fb"><div class="fbimg"></div><div class="fbtx"></div><div class="fbmore">▼</div></div>

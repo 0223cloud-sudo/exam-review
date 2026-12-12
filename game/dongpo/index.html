@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>蘇軾的千年已讀</title>
-<link rel="stylesheet" href="rpg.css?v=12122900">
+<link rel="stylesheet" href="rpg.css?v=12123000">
 </head>
 <body>
 <script>window.STUDENT=1</script>
-<script src="rpg.js?v=12122900"></script>
-<script src="ch_boat.js?v=12122900"></script>
-<script src="ch_prison.js?v=12122900"></script>
-<script src="ch_huang.js?v=12122900"></script>
-<script src="ch_end.js?v=12122900"></script>
+<script src="rpg.js?v=12123000"></script>
+<script src="ch_boat.js?v=12123000"></script>
+<script src="ch_prison.js?v=12123000"></script>
+<script src="ch_huang.js?v=12123000"></script>
+<script src="ch_end.js?v=12123000"></script>
 <script>
 /* 章節清單：老師試玩時可以直接跳到任一章，不用每次從頭玩。
    網址也可以直接指定：game.html?ch=prison&g=f（g=f 女主角） */
@@ -30,7 +30,7 @@ const CHAPTERS=[
 /* 學生版（window.STUDENT，由 tools/make_student.py 產生 student.html）：
    一開始只有「開始」，從序章一路玩到尾聲；中途關掉可以從上次的章節繼續；全部玩完一次以後，才出現章節選單。
    紀錄只存在學生自己的平板（localStorage）。 */
-const STU=!!window.STUDENT,LS={done:'dongpo_done',at:'dongpo_at',g:'dongpo_g'};
+const STU=!!window.STUDENT,TCH=!!window.TEACHER,LS={done:'dongpo_done',at:'dongpo_at',g:'dongpo_g'};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const DONE=STU&&ls(LS.done)==='1';
 /* 2026-12-11 優化 1：存檔可以存到章節中間（黃州的東坡、沙湖道）；連同學生說過的話、詩稿冊、錯題一起存，繼續時接回來 */
@@ -43,6 +43,7 @@ function restore(){try{const o=JSON.parse(ls(ST)||'null');if(!o)return;RPG.words
 async function playFrom(i){RPG.audio();if(RPG.musicNow&&RPG.musicNow()==='title')RPG.music(null);for(let k=i;k<CHAPTERS.length;){const c=CHAPTERS[k];if(!c.fn)break;save(k);await c.fn();k=c.next?CHAPTERS.findIndex(x=>x.id===c.next):k+1}
  if(STU){const first=!DONE;ls(LS.done,'1');ls(LS.at,null);ls(ST,null);
   await RPG.card(first?`<h1>旅程完成</h1><p>謝謝你陪蘇軾走完這一段路。</p><p>現在可以挑任何一章，再去看看。</p>`:`<h1>這一章結束了</h1><p>可以回首頁，再挑一章。</p>`,'回首頁')}
+ else if(TCH)await RPG.card(`<h1>這一章結束了</h1><p>可以回章節選單，挑任何一章再玩。</p>`,'回章節選單');
  else await RPG.card(`<h1>試玩結束</h1><p>謝謝試玩。可以回選單，挑任何一章再玩一次。</p>`,'回章節選單');
  location.href=location.pathname+'?g='+RPG.gender+'&r='+Date.now()}
 const HOWTO=`<div class="howto"><p><b>怎麼玩</b></p>
@@ -66,7 +67,7 @@ function start(){const s=document.createElement('div');s.className='scr cover';c
   if(b.dataset.a==='go')restore();
   s.remove();playFrom(b.dataset.a==='go'?at:0)})}
 function menu(){const s=document.createElement('div');s.className='scr cover';
- s.innerHTML=`${COVER}<p style="margin:0 0 6px">${STU?'你已經走完全程了・選一個章節再玩一次':'試做版・選一個章節開始（老師試玩用）'}</p>
+ s.innerHTML=`${COVER}<p style="margin:0 0 6px">${STU?'你已經走完全程了・選一個章節再玩一次':TCH?'老師版・每一章都已解鎖，點一章直接開始':'試做版・選一個章節開始（老師試玩用）'}</p>
  ${GSEL}
  <div class="menu">${CHAPTERS.map((c,i)=>`<button data-i="${i}" ${c.fn?'':'disabled'}>${i+1}. ${c.n}<small>${c.t}</small></button>`).join('')}</div>
  ${(!STU||DONE)?'<p><button class="bkopen">📝 突圍卡製作</button></p>':''}
