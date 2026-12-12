@@ -6,7 +6,7 @@ const DECK=[[150,360],[1000,170],[1380,300],[1520,470],[1400,620],[640,860],[140
 const WALK=[[20,560],[270,455],[490,355],[565,335],[640,268],[760,198],[950,268],[1120,348],[1385,450],[1160,600],[1005,700],[790,855],[745,895],[20,895]];
 const CABIN=[[0,0],[600,0],[600,300],[530,345],[0,560]];
 const CANGUE=[[605,628],[800,528],[870,578],[690,695]];
-const DECKIMG=`<img src="img/boat_deck.jpg" style="position:absolute;left:0;top:0;width:1600px;height:903px" draggable="false" alt="">`;
+const DECKIMG=`<img src="img/boat_deck.jpg" style="position:absolute;left:0;top:0;width:1600px;height:903px" draggable="false" alt=""><div class="dkfx dklamp" style="left:420px;top:175px;width:220px;height:220px"></div><div class="dkfx dklamp dk2" style="left:120px;top:300px;width:200px;height:200px"></div><div class="dkfx dkmoon" style="left:1180px;top:-30px;width:380px;height:260px"></div>`;   // 2026-12-12 甲板小動態：燈籠火光閃、門口燈光、湖面月光閃動
 const RAILFG=`<img src="img/boat_deck.jpg" style="position:absolute;left:0;top:0;width:1600px;height:903px;clip-path:polygon(1400px 355px,1545px 365px,1600px 500px,1600px 903px,690px 903px,775px 750px,1015px 610px,1165px 512px)" draggable="false" alt="">`;
 const pts=a=>a.map(p=>p.join(',')).join(' ');
 function rail(path){let s='';for(let i=0;i<path.length-1;i++){const [x1,y1]=path[i],[x2,y2]=path[i+1],n=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/85));
@@ -116,7 +116,8 @@ window.CH_BOAT=async function(){
  await climaxP;R.hold=false;R.lock=true;await R.wait(600);
  await R.talk([['我','押犯人的船、被畫圈的詩、木枷、御史臺……','me'],['我','所以……船頭那個人，就是被押的犯人？','me']]);
  await R.walkTo(su,1350,480,1200);R.tone(196,1.6,.08);
- await R.talk([['','他慢慢站了起來，走到船邊，扶著欄杆。'],['','月光很亮，湖水很黑。'],['','他把一隻腳，踩上了欄杆。']]);
+ // 2026-12-12 老師用 Gemini 做的影片（rail.mp4，原檔 rail_src.mp4）：背影扶欄杆、慢慢前傾；最後一句時畫面拉近變暗＋心跳聲
+ await R.clip('img/rail.mp4',[[0,'他慢慢站了起來，走到船邊，扶著欄杆。'],[3.5,'月光很亮，湖水很黑。'],[7,'他把一隻腳，踩上了欄杆。']],0,{dimAt:7});
  R.hint('快過去！');phase='rush';let rushDone;const rushP=new Promise(r=>rushDone=r);
  R.spot({x:su.x,y:su.y,r:150,auto:true,when:()=>phase==='rush',fn:async()=>{phase='done';R.hold=true;rushDone()}});
  R.lock=false;await rushP;R.hold=false;R.lock=true;R.hint('');R.tone(330,.3,.08);

@@ -567,7 +567,7 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 .mir2 .top{top:47%}
 /* 2026-12-12 手機橫放在網頁裡，遊戲只分到約 200px 高 → 對話框、卡片、按鈕、各種視窗整體等比例縮小（--z 由 rpg.js 依畫面大小算），按鈕不會被擠到畫面外 */
 @media (max-height:430px),(max-width:760px){
- #dlg,#clues,#hint,#act,#toast,#pbook,#logb,#home,#mus,#tag,.scr>*,#fb>*,.ov>*:not(.mir2){zoom:var(--z,1)}
+ #dlg,#clues,#hint,#act,#toast,#pbook,#logb,#home,#mus,#tag,.scr>*,#fb>*:not(.fbimg),.ov>*:not(.mir2):not(.gview):not(.impv),.gview .gcap,.gview .gskip,.impv .imptag,.impv .impcap{zoom:var(--z,1)}
 }
 /* 詩稿紙：縮放後仍佔滿畫面（不要縮兩次）；字、行距、欄距都跟著畫面高度走，手機上不會一句拆成好幾欄而變很開 */
 @media (max-height:430px),(max-width:760px){
@@ -588,3 +588,13 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 @media (max-height:600px){.scr.cover h1.covt{font-size:40px;margin-top:1vh}.scr.cover h1.covt small{font-size:18px}}
 @media (max-height:430px),(max-width:760px){.scr>.covbg{zoom:1!important}}
 @media (max-height:300px){.scr.cover .howto{display:none}}
+/* 2026-12-12 太湖踩欄杆影片：最後一句時拉近、變暗 */
+.gcine.dim video{filter:brightness(.35) saturate(.7);transform:scale(1.12);transition:filter 3s ease,transform 3.5s ease}
+.gcine video{transform-origin:62% 45%}
+/* 2026-12-12 太湖甲板小動態（燈籠、月光），甲板本身不動 */
+.dkfx{position:absolute;pointer-events:none;border-radius:50%;mix-blend-mode:screen}
+.dklamp{background:radial-gradient(circle,rgba(255,190,90,.38) 0%,rgba(255,160,60,.14) 40%,transparent 70%);animation:dkfl 2.7s infinite}
+.dklamp.dk2{animation-duration:3.4s;animation-delay:-1.2s;opacity:.7}
+@keyframes dkfl{0%,100%{opacity:.85;transform:scale(1)}18%{opacity:.6;transform:scale(.96)}22%{opacity:.95}47%{opacity:.7;transform:scale(1.03)}63%{opacity:1}80%{opacity:.75;transform:scale(.98)}}
+.dkmoon{border-radius:40%;background:radial-gradient(ellipse 45% 35% at 50% 45%,rgba(220,235,255,.32),transparent 70%),repeating-linear-gradient(170deg,transparent 0 14px,rgba(230,240,255,.10) 15px 17px,transparent 18px 30px);animation:dkmn 5s ease-in-out infinite}
+@keyframes dkmn{0%,100%{opacity:.5;background-position:0 0,0 0}50%{opacity:.95;background-position:0 0,14px 6px}}

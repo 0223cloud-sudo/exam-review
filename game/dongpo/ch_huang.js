@@ -208,6 +208,7 @@ R.clip=function(src,caps,dur,opt){opt=opt||{};return new Promise(done=>{
   const say=t=>{cap.style.opacity=0;setTimeout(()=>{cap.innerHTML=t;cap.style.opacity=1},300)};
   v.ontimeupdate=()=>{let k=-1;caps.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});if(k>=0&&k!==ci){ci=k;say(caps[k][1])}};
   v.onended=()=>setTimeout(end,1500);v.onerror=()=>end();
+  if(opt.dimAt){let dd=0;v.addEventListener('timeupdate',()=>{if(!dd&&v.currentTime>=opt.dimAt){dd=1;o.classList.add('dim');[0,.55,1.6,2.15].forEach(t=>setTimeout(()=>R.tone(52,.22,.22),t*1000))}})}   // 2026-12-12 太湖踩欄杆：最後畫面拉近、變暗，加心跳聲
   if(window.AUTO||R.FAST){setTimeout(end,30);return}
   if(dur)setTimeout(end,dur*1000);   // 只播前幾秒（例：驚濤裂岸）
   const p=v.play();if(p&&p.catch)p.catch(()=>{blocked=true;cap.innerHTML='（點一下畫面，開始播放）'})})};
