@@ -568,7 +568,7 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 .mir2 .top{top:47%}
 /* 2026-12-12 手機橫放在網頁裡，遊戲只分到約 200px 高 → 對話框、卡片、按鈕、各種視窗整體等比例縮小（--z 由 rpg.js 依畫面大小算），按鈕不會被擠到畫面外 */
 @media (max-height:430px),(max-width:760px){
- #dlg,#clues,#hint,#act,#toast,#pbook,#logb,#home,#mus,#tag,.scr>*,#fb>*:not(.fbimg),.ov>*:not(.mir2):not(.gview):not(.impv),.gview .gcap,.gview .gskip,.impv .imptag,.impv .impcap{zoom:var(--z,1)}
+ #dlg,#clues,#hint,#act,#toast,#pbook,#logb,#home,#mus,#tag,.scr>*,#fb>*:not(.fbimg),.ov>*:not(.mir2):not(.gview):not(.impv):not(.eebox),.gview .gcap,.gview .gskip,.impv .imptag,.impv .impcap{zoom:var(--z,1)}
 }
 /* 詩稿紙：縮放後仍佔滿畫面（不要縮兩次）；字、行距、欄距都跟著畫面高度走，手機上不會一句拆成好幾欄而變很開 */
 @media (max-height:430px),(max-width:760px){
@@ -599,3 +599,11 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 @keyframes dkfl{0%,100%{opacity:.85;transform:scale(1)}18%{opacity:.6;transform:scale(.96)}22%{opacity:.95}47%{opacity:.7;transform:scale(1.03)}63%{opacity:1}80%{opacity:.75;transform:scale(.98)}}
 .dkmoon{border-radius:40%;background:radial-gradient(ellipse 45% 35% at 50% 45%,rgba(220,235,255,.32),transparent 70%),repeating-linear-gradient(170deg,transparent 0 14px,rgba(230,240,255,.10) 15px 17px,transparent 18px 30px);animation:dkmn 5s ease-in-out infinite}
 @keyframes dkmn{0%,100%{opacity:.5;background-position:0 0,0 0}50%{opacity:.95;background-position:0 0,14px 6px}}
+
+/* 2026-12-12 隱藏結局：影片固定 16:9 置中，字疊在宣紙上（跟著紙的角度斜一點） */
+.eggend .eebox{position:absolute;left:50%;top:50%;width:min(100vw,177.78vh);height:min(56.25vw,100vh);transform:translate(-50%,-50%)}
+.eggend .eebox video{width:100%;height:100%;display:block;object-fit:cover}
+.eggend .eetxt{position:absolute;left:50%;top:59%;transform:translate(-50%,-50%) rotate(-11deg);text-align:left;font-family:"DFKai-SB","BiauKai","Kaiti TC","STKaiti","標楷體","KaiTi",serif;font-size:min(2.9vw,5.2vh);line-height:1.45;letter-spacing:.08em;color:#2b2116;white-space:nowrap;opacity:0;filter:blur(6px);transition:opacity 2.8s ease,filter 2.8s ease}
+.eggend .eetxt.on{opacity:.88;filter:blur(0)}
+.eggend .eesig{display:block;text-align:right;font-size:.66em;color:#8a2a1a;margin-top:.2em}
+.eggend .eecap{bottom:6vh}

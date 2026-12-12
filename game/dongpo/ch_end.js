@@ -39,18 +39,39 @@ async function waterGame(){
   await R.talk([['我','可是你看，「水」裡還有水草，一條一條的，在晃耶。','me?']]);
   await tapSpot(760,500,'點一下「水」裡的水草');
   await R.talk([['','你順著「水草」抬起頭——'],['我','原來是竹子和柏樹的影子！','me'],['張懷民','風一吹，影子就在月光裡晃，像水草在水裡漂一樣。','懷'],['蘇軾','好。這一句，我知道怎麼寫了。','su+']])}
-/* 2026-12-12 老師：承天寺要有「散步」的感覺——張懷民和蘇軾並肩走，在庭院裡來回走一走，再摸水
-   張懷民跟在蘇軾身旁（和走路方向垂直的那一邊），慢慢跟上 */
-function pairWalk(su,hm){let on=1,last=performance.now(),ox=0,oy=1,ph=0;const wk=hm.el.querySelector('.wk');
-  (function f(t){if(!on)return;const dt=Math.min(.05,(t-last)/1000);last=t;
-    const mx=R.me.x-su.x,my=R.me.y-su.y,d=Math.hypot(mx,my);
-    if(d>20){let px=-my/d,py=mx/d;if(py<0||(Math.abs(py)<.3&&px<0)){px=-px;py=-py}const k=Math.min(1,dt*1.5);ox+=(px-ox)*k;oy+=(py-oy)*k}
-    const tx=su.x+ox*96,ty=su.y+oy*56,dx=tx-hm.x,dy=ty-hm.y,dd=Math.hypot(dx,dy);
-    if(dd>(hm.moving?2:12)){const sp=Math.min(dd,(R.speed||230)*1.05*dt);hm.x+=dx/dd*sp;hm.y+=dy/dd*sp;ph+=dt*11;if(wk)R.wstep(hm,wk,dx,dy,true,ph);hm.moving=1}
-    else if(hm.moving){hm.moving=0;hm.dir=Math.abs(mx)>Math.abs(my)?(mx<0?'l':'r'):(my<0?'u':'d');if(wk)R.wstep(hm,wk,0,0,false,0)}
-    hm.el.style.transform=`translate(${hm.x-80}px,${hm.y-210}px)`;hm.el.style.zIndex=Math.round(hm.y);
-    requestAnimationFrame(f)})(last);
-  return()=>{on=0}}
+/* 2026-12-12 老師：承天寺要有「散步」的感覺——自動動畫：蘇軾和張懷民並肩在庭院裡來回走，主角跟在後面，最後停在「積水」旁邊
+   三個人都照「路線的方向」換走路圖（不是朝目標點算方向），所以不會一下朝前一下朝後 */
+function stroll(su,hm,path,lines){
+  const me=R.me,ents=[[su,163,215],[hm,160,210]];const SP=R.FAST?900:95;
+  const pos=(e,w,h)=>{e.el.style.transform=`translate(${e.x-w/2}px,${e.y-h}px)`;e.el.style.zIndex=Math.round(e.y)};
+  const segs=[];let tot=0;for(let i=1;i<path.length;i++){const L=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);segs.push([path[i-1],path[i],L,tot]);tot+=L}
+  const at=s=>{s=Math.max(0,Math.min(tot,s));const g=segs.find(g=>s<=g[3]+g[2])||segs[segs.length-1];const k=(s-g[3])/g[2];return [g[0][0]+(g[1][0]-g[0][0])*k,g[0][1]+(g[1][1]-g[0][1])*k]};
+  R.follower=null;let s=0,last=performance.now(),ph=0,dvx=1,dvy=0;
+  const walkP=new Promise(res=>{(function f(t){const dt=Math.min(.05,(t-last)/1000);last=t;s+=SP*dt;ph+=dt*9;
+    const [lx,ly]=at(s),[ax,ay]=at(s+40),[bx,by]=at(s-40);let vx=ax-bx,vy=ay-by;const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;
+    const k=Math.min(1,dt*3);dvx+=(vx-dvx)*k;dvy+=(vy-dvy)*k;   // 轉彎慢慢轉
+    let px=-dvy,py=dvx;if(py<0){px=-px;py=-py}               // 張懷民固定在靠鏡頭那一側，轉身時不會跟蘇軾換位置
+    const done=s>=tot;
+    [[su,-1],[hm,1]].forEach(([e,sd],i)=>{const tx=lx+px*sd*68,ty=ly+py*sd*40;e.x+=(tx-e.x)*Math.min(1,dt*6);e.y+=(ty-e.y)*Math.min(1,dt*6);
+      const wk=e.el.querySelector('.wk');if(wk){if(done){e.dir=Math.abs(dvx)>Math.abs(dvy)?(dvx<0?'l':'r'):(dvy<0?'u':'d');R.wstep(e,wk,0,0,false,0)}else R.wstep(e,wk,dvx,dvy,true,ph+i*1.3)}
+      pos(e,...ents[i].slice(1))});
+    // 主角跟在兩人後面一點
+    const [mx,my]=at(s-120);me.x+=(mx-me.x)*Math.min(1,dt*5);me.y+=(my+18-me.y)*Math.min(1,dt*5);
+    if(done){me.fw=null;me.dir=Math.abs(dvx)>Math.abs(dvy)?(dvx<0?'l':'r'):(dvy<0?'u':'d');res();return}
+    me.fw=[dvx,dvy];requestAnimationFrame(f)})(last)});
+  return Promise.all([walkP,lines?R.talk(lines):0])}
+/* 2026-12-12 隱藏結局（老師的 Gemini 影片 img/egg_end.mp4）：書桌上的宣紙被風吹起又落下，金色光點飄過，紙上慢慢浮出蘇軾的字 */
+R.eggEnding=()=>eggEnding();
+function eggEnding(){return new Promise(done=>{if(R.musicDuck)R.musicDuck(.6);
+  const o=R.overlay(`<div class="eebox"><video src="img/egg_end.mp4" poster="img/egg_end.jpg" muted playsinline preload="auto"></video><div class="eetxt">孩子，<br>謝謝你把黃州<br>走得這麼仔細。<span class="eesig">——子瞻</span></div></div><div class="gcap eecap">書桌上，好像多了什麼……</div><div class="gskip eego" style="display:none">點一下畫面繼續</div>`,'gcine eggend');
+  const v=o.querySelector('video'),t=o.querySelector('.eetxt'),go=o.querySelector('.eego');let ready=false,fin=false;
+  const show=()=>{t.classList.add('on');o.querySelector('.eecap').textContent='';setTimeout(()=>{ready=true;go.style.display=''},R.FAST?20:3500)};
+  const p=v.play();if(p&&p.catch)p.catch(()=>{});
+  setTimeout(show,R.FAST?30:4300);
+  o.onclick=async()=>{if(!ready||fin)return;fin=true;o.style.transition='opacity .8s';o.style.opacity=0;await R.wait(R.FAST?10:800);o.remove();if(R.musicDuck)R.musicDuck(1);
+    R.chime&&R.chime();
+    await R.card(`<div class="card" style="text-align:center"><p style="font-size:22px;color:#ffe3a3;letter-spacing:3px">✦ 隱藏結局 ✦</p><h1>🏮 東坡知音</h1><p>長江的魚、東坡肉、〈寒食帖〉——<br>黃州藏起來的三個秘密，你都找到了。</p><p>能把一個人的日子看得這麼仔細的，<br>就是他的知音。</p></div>`,'繼續');done()};
+  if(window.AUTO)setTimeout(()=>{ready=true;o.onclick()},R.FAST?80:6000)})}
 async function moon(){
   const su=R.stage2('huang_moon',[[560,420],[1300,370],[1400,470],[1420,540],[1330,680],[1180,880],[100,880],[60,620],[480,570]],[700,840],[600,780],{night:1,block:[[1350,560,60]],extra:'<video id="moonv" src="img/moon_sway.mp4" poster="img/moon_sway.jpg" muted loop playsinline preload="auto" style="position:absolute;left:0;top:0;width:1600px;height:900px;object-fit:cover"></video><div class="mwater" id="mwater"></div>'});   // 2026-12-11 老師：竹柏影一開始不動，出現「積水」時才晃（img/moon_sway.mp4）
   await R.fade(0,900);
@@ -65,15 +86,13 @@ async function moon(){
   R.hold=false;R.lock=true;R.stop();R.face('r');
   await R.walkTo(hm,hm.x-40,hm.y+40,700);
   await R.talk([['張懷民','子瞻？這麼晚了……我也還沒睡。','懷'],['蘇軾','月色這麼好，睡了可惜。走，我們在庭院裡走走。','su+'],['','兩個人相視一笑，並肩慢慢走。']]);
-  const sp0=R.speed;R.speed=150;const stopPair=pairWalk(su,hm);   // 散步：走慢一點
-  await R.reach(330,770,'陪他們在庭院裡散散步（走到發光的地方）');
-  await R.talk([['張懷民','子瞻，你來黃州幾年了？','懷'],['蘇軾','第四年了。剛來的時候，一個人住在定惠院，夜裡常常睡不著。','su'],['張懷民','我也是。被貶到這裡，連個說話的人都沒有。','懷']]);
-  await R.reach(1000,760,'再陪他們走回去');
-  await R.talk([['蘇軾','今晚不急，慢慢走。','su+'],['','走過來，又走過去。誰也沒說要回去睡。']]);
-  R.speed=sp0;
+  await stroll(su,hm,[[hm.x-20,hm.y+10],[820,560],[520,640],[330,760]],[['','月光下，兩個人並肩，慢慢地走。'],['張懷民','子瞻，你來黃州幾年了？','懷'],['蘇軾','第四年了。剛來的時候，一個人住在定惠院，夜裡常常睡不著。','su']]);
+  await stroll(su,hm,[[330,760],[640,700],[960,720],[1040,760]],[['張懷民','我也是。被貶到這裡，連個說話的人都沒有。','懷'],['蘇軾','今晚不急，慢慢走。','su+']]);
+  await stroll(su,hm,[[1040,760],[820,790],[640,790]],[['','走過來，又走過去。誰也沒說要回去睡。']]);
+  R.follower=su;
   document.getElementById('mwater').classList.add('on');
   {const v=document.getElementById('moonv');if(v){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}
-  await waterGame();stopPair();
+  await waterGame();
   const M=R.paper('〈記承天寺夜遊〉','節錄');
   await M.write('庭下如積水空明，');await M.note('月光照在地上，像一池清水');
   await M.write('水中藻荇交橫，蓋竹柏影也。');await M.note('藻荇：水草。原來是竹子和柏樹的影子');
@@ -243,6 +262,7 @@ window.CH_END=async function(){R.calm=true;R.FACES['su+']='img/su_face.jpg';R.mu
    <p>${g==='m'?'還是有人在背後叫你「抓耙仔」。':'那個小團體，還是沒有理你。'}有些人回來了，有些人沒有。</p>
    <p>可是你發現，那些聲音，已經不太能影響你了。你知道自己做的事是對的。</p></div>`,'繼續');
   await R.card(`<div class="poemcard">回首向來蕭瑟處，歸去，也無風雨也無晴。</div>`,'看看這一路');
+  if(['fish','pork','hanshi'].every(k=>R.eggs&&R.eggs[k]))await eggEnding();   // 隱藏結局：三個彩蛋都找到
   // 結果頁：詩稿冊＋錯題
   const W=R.wrong;
   await R.card(`<h1>這一路，你做到了</h1>
