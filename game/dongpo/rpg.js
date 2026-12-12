@@ -89,13 +89,8 @@ R.wstep=(e,wk,vx,vy,mv,ph)=>{if(mv){const ang=Math.atan2(vy,vx),k=(Math.round(an
     let keep=false;if(e.row!=null&&e.wkMv){const ck=((10-e.row)%8+8)%8,ca=ck*Math.PI/4;let df=Math.abs(ang-ca)%(2*Math.PI);if(df>Math.PI)df=2*Math.PI-df;keep=df<35*Math.PI/180}
     if(!keep)e.row=(10-k)%8;e.rowDir=e.dir;e.wkMv=1}
   else if(!(e.wkMv=0)&&(e.row==null||e.rowDir!==e.dir)){e.row={d:0,r:2,u:4,l:6}[e.dir]||0;e.rowDir=e.dir}
-  // 2026-12-12 老師：走路像滑行 → 換腳改成「照實際走的距離」：每走 STRIDE 像素換一張（走慢腳就換得慢，不會像溜冰），每一步身體微微上下起伏
-  const sc=R.depth?R.depth(e.y):1,STRIDE=30*sc;let col=1,bob=0;
-  if(mv){if(e._lx!=null){const dd=Math.hypot(e.x-e._lx,e.y-e._ly);if(dd>.05&&dd<60)e._dist=(e._dist||0)+dd;else if(dd<=.05&&ph>(e._lph||0))e._dist=(e._dist||0)+Math.min(ph-(e._lph||0),.6)/(Math.PI/2)*STRIDE}   // 原地踏步（背景在動）時照舊用 ph
-    const u=(e._dist||0)/STRIDE;col=(Math.floor(u)+1)%4;bob=-Math.abs(Math.sin(u*Math.PI/2))*3.2}
-  else e._dist=0;
-  e._lx=e.x;e._ly=e.y;e._lph=ph;
-  const w=wk.offsetWidth,h=wk.offsetHeight;wk.style.backgroundPosition=`${-col*w}px ${-e.row*h}px`;wk.style.transform=bob?`translateY(${bob.toFixed(1)}px)`:''};
+  // 2026-12-12 試過「照距離換腳＋身體起伏」，老師覺得原本的比較好（大地圖人物還會變大），已還原
+  const w=wk.offsetWidth,h=wk.offsetHeight,col=mv?Math.floor(ph/(Math.PI/2))%4:1;wk.style.backgroundPosition=`${-col*w}px ${-e.row*h}px`};
 R.sprite=(src,h,extra)=>`<img src="${src}" style="height:${h}px;display:block;${extra||''}" draggable="false" alt="">`;
 /* 有走路圖的角色走過去（腳會動） */
 R.walkTo=async function(e,x,y,ms){const wk=e.el.querySelector('.wk'),x0=e.x,y0=e.y,n=Math.max(1,Math.round((FAST?300:ms||1200)/30));for(let i=1;i<=n;i++){e.x=x0+(x-x0)*i/n;e.y=y0+(y-y0)*i/n;if(wk)R.wstep(e,wk,x-x0,y-y0,true,i*.33);put(e);await R.wait(30)}if(wk)R.wstep(e,wk,0,0,false,0)};

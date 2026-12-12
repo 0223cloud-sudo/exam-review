@@ -115,7 +115,7 @@ window.CH_BOAT=async function(){
 
  await climaxP;R.hold=false;R.lock=true;await R.wait(600);
  await R.talk([['我','押犯人的船、被畫圈的詩、木枷、御史臺……','me'],['我','所以……船頭那個人，就是被押的犯人？','me']]);
- await R.walkTo(su,1350,480,1200);R.tone(196,1.6,.08);
+ await R.walkTo(su,1290,412,1200);R.tone(196,1.6,.08);   // 2026-12-12 老師：原本走到 1350,480 在船頭欄杆外，被前景欄杆蓋住像身體被切掉 → 改站在船頭甲板上、靠著欄杆
  // 2026-12-12 老師用 Gemini 做的影片（rail.mp4，原檔 rail_src.mp4）：背影扶欄杆、慢慢前傾；最後一句時畫面拉近變暗＋心跳聲
  await R.clip('img/rail.mp4',[[0,'他慢慢站了起來，走到船邊，扶著欄杆。'],[3.5,'月光很亮，湖水很黑。'],[7,'他把一隻腳，踩上了欄杆。']],0,{dimAt:7});
  R.hint('快過去！');phase='rush';let rushDone;const rushP=new Promise(r=>rushDone=r);
