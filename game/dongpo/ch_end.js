@@ -42,7 +42,7 @@ async function waterGame(){
 /* 2026-12-12 老師：承天寺要有「散步」的感覺——自動動畫：蘇軾和張懷民並肩在庭院裡來回走，主角跟在後面，最後停在「積水」旁邊
    三個人都照「路線的方向」換走路圖（不是朝目標點算方向），所以不會一下朝前一下朝後 */
 function stroll(su,hm,path,lines){
-  const me=R.me,ents=[[su,163,215],[hm,160,210]];const SP=R.FAST?900:95;
+  const me=R.me,ents=[[su,163,215],[hm,160,210]];const SP=R.FAST?900:62;
   const pos=(e,w,h)=>{e.el.style.transform=`translate(${e.x-w/2}px,${e.y-h}px)`;e.el.style.zIndex=Math.round(e.y)};
   const segs=[];let tot=0;for(let i=1;i<path.length;i++){const L=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);segs.push([path[i-1],path[i],L,tot]);tot+=L}
   const at=s=>{s=Math.max(0,Math.min(tot,s));const g=segs.find(g=>s<=g[3]+g[2])||segs[segs.length-1];const k=(s-g[3])/g[2];return [g[0][0]+(g[1][0]-g[0][0])*k,g[0][1]+(g[1][1]-g[0][1])*k]};
@@ -52,11 +52,11 @@ function stroll(su,hm,path,lines){
     const k=Math.min(1,dt*3);dvx+=(vx-dvx)*k;dvy+=(vy-dvy)*k;   // 轉彎慢慢轉
     let px=-dvy,py=dvx;if(py<0){px=-px;py=-py}               // 張懷民固定在靠鏡頭那一側，轉身時不會跟蘇軾換位置
     const done=s>=tot;
-    [[su,-1],[hm,1]].forEach(([e,sd],i)=>{const tx=lx+px*sd*68,ty=ly+py*sd*40;e.x+=(tx-e.x)*Math.min(1,dt*6);e.y+=(ty-e.y)*Math.min(1,dt*6);
+    [[su,-1],[hm,1]].forEach(([e,sd],i)=>{const tx=lx+px*sd*82,ty=ly+py*sd*48;e.x+=(tx-e.x)*Math.min(1,dt*6);e.y+=(ty-e.y)*Math.min(1,dt*6);
       const wk=e.el.querySelector('.wk');if(wk){if(done){e.dir=Math.abs(dvx)>Math.abs(dvy)?(dvx<0?'l':'r'):(dvy<0?'u':'d');R.wstep(e,wk,0,0,false,0)}else R.wstep(e,wk,dvx,dvy,true,ph+i*1.3)}
       pos(e,...ents[i].slice(1))});
     // 主角跟在兩人後面一點
-    const [mx,my]=at(s-120);me.x+=(mx-me.x)*Math.min(1,dt*5);me.y+=(my+18-me.y)*Math.min(1,dt*5);
+    const [mx,my]=at(s-170);me.x+=(mx-me.x)*Math.min(1,dt*5);me.y+=(my+18-me.y)*Math.min(1,dt*5);
     if(done){me.fw=null;me.dir=Math.abs(dvx)>Math.abs(dvy)?(dvx<0?'l':'r'):(dvy<0?'u':'d');res();return}
     me.fw=[dvx,dvy];requestAnimationFrame(f)})(last)});
   return Promise.all([walkP,lines?R.talk(lines):0])}
