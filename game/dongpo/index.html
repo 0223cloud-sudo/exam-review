@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>蘇軾的千年已讀</title>
-<link rel="stylesheet" href="rpg.css?v=12114300">
+<link rel="stylesheet" href="rpg.css?v=12114400">
 </head>
 <body>
 <script>window.STUDENT=1</script>
-<script src="rpg.js?v=12114300"></script>
-<script src="ch_boat.js?v=12114300"></script>
-<script src="ch_prison.js?v=12114300"></script>
-<script src="ch_huang.js?v=12114300"></script>
-<script src="ch_end.js?v=12114300"></script>
+<script src="rpg.js?v=12114400"></script>
+<script src="ch_boat.js?v=12114400"></script>
+<script src="ch_prison.js?v=12114400"></script>
+<script src="ch_huang.js?v=12114400"></script>
+<script src="ch_end.js?v=12114400"></script>
 <script>
 /* 章節清單：老師試玩時可以直接跳到任一章，不用每次從頭玩。
    網址也可以直接指定：game.html?ch=prison&g=f（g=f 女主角） */
@@ -53,7 +53,7 @@ const HOWTO=`<div class="howto"><p><b>怎麼玩</b></p>
 function genderSel(s){const setG=g=>{RPG.gender=g;s.querySelectorAll('.gsel button').forEach(b=>b.classList.toggle('on',b.dataset.g===g))};setG(RPG.gender);
  s.querySelectorAll('.gsel button').forEach(b=>b.onclick=()=>setG(b.dataset.g))}
 /* 2026-12-12 封面：標題《蘇軾的千年已讀》＋赤壁月夜影片（Gemini 生成，頭尾交疊可無限重播；影片載入前先顯示 cover.jpg） */
-const COVER=`<video class="covbg" src="img/cover.mp4" poster="img/cover.jpg" autoplay muted loop playsinline></video><h1 class="covt">蘇軾的千年已讀<small>來自宋朝的回覆</small></h1>`;
+const COVER=`<video class="covbg" src="img/cover.mp4" poster="img/cover.jpg" autoplay muted loop playsinline></video><h1 class="covt">蘇軾的千年已讀<small>他的黃州，你的突圍</small></h1>`;
 const GSEL=`<div class="gsel"><button data-g="m">男主角</button><button data-g="f">女主角</button></div>`;
 /* 學生版第一次玩：沒有章節選單 */
 function start(){const s=document.createElement('div');s.className='scr cover';const at=+ls(LS.at)||0;
