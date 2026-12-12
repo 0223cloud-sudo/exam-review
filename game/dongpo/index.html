@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>蘇軾的千年已讀</title>
-<link rel="stylesheet" href="rpg.css?v=12121700">
+<link rel="stylesheet" href="rpg.css?v=12122000">
 </head>
 <body>
 <script>window.STUDENT=1</script>
-<script src="rpg.js?v=12121700"></script>
-<script src="ch_boat.js?v=12121700"></script>
-<script src="ch_prison.js?v=12121700"></script>
-<script src="ch_huang.js?v=12121700"></script>
-<script src="ch_end.js?v=12121700"></script>
+<script src="rpg.js?v=12122000"></script>
+<script src="ch_boat.js?v=12122000"></script>
+<script src="ch_prison.js?v=12122000"></script>
+<script src="ch_huang.js?v=12122000"></script>
+<script src="ch_end.js?v=12122000"></script>
 <script>
 /* 章節清單：老師試玩時可以直接跳到任一章，不用每次從頭玩。
    網址也可以直接指定：game.html?ch=prison&g=f（g=f 女主角） */
@@ -69,10 +69,10 @@ function menu(){const s=document.createElement('div');s.className='scr cover';
  s.innerHTML=`${COVER}<p style="margin:0 0 6px">${STU?'你已經走完全程了・選一個章節再玩一次':'試做版・選一個章節開始（老師試玩用）'}</p>
  ${GSEL}
  <div class="menu">${CHAPTERS.map((c,i)=>`<button data-i="${i}" ${c.fn?'':'disabled'}>${i+1}. ${c.n}<small>${c.t}</small></button>`).join('')}</div>
- ${(!STU||DONE||ls('dongpo_card'))?'<p><button class="bkopen">📝 我的突圍卡（作文課再寫）</button></p>':''}
+ ${(!STU||DONE)?'<p><button class="bkopen">📝 突圍卡製作</button></p>':''}
  ${HOWTO}${RPG.fullscreenBtn()}`;
  document.body.appendChild(s);genderSel(s);RPG.music('title');
- {const b=s.querySelector('.bkopen');if(b)b.onclick=async()=>{s.remove();await RPG.breakCard();menu()}}   // 2026-12-12 老師：突圍卡可以再打開來寫
+ {const b=s.querySelector('.bkopen');if(b)b.onclick=async()=>{s.remove();await RPG.breakCard();menu()}}   // 2026-12-12 老師：破關後可以每關重玩＋再做一張突圍卡
  s.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{s.remove();playFrom(+b.dataset.i)})}
 const q=new URLSearchParams(location.search).get('ch');
 const qi=(!STU||DONE)?CHAPTERS.findIndex(c=>c.id===q):-1;

@@ -625,3 +625,5 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 .bkpic{max-width:min(680px,94vw);margin:20px auto;text-align:center;color:#fff;font-size:17px;line-height:1.6}
 .bkpic img{width:100%;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.6);margin:8px 0;-webkit-touch-callout:default;user-select:auto}
 .bkpic .btn{display:inline-block;padding:8px 20px;border-radius:8px;background:#c9a15a;color:#1a120a;text-decoration:none;margin-right:8px}
+.bkpic img{width:auto;max-width:100%;max-height:58vh}.bkpic button{font-size:19px;padding:10px 20px;margin:4px}.bkpic .bkhow{font-size:16px;opacity:.9}.bkpic .bkmsg{color:#9fe0a8;min-height:1.4em}
+.ov.bkov{z-index:300;background:rgba(0,0,0,.94)}

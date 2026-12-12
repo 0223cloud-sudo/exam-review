@@ -63,22 +63,24 @@ function stroll(su,hm,path,lines){
 /* 2026-12-12 老師：突圍卡改版（2～7）＋保存
    ・照作文四段排：我的烏臺詩案／我的黃州（＋那碗熱湯）／我的赤壁（轉念公式）／我的成熟微光（先選再寫）
    ・蘇軾給我的一句話：五首挑一句
-   ・自動存在這台平板（localStorage dongpo_card，不上傳）；選單也能再打開來寫
-   ・「做成卡片」：畫成一張直式宣紙圖，長按可存到相簿 */
+   ・2026-12-12 老師：寫的字不留在網頁上（不自動存），只能「轉成照片」存下來；按「確定存」才存
+     iPad／iPhone：跳出分享選單 →「儲存影像」存到照片；Android、Chromebook：下載到「下載」資料夾（相簿／檔案看得到）；
+     電腦：可以選存到桌面（Chrome／Edge 會開存檔視窗，預設桌面），不行就下載
+   ・破關後選單有「📝 突圍卡製作」，不滿意可以再做一張 */
 const BK_KEY='dongpo_card';
 const BK_WK=[['〈答李端叔書〉','輒自喜漸不為人識'],['〈卜算子〉','揀盡寒枝不肯棲，寂寞沙洲冷'],['〈定風波〉','回首向來蕭瑟處，歸去，也無風雨也無晴'],['〈記承天寺夜遊〉','但少閑人如吾兩人者耳'],['〈念奴嬌〉','人生如夢，一尊還酹江月']];
 const BK_MAT=['從容','淡漠','厚實'];
-const bkLoad=()=>{try{return JSON.parse(localStorage.getItem(BK_KEY)||'{}')}catch(e){return {}}};
-const bkSave=o=>{try{localStorage.setItem(BK_KEY,JSON.stringify(o))}catch(e){}};
+try{localStorage.removeItem(BK_KEY)}catch(e){}   // 舊版自動存的文字清掉
+const bkSave=()=>{};
 R.breakCard=breakCard;
 function breakCard(){return new Promise(done=>{
-  const D=Object.assign({keep:R.keep||'',quote:-1},bkLoad());
+  const D={keep:R.keep||'',quote:-1};
   const esc=t=>String(t==null?'':t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
   const ta=(k,rows,ph)=>`<textarea data-k="${k}" rows="${rows}" placeholder="${ph}">${esc(D[k])}</textarea>`;
   const inp=(k,ph,w)=>`<input data-k="${k}" placeholder="${ph}" value="${esc(D[k])}" style="width:${w}">`;
   const words=(R.words||[]).map(w=>esc(w.ret)).join('<br>');
   const s=document.createElement('div');s.className='scr bkscr';
-  s.innerHTML=`<h1>我的突圍卡</h1><p class="bknote">寫的字會<b>自動存在這台平板</b>，不會上傳。只寫稱呼，不寫名字。寫不出來可以先空著，作文課再從選單打開來寫。</p>
+  s.innerHTML=`<h1>我的突圍卡</h1><p class="bknote">寫好後按「🖼 轉成照片」存起來。<b>寫的字不會留在網頁上</b>，也不會上傳。只寫稱呼，不寫名字。<br>不滿意？破關後在開始畫面按「📝 突圍卡製作」，可以再做一張。</p>
   <div class="card bk">
    <h3>蘇軾給我的一句話 <small>挑一句最打動你的</small></h3>
    <div class="bkq">${BK_WK.map((w,i)=>`<button data-q="${i}" class="${D.quote==i?'on':''}">${w[1]}<small>${w[0]}</small></button>`).join('')}</div>
@@ -94,17 +96,17 @@ function breakCard(){return new Promise(done=>{
    <details><summary>看看仿寫例句</summary><div class="bkw">成熟是一種不理會背後竊竊私語的微笑。（從容）<br>成熟是一種面對誤解時，不急著大聲辯解的淡漠。（淡漠）<br>成熟是一種考砸了，還能拍拍灰塵繼續訂正的厚實。（厚實）</div></details>
    <h3>我想留給自己的話</h3>${ta('keep',2,'')}
   </div>
-  <div class="bkbtns"><button class="bkimg">🖼 做成卡片（可存到相簿）</button><button class="bkok">完成</button></div><p class="bksaved"></p>`;
+  <div class="bkbtns"><button class="bkimg">🖼 轉成照片</button><button class="bkok">完成</button></div>`;
   document.body.appendChild(s);
-  const saved=s.querySelector('.bksaved');let tm;
-  const put=()=>{bkSave(D);saved.textContent='✓ 已自動存在這台平板';clearTimeout(tm);tm=setTimeout(()=>saved.textContent='',1800)};
+  const put=()=>{};
   const mv=()=>{s.querySelector('.bkmv').textContent=D.mat2x||D.mat2||'＿＿'};
   s.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{D[e.dataset.k]=e.value;if(e.dataset.k==='mat2x')mv();put()});
   s.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{D.quote=+b.dataset.q;s.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('on',x===b));put()});
   s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{D.mat2=b.dataset.m;D.mat2x='';s.querySelector('[data-k=mat2x]').value='';s.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));mv();put()});
   s.querySelector('.bkimg').onclick=()=>bkImage(D);
-  s.querySelector('.bkok').onclick=()=>{bkSave(D);s.remove();done()};
-  if(window.AUTO)setTimeout(()=>{bkSave(D);s.remove();done()},20)})}
+  s.querySelector('.bkok').onclick=()=>{if(!s.dataset.saved&&!confirm('還沒有存成照片喔！按「確定」直接離開（寫的字會不見），按「取消」回去存。'))return;s.remove();done()};
+  R._bkSaved=()=>{s.dataset.saved=1};
+  if(window.AUTO)setTimeout(()=>{s.remove();done()},20)})}
 /* 畫成直式宣紙卡片（1080×自動高度），顯示成圖片：iPad 長按 →「加入照片」；電腦按下載 */
 function bkImage(D){
   const W=1080,P=90,FT='"Kaiti TC","STKaiti","BiauKai","DFKai-SB","標楷體","KaiTi","Noto Serif TC",serif';
@@ -136,8 +138,20 @@ function bkImage(D){
   x.font=`28px ${FT}`;x.fillStyle='#7a5a3a';x.textAlign='right';x.fillText('〈蘇軾的千年已讀〉',W-P-110,H-150);
   x.fillStyle='#b23a26';x.fillRect(W-P-90,H-190,80,80);x.fillStyle='#f2e8d2';x.font=`bold 30px ${FT}`;x.textAlign='center';x.fillText('突',W-P-66,H-180);x.fillText('圍',W-P-34,H-146);x.textAlign='left';
   const url=c.toDataURL('image/jpeg',.9);
-  const o=R.overlay(`<div class="bkpic"><p>📱 平板／手機：<b>長按圖片</b> →「加入照片」，就存到相簿了。<br>💻 電腦：按下面的「下載」。</p><img src="${url}" alt="我的突圍卡"><div><a class="btn" href="${url}" download="我的突圍卡.jpg">下載</a> <button>關閉</button></div></div>`,'bkov');
-  o.querySelector('button').onclick=()=>o.remove()}
+  const ua=navigator.userAgent,IOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),CROS=/CrOS/.test(ua),AND=/Android/.test(ua);
+  const how=IOS?'按「確定存」後會跳出選單，請點<b>「儲存影像」</b>，就存到「照片」了。':AND?'按「確定存」，照片會存到手機的「下載」，相簿裡看得到。':CROS?'按「確定存」，照片會存到 Chromebook 的「下載」資料夾（在「檔案」或「圖庫」裡看得到）。':'按「確定存」，會跳出存檔視窗，選<b>「桌面」</b>再按儲存（沒有跳出視窗的話，會存到「下載」資料夾）。';
+  const o=R.overlay(`<div class="bkpic"><p>這是你的突圍卡。滿意的話按「✅ 確定存」。</p><img src="${url}" alt="我的突圍卡"><p class="bkhow">${how}</p><div><button class="bkyes">✅ 確定存</button> <button class="bkno">✏️ 回去修改</button></div><p class="bkmsg"></p></div>`,'bkov');
+  const msg=o.querySelector('.bkmsg');
+  o.querySelector('.bkno').onclick=()=>o.remove();
+  o.querySelector('.bkyes').onclick=async()=>{const blob=await (await fetch(url)).blob(),dt=new Date(),z=n=>String(n).padStart(2,'0'),name=`tuwei-card-${dt.getFullYear()}${z(dt.getMonth()+1)}${z(dt.getDate())}-${z(dt.getHours())}${z(dt.getMinutes())}${z(dt.getSeconds())}.jpg`;   // 英數檔名：有些電腦中文檔名會變成 download；加時間，存好幾張不會蓋掉
+    let ok=false;
+    try{
+      if(IOS){const f=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});ok=true}}
+      else if(!CROS&&!AND&&window.showSaveFilePicker){const h=await window.showSaveFilePicker({suggestedName:name,startIn:'desktop',types:[{description:'照片',accept:{'image/jpeg':['.jpg']}}]});const w=await h.createWritable();await w.write(blob);await w.close();ok=true}
+    }catch(e){if(e&&e.name==='AbortError'){msg.textContent='沒有存。想存的話再按一次「確定存」。';return}}
+    if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);ok=true}
+    R._bkSaved&&R._bkSaved();
+    msg.innerHTML='✓ 存好了！'+(IOS?'<br>如果「照片」裡找不到，可以<b>長按上面的圖片 →「加入照片」</b>。':'')+'<br>不滿意可以按「回去修改」再存一張。'};}
 /* 2026-12-12 隱藏結局（老師的 Gemini 影片 img/egg_end.mp4）：書桌上的宣紙被風吹起又落下，金色光點飄過，紙上慢慢浮出蘇軾的字 */
 R.eggEnding=()=>eggEnding();
 function eggEnding(){return new Promise(done=>{if(R.musicDuck)R.musicDuck(.6);
