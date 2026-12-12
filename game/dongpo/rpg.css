@@ -1,0 +1,578 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Noto Serif TC","PMingLiU","Songti TC",serif;color:#f3ead8}
+#view{position:fixed;inset:0}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;transition:filter .6s}
+#stage>svg{position:absolute;left:0;top:0}
+#stage .fx{position:absolute;inset:0;pointer-events:none;z-index:1900}
+#stage .fg{position:absolute;inset:0;pointer-events:none;z-index:2000}
+#stage .fg svg{position:absolute;left:0;top:0}
+.ent{position:absolute;left:0;top:0;pointer-events:none}
+.ent .shd{position:absolute;left:50%;bottom:-8px;width:64px;height:18px;margin-left:-32px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+.spark{position:absolute;left:50%;top:-34px;margin-left:-11px;width:22px;height:22px;color:#ffe9a8;font-size:22px;line-height:22px;text-align:center;text-shadow:0 0 10px #ffd36b;animation:tw 1.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.beam{position:absolute;left:50%;bottom:0;width:70px;margin-left:-35px;height:420px;background:linear-gradient(rgba(255,240,180,0),rgba(255,236,170,.35) 70%,rgba(255,236,170,.55));filter:blur(3px);animation:bm 2s ease-in-out infinite;pointer-events:none}
+@keyframes bm{50%{opacity:.55}}
+#fade{position:fixed;inset:0;background:#000;opacity:1;transition:opacity 1.2s;pointer-events:none;z-index:50}
+/* 對話框 */
+#dlg{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;padding:0 3vw 3vh}
+#dlg .box{position:relative;margin:0 auto;max-width:1100px;min-height:150px;background:rgba(12,14,24,.84);border:1px solid rgba(230,210,160,.45);border-radius:10px;padding:18px 26px 22px 220px;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+#dlg.noface .box{padding-left:30px}
+#dlg .face{position:absolute;left:14px;bottom:10px;width:190px;height:210px;border-radius:8px;background:#2a2f40 center/cover no-repeat;border:2px solid rgba(230,210,160,.6);box-shadow:0 4px 18px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:64px;color:#e8dcc0}
+#dlg.noface .face{display:none}
+#dlg .nm{font-size:22px;font-weight:bold;color:#8fe0d0;margin-bottom:6px;letter-spacing:2px}
+#dlg .tx{font-size:24px;line-height:1.65;min-height:80px}
+#dlg .tx b{color:#ffd98a}
+#dlg .tx .poem{display:block;margin:4px 0;font-size:26px;color:#ffe7b0;letter-spacing:2px}
+#dlg .more{position:absolute;right:20px;bottom:10px;color:#ffd36b;font-size:20px;animation:bob .8s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#dlg .ops{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+#dlg .ops button{font:inherit;font-size:22px;text-align:left;padding:12px 18px;border-radius:8px;border:1px solid rgba(230,210,160,.5);background:rgba(60,50,30,.55);color:#f6ecd4;cursor:pointer}
+#dlg .ops button:hover{background:rgba(120,95,40,.7)}
+#act{position:fixed;right:4vw;bottom:5vh;z-index:30;display:none;font:inherit;font-size:24px;padding:14px 26px;border-radius:40px;border:2px solid #ffd36b;background:rgba(40,30,10,.85);color:#ffe9a8;cursor:pointer;box-shadow:0 0 20px rgba(255,210,100,.4)}
+#hint{position:fixed;left:50%;top:3vh;transform:translateX(-50%);z-index:30;font-size:19px;background:rgba(0,0,0,.6);padding:8px 18px;border-radius:20px;color:#e8dcc0;display:none;white-space:nowrap}
+#clues{position:fixed;left:2vw;top:3vh;z-index:30;font-size:18px;background:rgba(0,0,0,.55);padding:8px 14px;border-radius:10px;display:none;line-height:1.6}
+#tag{position:fixed;right:1.5vw;top:2vh;z-index:30;font-size:14px;color:#aaa;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:10px}
+#toast{position:fixed;left:50%;top:9vh;transform:translate(-50%,-20px);z-index:45;font-size:22px;padding:12px 30px;border-radius:12px;border:1px solid rgba(230,210,160,.6);background:rgba(20,18,12,.88);color:#ffe7b0;opacity:0;transition:.4s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* 回憶片段 */
+body.rip #stage{filter:blur(4px) saturate(.3)}
+#fb{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s;background:radial-gradient(ellipse at center,#4a4a4a 0%,#1a1a1a 70%,#000 100%);--blur:3px;--gray:1;--sep:0}
+#fb.on{opacity:1;pointer-events:auto}
+#fb .fbimg{width:min(70vw,900px);height:min(48vh,500px);background:center/contain no-repeat;filter:grayscale(var(--gray)) sepia(var(--sep)) blur(var(--blur)) contrast(1.05);border:6px solid #ddd8cc;box-shadow:0 8px 40px rgba(0,0,0,.8);margin-bottom:3vh}
+#fb.noimg .fbimg{display:none}
+#fb .fbtx{max-width:900px;padding:0 6vw;font-size:26px;line-height:1.8;text-align:center;color:#ece6da;filter:blur(calc(var(--blur) * .25));transition:opacity .3s;min-height:3.6em}
+#fb .fbtx b{display:block;font-size:20px;color:#bdb4a2;margin-bottom:4px}
+#fb .fbmore{position:absolute;bottom:5vh;color:#cfc6b4;animation:bob .8s infinite}
+#fb::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,rgba(0,0,0,.05) 2px 4px);mix-blend-mode:overlay}
+/* 全螢幕卡片 */
+.scr{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:5vw;background:#05070d;overflow:auto}
+/* 2026-12-11：畫面夠高時上下置中，不夠高時從最上面排、可以往下捲（原本置中會把標題和第 1 個按鈕切到畫面外） */
+.scr::before,.scr::after{content:'';flex:1 1 0;min-height:0}
+.scr>*{flex-shrink:0}
+.scr h1{font-size:42px;letter-spacing:6px;margin:0 0 12px;color:#f6ecd4}
+.scr h2{font-size:26px;letter-spacing:3px;color:#e8d6a8;margin:8px 0}
+.scr p{font-size:20px;line-height:1.8;color:#cfc4ab;max-width:780px}
+.scr button{margin-top:22px;font:inherit;font-size:24px;padding:14px 40px;border-radius:40px;border:2px solid #ffd36b;background:transparent;color:#ffe9a8;cursor:pointer}
+.scr.title{background:#000;z-index:49}
+.scr.title h1{font-size:48px;animation:tin 2.4s ease}
+@keyframes tin{0%{opacity:0;letter-spacing:20px}40%{opacity:1}}
+.card{max-width:780px;background:rgba(255,248,230,.06);border:1px solid rgba(230,210,160,.4);border-radius:14px;padding:22px 28px;text-align:left}
+.card .lab{display:inline-block;font-size:14px;padding:2px 10px;border-radius:10px;background:#7a5a2a;color:#fff;margin-right:6px}
+.help{margin-top:18px;font-size:17px;color:#bfe3ff}
+.poemcard{font-size:24px;line-height:2;letter-spacing:3px;color:#ffe7b0;margin:10px 0}
+.phone{width:min(360px,80vw);background:#fff;color:#222;border-radius:26px;padding:18px;font-family:system-ui,"Microsoft JhengHei",sans-serif;text-align:left;box-shadow:0 10px 40px rgba(80,120,255,.3)}
+.phone .post{background:#f3f3f3;border-radius:12px;padding:12px;font-size:17px;margin-bottom:10px}
+.phone .meta{font-size:13px;color:#888;margin-top:6px}
+.phone .dm{display:flex;gap:10px;align-items:flex-start;margin-top:12px;opacity:0;transition:opacity 1s}
+.phone .av{width:38px;height:38px;border-radius:50%;background:#555 url(img/su_sad_face.jpg) center/cover;flex:none}
+.phone .bub{background:#efefef;border-radius:16px;padding:10px 14px;font-size:17px;line-height:1.5}
+/* 章節選單 */
+.menu{display:flex;flex-direction:column;gap:12px;margin-top:10px;width:min(560px,90vw)}
+.menu button{margin:0;text-align:left;font-size:22px;padding:14px 22px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.menu button small{font-size:15px;color:#cdbf9c}
+.menu button:disabled{opacity:.35;cursor:default}
+.gsel{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}
+.gsel button{margin:0;font-size:20px;padding:10px 26px}
+.gsel button.on{background:#ffd36b;color:#222}
+/* 小遊戲面板 */
+.ov{position:fixed;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;background:rgba(5,6,12,.72);padding:3vw}
+.ov.dark{background:#04060d}
+.ov.clear{background:transparent;align-items:flex-end;padding-bottom:8vh;pointer-events:none}
+.ov.clear>*{pointer-events:auto}
+.ov.clear.top{align-items:flex-start;padding-top:3vh;padding-bottom:0}.ov.clear.top .hb{padding:12px 20px}.ov.clear.top .hb .qq{font-size:20px}
+.qz,.mt,.hb{width:min(900px,94vw);background:rgba(18,18,28,.95);border:1px solid rgba(230,210,160,.5);border-radius:14px;padding:22px 26px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+.qq{font-size:24px;line-height:1.7;margin-bottom:14px;color:#f6ecd4}
+.qq .poem{display:block;color:#ffe7b0;font-size:26px;letter-spacing:2px;margin:4px 0}
+.qo{display:flex;flex-direction:column;gap:10px}
+.qo button,.ml button,.mr button,.hb button,.qn{font:inherit;font-size:21px;text-align:left;padding:12px 16px;border-radius:9px;border:1px solid rgba(230,210,160,.45);background:rgba(60,50,30,.5);color:#f6ecd4;cursor:pointer}
+.qo button.ok,.ml button.ok,.mr button.ok,.sqb.ok{background:#2f6b4a;border-color:#8fe0b0}
+.qo button.no,.mr button.no,.sqb.no{background:#7a2e2e;border-color:#f0a0a0}
+.qo button.sel,.ml button.sel{background:#7a6230;border-color:#ffd36b}
+.qw{margin-top:12px;font-size:19px;line-height:1.7;color:#d8ccb0;min-height:1.7em}
+.qw b{color:#ffd98a}
+.qn{display:block;margin:14px 0 0 auto;text-align:center;border-color:#ffd36b;color:#ffe9a8}
+.mtc{display:flex;gap:16px}.ml,.mr{flex:1;display:flex;flex-direction:column;gap:10px}
+.ml button{color:#ffe7b0;letter-spacing:1px}
+.sq{position:relative;width:min(1100px,96vw);height:min(620px,80vh);border-radius:14px;overflow:hidden;border:1px solid rgba(230,210,160,.35)}
+.sq>svg{position:absolute;inset:0;width:100%;height:100%}
+.sqt{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:20px;color:#d8ccb0;text-shadow:0 2px 6px #000}
+.sql{position:absolute;right:3%;top:10%;bottom:12%;writing-mode:vertical-rl;font-size:26px;line-height:1.9;letter-spacing:4px;color:#ffe7b0;text-shadow:0 2px 8px #000}
+.sql div{animation:fi 1s ease}@keyframes fi{from{opacity:0}}
+.sqb{position:absolute;transform:translate(-50%,-50%);font:inherit;font-size:18px;padding:8px 14px;border-radius:20px;border:1px solid rgba(255,230,160,.5);background:rgba(20,20,30,.65);color:#f3ead8;cursor:pointer}
+.sqb.next{box-shadow:0 0 0 3px rgba(255,211,107,.6),0 0 18px rgba(255,211,107,.6);animation:tw 1.4s infinite}
+.sq .qn{position:absolute;right:20px;bottom:16px}
+.hb{text-align:center}.hb .bar{height:16px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 16px}.hb .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a24a,#ffe08a)}
+.hb button{text-align:center;padding:16px 44px;border-color:#ffd36b;touch-action:none}
+.wronglist{text-align:left;max-width:820px}
+.wronglist .w{border:1px solid rgba(230,210,160,.35);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:17px;line-height:1.7}
+.wronglist .w b{color:#ffd98a}
+
+/* ===== 2026-12-07 字體放大（平板拿在手上也看得清楚） ===== */
+#dlg .nm{font-size:27px}
+#dlg .tx{font-size:31px;line-height:1.6}
+#dlg .tx .poem{font-size:34px}
+#dlg .ops button{font-size:28px;padding:14px 20px}
+#act{font-size:30px;padding:16px 32px}
+#hint{font-size:25px}
+#clues{font-size:23px}
+#toast{font-size:28px}
+#fb .fbtx{font-size:32px}
+#fb .fbtx b{font-size:24px}
+.scr h1{font-size:50px}
+.scr h2{font-size:32px}
+.scr p{font-size:26px;max-width:900px}
+.scr button{font-size:28px}
+.card .lab{font-size:18px}
+.help{font-size:21px}
+.poemcard{font-size:31px}
+.phone .post,.phone .bub{font-size:22px}
+.phone .meta{font-size:17px}
+.menu button{font-size:26px}
+.menu button small{font-size:18px}
+.gsel button{font-size:24px}
+.qq{font-size:30px}
+.qq .poem{font-size:33px}
+.qo button,.ml button,.mr button,.hb button,.qn{font-size:27px;padding:14px 18px}
+.qw{font-size:24px}
+.wronglist .w{font-size:21px}
+
+/* ===== 詩稿紙 ===== */
+.ov.paperbg{background:radial-gradient(ellipse at center,#2a2418 0%,#0b0906 80%);flex-direction:column;padding:2vh 3vw}
+.pp{width:min(1200px,96vw);height:94vh;display:flex;flex-direction:column;gap:1.5vh}
+.ppaper{flex:1;min-height:0;position:relative;border-radius:6px;padding:3vh 3vw;background:#efe4c8 linear-gradient(90deg,rgba(120,90,40,.06) 1px,transparent 1px) 0 0/64px 64px;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 60px rgba(150,110,50,.25);display:flex;flex-direction:row-reverse;gap:2.2vw;overflow-x:auto;overflow-y:hidden}
+.pttl{writing-mode:vertical-rl;font-size:38px;font-weight:bold;color:#3a2a18;letter-spacing:8px;border-left:2px solid rgba(140,40,30,.5);padding-left:1.4vw;flex:none}
+.pttl small{display:block;font-size:22px;font-weight:normal;color:#7a5a3a;margin-top:18px;letter-spacing:4px}
+.plines{display:flex;flex-direction:row;gap:1.6vw}
+/* 直書從右往左：用 direction:rtl 讓「往左」的內容可以捲動（row-reverse 在 iPad 上捲不到左邊）；字本身仍是 ltr，直書才會從上往下 */
+.ppaper{direction:rtl;flex-direction:row!important;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:thin}
+.pttl,.pl,.pnote{direction:ltr}
+.pwrap{flex:1;min-height:0;position:relative;display:flex}
+.pwrap .ppaper{flex:1}
+.pscrl{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:64px;height:110px;border-radius:14px;border:1px solid rgba(120,80,30,.6);background:rgba(60,40,15,.78);color:#ffe7b0;font-size:34px;cursor:pointer;display:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pscrl.on{display:block;animation:pnudge 1.6s ease-in-out infinite}
+.pscrl.l{left:-8px}.pscrl.r{right:-8px}
+@keyframes pnudge{0%,100%{margin-left:0}50%{margin-left:-6px}}
+.pscrl.r.on{animation:none}
+#pbook{position:fixed;right:1.5vw;top:calc(2vh + 34px);z-index:60;font:inherit;font-size:22px;padding:8px 18px;border-radius:20px;border:1px solid rgba(230,210,160,.6);background:rgba(60,40,15,.85);color:#ffe7b0;cursor:pointer}
+body:has(.menu) #pbook{display:none!important}
+.ov.pbookov{z-index:80}
+.pblist{width:min(760px,92vw);max-height:90vh;overflow:auto;background:rgba(20,16,10,.95);border:1px solid rgba(230,210,160,.5);border-radius:14px;padding:22px 26px;text-align:center}
+.pblist h2{margin:0 0 6px;color:#ffe7b0}.pblist p{margin:0 0 14px;font-size:20px;color:#d8ccb0}
+.pbitems{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.pbitems button{font:inherit;font-size:30px;padding:12px 18px;border-radius:10px;border:1px solid rgba(230,210,160,.5);background:#efe4c8;color:#3a2a18;cursor:pointer;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+.pbitems button small{display:block;font-size:18px;color:#7a5a3a}
+.pl{writing-mode:vertical-rl;font-size:44px;line-height:1.25;letter-spacing:10px;color:#1e1610;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;position:relative;flex:none}
+.ink{animation:inkin .35s ease}
+@keyframes inkin{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+.pnote{writing-mode:vertical-rl;flex:none;align-self:flex-start;font-size:21px;letter-spacing:3px;color:#8a3a2a;font-family:inherit;margin-right:6px;line-height:1.4;max-height:60vh}
+.pblank{display:inline-block;color:#b8402c;border:2px dashed #b8402c;border-radius:6px;padding:4px 0;margin:4px 0;text-align:center;animation:bob 1s infinite}
+.pblank.no{color:#777;border-color:#777;text-decoration:line-through;animation:none}
+.pblank.ok{color:#a8201a;border:none;font-weight:bold;animation:none}
+.pbot{flex:none;min-height:16vh;display:flex;gap:16px;align-items:flex-start;padding:14px 18px;border-radius:12px;background:rgba(18,14,8,.92);border:1px solid rgba(230,210,160,.5);opacity:0;transition:opacity .3s;cursor:pointer}
+.pbot.on{opacity:1}
+.pface{flex:none;width:110px;height:120px;border-radius:8px;background:#2a2f40 center/cover no-repeat;border:2px solid rgba(230,210,160,.6)}
+.pmain{flex:1}
+.pnm{font-size:26px;font-weight:bold;color:#8fe0d0;margin-bottom:4px;letter-spacing:2px}
+.ptx{font-size:30px;line-height:1.55;color:#f6ecd4}
+.pmore{color:#ffd36b;font-size:22px}
+.pops{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.pops button{font:inherit;font-size:27px;padding:12px 20px;border-radius:9px;border:1px solid rgba(230,210,160,.5);background:rgba(60,50,30,.6);color:#f6ecd4;cursor:pointer;text-align:left}
+.pops button.pword{font-size:44px;padding:8px 30px;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+.rainfx{position:fixed;inset:0;z-index:20;pointer-events:none;background:repeating-linear-gradient(105deg,rgba(200,220,255,.0) 0 14px,rgba(200,220,255,.35) 14px 15px,rgba(200,220,255,0) 15px 38px);background-size:200px 200px;animation:rainf .35s linear infinite;box-shadow:inset 0 0 0 100vmax rgba(20,30,50,.35)}
+@keyframes rainf{from{background-position:0 0}to{background-position:-40px 200px}}
+#home{position:fixed;left:1.5vw;bottom:2vh;z-index:70;font:inherit;font-size:22px;padding:8px 18px;border-radius:20px;border:1px solid rgba(230,210,160,.5);background:rgba(20,16,10,.7);color:#e8dcc0;cursor:pointer;opacity:.75}
+#home:hover{opacity:1}
+#home.arm{background:#8a3a2a;color:#fff;opacity:1}
+body:has(.menu) #home{display:none}
+
+/* 夜景：人物跟著變暗、偏冷，腳下影子更深，才不會像貼上去的 */
+#stage.night .ent>:not(.shd):not(.spark):not(.bgpiece){filter:brightness(.76) saturate(.82)}
+#stage.night .ent .shd{width:80px;margin-left:-40px;height:20px;background:radial-gradient(rgba(0,0,0,.75),rgba(0,0,0,0) 70%)}
+
+/* ===== 黃州大地圖（2026-12-10）：人物縮小成棋子大小，地名牌、年份 ===== */
+#stage.hmapst .ent>.wk{transform:scale(.55);transform-origin:50% 100%}
+#stage.hmapst .ent .shd{transform:scale(.55);bottom:-4px}
+.mlab{position:absolute;transform:translateX(-50%);z-index:1500;font-size:26px;padding:3px 14px;border-radius:12px;background:rgba(20,16,10,.78);color:#ffe7b0;border:1px solid rgba(230,210,160,.5);white-space:nowrap;pointer-events:none;text-align:center;line-height:1.25}
+.mlab small{display:block;font-size:17px;opacity:.8}
+.mlab.done{color:#9fe0b0}.mlab.lock{opacity:.4}.mlab.next{box-shadow:0 0 18px 4px rgba(255,220,140,.75);animation:mlp 1.6s ease-in-out infinite}
+@keyframes mlp{50%{box-shadow:0 0 6px 1px rgba(255,220,140,.4)}}
+/* 場景雙圖（沙湖道雨前→雨停）淡入 */
+.bg2{position:absolute;left:0;top:0;width:1600px;height:900px;opacity:0;transition:opacity 3.5s}
+.bg2.on{opacity:1}
+#stage.rainy>img.bg1{filter:brightness(.72) saturate(.8)}
+/* 承天寺：庭下如積水空明（月光水波） */
+.mwater{position:absolute;left:0;top:330px;width:1600px;height:570px;pointer-events:none;opacity:0;transition:opacity 4s;mix-blend-mode:screen;
+ background:repeating-radial-gradient(ellipse 260px 60px at 50% 60%,rgba(190,215,255,.0) 0 18px,rgba(190,215,255,.16) 24px,rgba(190,215,255,0) 34px),linear-gradient(rgba(160,190,240,0),rgba(170,200,255,.22));
+ -webkit-mask-image:linear-gradient(transparent,#000 25%);mask-image:linear-gradient(transparent,#000 25%);animation:mw 7s ease-in-out infinite alternate}
+.mwater.on{opacity:1}
+@keyframes mw{from{background-position:0 0,0 0}to{background-position:0 40px,0 0}}
+/* 詩稿冊：一句一句看＋主旨題 */
+.pview .pbot{flex-direction:column;align-items:stretch;max-height:42vh;overflow:auto}
+.pview .pmain{display:flex;flex-direction:column;gap:6px}
+.pview .ptx{font-size:24px}
+.pview .ptx small{font-size:20px;color:#ffd9a0}
+.pvq button{font-size:22px!important;text-align:left}
+.pvq button:disabled{cursor:default}
+.pvreplay{border-color:#9fe0b0!important;color:#c9f5d4!important}
+/* 歌詞浮現：字從模糊、淡淡地亮起來；注釋整條淡入 */
+.lyrw.pnote{opacity:0;transform:translateY(-8px);transition:opacity .8s,transform .8s}
+.lyrw.pnote.on{opacity:1;transform:none}
+.lyr{opacity:0;filter:blur(6px);display:inline-block;transform:translateY(-6px) scale(1.15);transition:opacity .7s ease,filter .9s ease,transform .9s ease;text-shadow:0 0 14px rgba(255,210,120,0)}
+.lyr.on{opacity:1;filter:none;transform:none;animation:lyrglow 1.6s ease}
+@keyframes lyrglow{0%{text-shadow:0 0 16px rgba(255,200,110,.9)}100%{text-shadow:0 0 14px rgba(255,210,120,0)}}
+/* 過場短片（R.clip：東坡耕作；孤鴻 R.goose 用同一套） */
+.ov.gcine{background:#000;padding:0;z-index:90}
+.gview{position:relative;overflow:hidden;width:min(100vw,177.8vh);aspect-ratio:16/9;box-shadow:0 0 80px #000}
+.gview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(24px,3.6vw,44px);letter-spacing:4px;color:#f3ead8;text-shadow:0 2px 10px #000,0 0 3px #000;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;transition:opacity .6s}
+.gskip{position:absolute;right:2%;top:3%;font-size:16px;color:#bbb;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px}
+/* 2026-12-10 晚上：開頭仿 IG 放大 */
+.phone.ig{width:min(620px,92vw);border-radius:34px;padding:16px 28px 30px;box-shadow:0 10px 60px rgba(80,120,255,.35)}
+.phone.ig .igbar{display:flex;justify-content:space-between;font-size:18px;font-weight:600;color:#333;margin-bottom:14px}
+.phone.ig .ighd{display:flex;align-items:center;gap:12px;font-size:24px;margin-bottom:16px}
+.phone.ig .ighd .me{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#f9a825,#e91e63,#8e24aa);padding:3px;box-sizing:border-box}
+.phone.ig .ighd .me::after{content:'';display:block;width:100%;height:100%;border-radius:50%;background:#ccc;border:3px solid #fff;box-sizing:border-box}
+.phone.ig .post{font-size:clamp(26px,3.6vw,34px);line-height:1.5;padding:26px 22px;border-radius:18px;background:linear-gradient(160deg,#2b3550,#141a2a);color:#fff;font-weight:600}
+.phone.ig .meta{font-size:18px;color:#aab;margin-top:14px;font-weight:400}
+.phone.ig .dm{margin-top:22px;gap:14px}
+.phone.ig .av{width:60px;height:60px}
+.phone.ig .nm{font-size:18px;color:#777;margin-bottom:6px}
+.phone.ig .bub{font-size:clamp(24px,3.2vw,30px);padding:14px 20px;border-radius:22px;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+.scr p.igp{font-size:30px;margin-top:22px;color:#e8dcc0}
+/* 我印象中的蘇軾 */
+.ov.impov{background:#000;padding:0;z-index:70}
+.impv{position:absolute;inset:0;overflow:hidden;transition:filter 1.8s,opacity 1.6s}
+.impbg{position:absolute;inset:-2%;background:url(img/su_young.jpg) center 30%/cover;animation:impz 30s linear forwards}
+@keyframes impz{from{transform:scale(1)}to{transform:scale(1.15) translateY(2%)}}
+.petals i{position:absolute;top:-5%;width:14px;height:10px;border-radius:60% 0 60% 0;background:#f7b9c8;opacity:.85;animation:petal linear infinite}
+@keyframes petal{to{top:105%;margin-left:-12vw;rotate:540deg}}
+.imptag{position:absolute;left:0;right:0;top:0;padding:3vh 0 7vh;background:linear-gradient(rgba(0,0,0,.7),transparent);text-align:center;font-size:clamp(24px,3.4vw,36px);letter-spacing:3px;color:#fff;text-shadow:0 2px 10px #000,0 0 3px #000}
+.imptag small{display:block;font-size:.55em;letter-spacing:1px;opacity:.85}
+.impcap{position:absolute;left:0;right:0;bottom:0;padding:16vh 6vw 9vh;text-align:center;font-size:clamp(26px,3.8vw,42px);line-height:1.6;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85) 45%);text-shadow:0 2px 8px #000;transition:opacity .35s}
+.impcap big{font-size:1.45em;color:#ffe08a;letter-spacing:6px}
+.impcap .lab{font-size:.5em;border:1px solid #ffcf8a;color:#ffcf8a;border-radius:4px;padding:0 5px;margin-left:8px;vertical-align:middle}
+.imptap{position:absolute;right:3vw;bottom:2.5vh;font-size:16px;color:#bbb}
+.impov.fadeold .impv{filter:grayscale(1) sepia(.5) brightness(.5) blur(2px);opacity:.25}
+.impcmp{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto auto;align-content:center;justify-items:center;column-gap:3vw;padding:4vh 6vw;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.impov.cmp .impcmp{opacity:1;pointer-events:auto}
+.impcmp .cc{display:flex;flex-direction:column;align-items:center;gap:6px;color:#eee;text-align:center}
+.impcmp .ph{width:min(34vw,46vh);aspect-ratio:1;border-radius:16px;background-size:cover;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.impcmp .then .ph{background-size:230%;background-position:43% 18%;border:3px solid #e9c46a}
+.impcmp .now .ph{filter:grayscale(.55) brightness(.75);border:3px solid #556}
+.impcmp .cc b{font-size:clamp(24px,3vw,32px);margin-top:8px}.impcmp .cc span{font-size:clamp(18px,2.2vw,24px);color:#bbb}
+.impcmp .then b{color:#ffd77a}.impcmp .now b{color:#9fb3d1}
+.impcmp .vs{align-self:center;font-size:44px;color:#777}
+.impcmp p{grid-column:1/-1;margin:18px 0 0;font-size:clamp(24px,3.2vw,34px);color:#f3ead8;text-align:center;opacity:0;transition:opacity 1s}
+.impcmp p.l2{margin-top:8px;color:#ffd9a0}
+.impov.s1 .impcmp p.l1,.impov.s2 .impcmp p.l2{opacity:1}
+.impcmp .qn{grid-column:1/-1;margin-top:20px;opacity:0;pointer-events:none;transition:opacity .6s}.impov.s3 .impcmp .qn{opacity:1;pointer-events:auto}
+/* 序章結尾三個問題 */
+.q3 p,.q3 h1{opacity:0;animation:q3in 1.2s ease forwards}
+.q3 p{font-size:clamp(24px,3.2vw,34px)!important;line-height:1.7;color:#e8dcc0;margin:0 0 26px}
+.q3 p small{display:block;font-size:.6em;color:#a99b80;margin-top:6px}
+.q3 .qa{animation-delay:.4s}.q3 .qb{animation-delay:2.8s}.q3 .qc{animation-delay:5.4s;color:#ffe7b0;font-size:clamp(34px,5vw,52px)!important}
+.q3+button{opacity:0;animation:q3in 1s ease 6.6s forwards}
+@keyframes q3in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.impov.fadeold .impcap,.impov.fadeold .imptag,.impov.fadeold .imptap,.impov.fadeold .petals{opacity:0!important;transition:opacity .8s}
+.impov.cmp .impv{opacity:.15}
+.impcmp .qn{justify-self:center;margin-left:auto!important;margin-right:auto!important;font-size:26px;padding:10px 36px}
+/* ===== 2026-12-11 老師第四輪 ===== */
+/* 9. 詩的原文（墨黑楷書／金色）與白話注釋（藍色黑體）分開 */
+.pnote{color:#1f5fa8!important;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif!important;font-size:19px}
+.poemcard~.card p,.poemcard+p,.card .tr{color:#a9d1ff}
+/* 17. 答錯的選項：紅色刪除線、變灰、不能再點 */
+.pops button.xo,.pops button:disabled{color:#888!important;text-decoration:line-through 3px #e23b3b;opacity:.6;cursor:not-allowed}
+.qo button.no{text-decoration:line-through 3px #ff5a5a}
+/* 12. 故事敘述靠左對齊（短標題、按鈕維持置中） */
+.scr{text-align:left}
+.scr h1,.scr h2{text-align:center;align-self:center}
+.scr>p,.scr>.card,.scr>div{max-width:900px;width:auto}
+#fb .fbtx{text-align:left}
+.impcap{text-align:left;padding-left:8vw;padding-right:8vw}
+.impcmp p{justify-self:center;width:min(900px,100%);text-align:left}
+.gcap{text-align:left;padding:0 6vw}
+.q3 h1{text-align:left!important;align-self:auto}
+.pextra{position:absolute;right:2vw;top:2vh;z-index:5;font:inherit;font-size:22px;padding:10px 20px;border-radius:24px;border:1px solid #ffd36b;background:rgba(40,30,15,.85);color:#ffe9a8;cursor:pointer}
+/* 14. 東坡搬石頭（拖曳） */
+.frock{position:absolute;z-index:3000;cursor:grab;touch-action:none}
+.frock .fimg{position:absolute;inset:0;background-image:url(img/huang_farm.jpg);background-size:1600px 900px;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
+.frock::after{font-size:30px!important;top:-26px!important}
+.frock::after{content:'✦';position:absolute;left:50%;top:-10px;margin-left:-9px;color:#ffe9a8;font-size:18px;text-shadow:0 0 8px #ffd36b;animation:twk 1.4s infinite}
+.frock.up{filter:drop-shadow(0 14px 10px rgba(0,0,0,.55)) brightness(1.08);cursor:grabbing}
+.frock.up::after,.frock[style*="opacity: 0"]::after{display:none}
+.frock.shake{animation:fshake .45s}
+.frock.two{filter:drop-shadow(0 0 12px #ffd36b)}
+@keyframes fshake{20%{translate:-6px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+@keyframes twk{50%{opacity:.35}}
+.fhole{position:absolute;z-index:1;opacity:0;transition:opacity .5s;background-image:url(img/huang_farm2.jpg);background-size:1600px 900px;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
+.fhole.on{opacity:1}
+.fpile{position:absolute;z-index:2;width:260px;height:180px;border-radius:50%;border:6px dashed rgba(255,225,120,1);box-shadow:0 0 30px rgba(255,210,100,.55) inset;animation:twk 1.6s infinite;pointer-events:none}
+.fhelp{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);z-index:60;font:inherit;font-size:28px;padding:14px 34px;border-radius:30px;border:2px solid #ffd36b;background:rgba(40,30,15,.9);color:#ffe9a8;cursor:pointer;animation:twk 1.2s infinite}
+/* 16. 沙湖道：跟著他的步伐 */
+.beatring{position:absolute;left:50%;bottom:-6px;width:150px;height:46px;margin-left:-75px;border-radius:50%;border:3px solid rgba(255,225,140,.0);pointer-events:none}
+.beatring.on{animation:bring 1s ease-out}
+@keyframes bring{0%{border-color:rgba(255,225,140,.95);transform:scale(.6)}100%{border-color:rgba(255,225,140,0);transform:scale(1.25)}}
+.steptap{position:fixed;inset:0;z-index:45;touch-action:manipulation;cursor:pointer}
+.steptap .stt{position:absolute;left:50%;top:3vh;transform:translateX(-50%);font-size:26px;padding:10px 26px;border-radius:24px;background:rgba(20,16,10,.8);color:#ffe9a8;border:1px solid rgba(255,211,107,.6);white-space:nowrap}
+.rainfx{transition:opacity .8s}
+/* 18. 杯中倒影 */
+.ov.mirov{z-index:70;flex-direction:column}
+.mir{display:flex;flex-direction:column;align-items:center;gap:3vh}
+.mir .cup{position:relative;width:min(56vh,70vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2a3550,#0a0e18 70%);box-shadow:0 0 0 14px #5a3b22,0 0 0 18px #3a2614,0 20px 60px #000}
+.mir .moon{position:absolute;left:58%;top:18%;width:18%;aspect-ratio:1;border-radius:50%;background:#fff8df;box-shadow:0 0 40px 12px rgba(255,240,200,.6);opacity:.85;animation:mwob 4s ease-in-out infinite}
+.mir .me{position:absolute;inset:18%;border-radius:50%;background-size:cover;background-position:center 30%;opacity:0;filter:blur(1.5px) saturate(.7) brightness(.85);animation:mface 3s 1s ease forwards,mwob 5s ease-in-out infinite;-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent);mask-image:radial-gradient(closest-side,#000 60%,transparent)}
+.mir .rip{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.05) 0 6px,transparent 6px 22px);animation:mrip 6s linear infinite}
+@keyframes mface{to{opacity:.75}}
+@keyframes mwob{50%{transform:translate(2px,-3px) scale(1.01)}}
+@keyframes mrip{to{transform:scale(1.15);opacity:.5}}
+.mir .echo{min-height:30vh;text-align:left;width:min(800px,90vw)}
+.mir .echo p{margin:6px 0;font-size:clamp(22px,2.8vw,30px);color:#e8dcc0;opacity:0;animation:q3in 1.4s ease forwards;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+/* 19. 尾聲：現代的房間 */
+#roombg{position:absolute;left:0;top:0;width:1600px;height:900px;z-index:6000;background:#000;overflow:hidden}
+#roombg img,#roombg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#rnight{transition:opacity 8s ease-in-out,filter 8s ease-in-out}
+#rday{filter:brightness(.35) saturate(.6);transition:filter 9s ease-out}
+#rdawn{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 62% 30%,rgba(255,226,170,.75),rgba(255,200,140,.25) 35%,transparent 65%);mix-blend-mode:screen;transition:opacity 4s ease-in}
+#rnight{z-index:2}
+#roombg.dawn #rnight{opacity:0;filter:brightness(1.3)}
+#roombg.dawn #rday{filter:none}
+#roombg.dawn #rdawn{opacity:1;animation:dawnout 9s ease-in-out forwards}
+@keyframes dawnout{0%{opacity:0}45%{opacity:1}100%{opacity:.15}}
+.dawncap{position:absolute;left:0;right:0;bottom:80px;z-index:3;text-align:center;font-size:40px;letter-spacing:.3em;color:#fff6dc;text-shadow:0 2px 14px rgba(0,0,0,.7);opacity:0;animation:q3in 3s 2.5s ease forwards}
+body.roomday .scr{background:rgba(5,7,13,.5)!important}
+body.roomday .scr:has(textarea),body.roomday .scr:has(.card .tr),body.roomend .scr:has(textarea){background:rgba(5,7,13,.86)!important}
+body.roomend .scr{background:rgba(5,7,13,.62)}
+
+/* 2026-12-11 老師：酒杯要立體 → 青瓷酒盞，從斜上方看，酒面上是月亮和自己的臉 */
+.mir .cup3d{position:relative;width:min(62vh,78vw);aspect-ratio:400/360;animation:cupin 1.6s ease-out both}
+.mir .cup3d svg{position:absolute;inset:0;width:100%;height:100%}
+.mir .cup3d .cr{z-index:3;pointer-events:none}
+.mir .wine{position:absolute;z-index:2;left:7.5%;top:13%;width:85%;height:30.5%;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#3a2a12,#120c05 75%);box-shadow:inset 0 10px 20px rgba(0,0,0,.8)}
+.mir .wine .moon{left:62%;top:14%;width:13%;height:auto;aspect-ratio:1/.62;border-radius:50%}
+.mir .wine .me{inset:4% 28%;border-radius:50%}
+.mir .wine .gl{position:absolute;left:10%;top:8%;width:45%;height:22%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.18),transparent);pointer-events:none}
+@keyframes cupin{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:none}}
+/* 配樂開關 */
+#mus{position:fixed;left:calc(1.5vw + 160px);bottom:2vh;z-index:70;font:inherit;font-size:20px;padding:8px 16px;border-radius:18px;border:1px solid rgba(255,211,107,.5);background:rgba(20,16,10,.7);color:#f3e3b8;cursor:pointer}
+/* ---------- 2026-12-11 各種裝置都好操作 ---------- */
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+textarea,input{-webkit-user-select:text;user-select:text;font-size:max(16px,1em)}   /* iPhone 輸入時不會自動放大 */
+#stage{touch-action:none}
+#dlg{cursor:pointer}
+#dlg .ops button .kn{display:inline-block;min-width:1.4em;margin-right:.5em;padding:0 .3em;border-radius:5px;background:rgba(255,211,107,.18);color:#ffd36b;font-size:.75em;text-align:center;vertical-align:middle}
+@media (hover:none){#dlg .ops button .kn{display:none}}   /* 平板、手機不顯示數字鍵提示 */
+.hb button.down{background:rgba(160,120,40,.75)}
+.howto{max-width:900px;text-align:left;margin-top:14px;padding:10px 20px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(230,210,160,.2)}
+.scr .howto p{font-size:18px;margin:4px 0;line-height:1.6;max-width:none}
+.fsbtn{font-size:20px!important;padding:8px 24px!important;margin-top:14px!important}
+#rotate{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(3,4,8,.94)}
+#rotate .rbox{text-align:center;padding:24px;color:#f3ead8}
+#rotate .ricon{font-size:56px;animation:rotb 2s ease-in-out infinite}
+#rotate p{font-size:22px;line-height:1.7}
+#rotate button{font:inherit;font-size:20px;padding:10px 30px;border-radius:30px;border:1px solid #ffd36b;background:transparent;color:#ffe9a8;margin-top:10px}
+@keyframes rotb{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* 矮的螢幕（手機橫放、小筆電）：對話框、按鈕、字都縮小，別把畫面蓋住 */
+@media (max-height:600px){
+ #dlg{padding:0 2vw 1.5vh}
+ #dlg .box{min-height:0;padding:8px 14px 10px 100px}
+ #dlg .face{width:84px;height:94px;left:8px;bottom:8px}
+ #dlg .nm{font-size:16px;margin-bottom:2px}
+ #dlg .tx{font-size:18px;line-height:1.5;min-height:40px}
+ #dlg .tx .poem{font-size:19px}
+ #dlg .ops{gap:6px}
+ #dlg .ops button{font-size:16px;padding:7px 12px}
+ #dlg .more{font-size:16px;bottom:4px}
+ #act{font-size:18px;padding:9px 18px;bottom:3vh}
+ .scr{padding:3vh 4vw}
+ .scr h1{font-size:28px}.scr h2{font-size:20px}
+ .scr p{font-size:16px;line-height:1.6}
+ .scr button{font-size:18px;padding:9px 26px;margin-top:10px}
+ .qz,.mt,.hb{padding:12px 16px}
+ .qq{font-size:18px!important}
+ .qo button,.ml button,.mr button,.hb button,.qn{font-size:16px;padding:8px 12px}
+ #home,#mus,#pbook{font-size:14px!important;padding:5px 10px!important}
+ #mus{left:calc(1.5vw + 110px)}
+ .scr .howto p{font-size:14px}
+ .ov.clear.top .hb .qq{font-size:15px!important}
+}
+/* 很窄的螢幕（手機直拿仍要玩時） */
+@media (max-width:600px){
+ #dlg .box{padding:8px 12px 10px 76px}
+ #dlg .face{width:62px;height:70px}
+ #dlg .tx{font-size:17px}
+ #dlg .ops button{font-size:15px}
+ .scr h1{font-size:26px}.scr p{font-size:16px}
+ #mus{left:auto;right:2vw}
+}
+/* 對話時，左下角的「回選單」「音樂」先藏起來，不擋字 */
+body:has(#dlg[style*="block"]) #home,body:has(#dlg[style*="block"]) #mus{opacity:0;pointer-events:none}
+#home,#mus{transition:opacity .3s}
+@media (max-height:600px){#clues{font-size:14px!important;padding:5px 10px;line-height:1.45;top:2vh}}
+@media (max-height:600px){
+ #fb .fbimg{height:min(52vh,500px);border-width:3px;margin-bottom:6px}
+ #fb .fbtx{font-size:18px!important;line-height:1.55;min-height:2.4em}
+ #fb .fbtx b{font-size:14px!important}
+ #fb .fbmore{bottom:2vh}
+}
+body:has(#fb.on) #home,body:has(#fb.on) #mus{opacity:0;pointer-events:none}
+/* 詩稿、各種視窗開著時，左下角按鈕先藏起來 */
+body:has(.ov .pp) #home,body:has(.ov .pp) #mus,body:has(.ov .qz) #home,body:has(.ov .qz) #mus{opacity:0;pointer-events:none}
+@media (max-height:600px){
+ .pl{font-size:30px;letter-spacing:6px}
+ .pnote{font-size:15px}
+ .pttl{font-size:20px!important}
+ .pbot{min-height:0;padding:8px 12px;gap:10px}
+ .pface{width:64px;height:70px}
+ .pnm{font-size:16px}
+ .ptx{font-size:18px}
+ .pmore{font-size:16px}
+ .pops{gap:8px;margin-top:4px}
+ .pops button{font-size:16px;padding:7px 12px}
+ .pops button.pword{font-size:28px;padding:4px 18px}
+ .pextra{font-size:14px!important;padding:5px 10px!important}
+}
+.scr{overflow-x:hidden;padding-bottom:max(5vw,80px)}
+@media (max-height:600px){
+ .phone.ig{width:min(520px,70vw);padding:8px 18px 12px;border-radius:22px}
+ .phone.ig .igbar{font-size:12px;margin-bottom:4px}
+ .phone.ig .ighd{font-size:15px;margin-bottom:6px;gap:8px}
+ .phone.ig .ighd .me{width:30px;height:30px}
+ .phone.ig .post{font-size:18px;padding:10px 14px;border-radius:12px}
+ .phone.ig .meta{font-size:12px;margin-top:4px}
+ .phone.ig .dm{margin-top:8px;gap:8px}
+ .phone.ig .av{width:36px;height:36px}
+ .phone.ig .nm{font-size:12px;margin-bottom:2px}
+ .phone.ig .bub{font-size:17px;padding:7px 12px}
+ .scr p.igp{font-size:17px!important;margin-top:8px}
+ .impcap{font-size:18px!important}.imptag{font-size:22px!important}
+ .impcmp p{font-size:16px!important}
+ .q3 h1{font-size:22px!important}.q3 p{font-size:15px!important}
+}
+/* 2026-12-11 老師第 23 項：杯中倒影 = 先看到整只酒盞 → 鏡頭推進杯口（轉成正上方看）→ 臉：鬱悶 → 迷惘 → 釋然 */
+.mir2{position:fixed;inset:0;overflow:hidden;--S:min(66vh,84vw)}
+.mir2 .mbg{position:absolute;inset:-4%;background:url(img/huang_chibi.jpg) center/cover;filter:blur(6px) brightness(.32) saturate(.7);transition:filter 1.6s,transform 1.6s}
+.mir2.zoom .mbg{filter:blur(14px) brightness(.18) saturate(.6);transform:scale(1.15)}
+.mir2 .c3{position:absolute;left:50%;top:44%;width:min(62vh,78vw);transform:translate(-50%,-50%);transform-origin:50% 28%;transition:transform 1.6s cubic-bezier(.6,0,.4,1),opacity 1s .5s}
+.mir2 .c3 .cup3d{width:100%}
+.mir2.zoom .c3{transform:translate(-50%,-38%) scale(3.2);opacity:0}
+.mir2 .top{position:absolute;left:50%;top:42%;width:var(--S);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(1.25,.42);opacity:0;transition:transform 1.6s cubic-bezier(.6,0,.4,1),opacity .9s .5s;
+  box-shadow:0 0 0 calc(var(--S)*.035) #cfe6da,0 0 0 calc(var(--S)*.05) #7aa696,0 0 0 calc(var(--S)*.062) #2f4a42,0 30px 90px #000}
+.mir2.zoom .top{transform:translate(-50%,-50%);opacity:1}
+.mir2 .top .hi{position:absolute;inset:calc(var(--S)*-.035);border-radius:50%;pointer-events:none;background:conic-gradient(from 200deg,transparent 0 10%,rgba(255,255,255,.55) 16%,transparent 26% 100%);-webkit-mask:radial-gradient(closest-side,transparent 93%,#000 94%);mask:radial-gradient(closest-side,transparent 93%,#000 94%)}
+.mir2 .liq{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 42%,#3a2a12,#120c05 72%);box-shadow:inset 0 14px 40px rgba(0,0,0,.85)}
+.mir2 .liq .moon{position:absolute;left:62%;top:12%;width:16%;aspect-ratio:1;border-radius:50%;background:#fff8df;box-shadow:0 0 40px 12px rgba(255,240,200,.5);opacity:.75;animation:mwob 4s ease-in-out infinite;transition:opacity 2s,box-shadow 2s}
+.mir2.clear .liq .moon{opacity:1;box-shadow:0 0 70px 30px rgba(255,240,200,.75)}
+.mir2 .liq .me{position:absolute;inset:9%;border-radius:50%;background-size:cover;background-position:center 34%;opacity:0;filter:blur(1.2px) saturate(.72) brightness(.82) sepia(.15);transition:opacity 1.6s ease;animation:mwob 5s ease-in-out infinite;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
+.mir2 .liq .me.on{opacity:.82}
+.mir2.clear .liq .me.f2{filter:blur(.6px) saturate(.9) brightness(.98) sepia(.1)}
+.mir2 .liq .rip{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.04) 0 6px,transparent 6px 24px);animation:mrip 6s linear infinite;pointer-events:none}
+.mir2 .liq .gl{position:absolute;left:12%;top:6%;width:42%;height:20%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.14),transparent);pointer-events:none}
+.mir2 .liq .ring{position:absolute;left:50%;top:50%;width:10%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,245,220,.5);transform:translate(-50%,-50%);animation:mring 2.4s ease-out forwards;pointer-events:none}
+@keyframes mring{to{width:120%;opacity:0;border-width:1px}}
+.mir2 .echo{position:absolute;left:0;right:0;bottom:4vh;height:14vh;text-align:center}
+.mir2 .echo p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 5vw;font-size:clamp(22px,3vw,32px);color:#f1e6c8;text-shadow:0 2px 10px #000;opacity:0;animation:q3in 1.4s ease forwards;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;transition:opacity 1.2s,transform 1.2s}
+.mir2 .echo p.old{opacity:0!important;transform:translateY(-5vh)}
+.mir2 .mskip{position:absolute;right:2vw;top:2vh;font:inherit;font-size:18px;padding:6px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.6);cursor:pointer;z-index:5}
+.mir2 .wine .me0{position:absolute;left:30%;top:6%;width:40%;height:92%;border-radius:50%;background-size:cover;background-position:center 34%;opacity:.38;filter:blur(1px) saturate(.6) brightness(.8) sepia(.2);-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+.mir2 .cup3d{position:relative;aspect-ratio:400/360;animation:cupin 1.6s ease-out both}
+.mir2 .cup3d svg{position:absolute;inset:0;width:100%;height:100%}
+.mir2 .cup3d .cr{z-index:3;pointer-events:none}
+.mir2 .wine{position:absolute;z-index:2;left:7.5%;top:13%;width:85%;height:30.5%;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#3a2a12,#120c05 75%);box-shadow:inset 0 10px 20px rgba(0,0,0,.8)}
+.mir2 .wine .moon{position:absolute;left:62%;top:14%;width:13%;aspect-ratio:1/.62;border-radius:50%;background:#fff8df;box-shadow:0 0 30px 8px rgba(255,240,200,.55);opacity:.85;animation:mwob 4s ease-in-out infinite}
+.mir2 .wine .gl{position:absolute;left:10%;top:8%;width:45%;height:22%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.18),transparent)}
+/* 2026-12-11 第 32 項：光點放大 */
+.spark{top:-52px;margin-left:-19px;width:38px;height:38px;font-size:38px;line-height:38px;color:#fff3c4;text-shadow:0 0 12px #ffd36b,0 0 26px #ffb84a}
+/* 第 40 項：答對的勾勾更顯眼 */
+.okm{color:#5ef09a!important;font-size:1.12em;text-shadow:0 0 10px rgba(94,240,154,.45)}
+.qo button.ok::before{content:'✔ ';color:#7dffb0;font-weight:bold}
+/* 第 34 項：有選項時對話框和一般對話一致（沒有文字就不留空白）；詩稿下方的對話框改成和一般對話框同一種樣子 */
+#dlg .tx:empty{display:none}
+#dlg .tx:empty+.ops{margin-top:4px}
+.pbot{background:rgba(12,14,24,.9);border-radius:10px;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+@media (min-width:800px) and (min-height:600px){.pface{width:150px;height:165px;box-shadow:0 4px 18px rgba(0,0,0,.6)}}
+/* 第 38 項：搬石頭時身體往前傾、冒出「嘿咻」 */
+.ent.heave>.wk{transform:rotate(var(--lean,0deg));transform-origin:50% 100%;transition:transform .2s}
+.heavepop{position:absolute;z-index:3000;font-size:30px;font-weight:bold;color:#fff6d8;text-shadow:0 2px 6px #000;pointer-events:none;animation:hpop 1s ease-out forwards}
+@keyframes hpop{from{opacity:0;transform:translate(-50%,0)}25%{opacity:1}to{opacity:0;transform:translate(-50%,-50px)}}
+/* 2026-12-11：左上角「帶在身上」／線索：拿到的金黃色、還沒拿到的看得清楚、剛拿到的閃一下 */
+#clues .bgot{color:#ffd98a}
+#clues .bnot{color:#c9c9c9;opacity:.75}
+#clues .bnew{animation:bnew 1.1s ease-in-out 3}
+@keyframes bnew{50%{color:#fff;text-shadow:0 0 12px #ffd36b,0 0 22px #ffb84a}}
+/* 2026-12-11 老師第 47 項：文學作品的字小一點，每一句盡量排在同一行（詩稿紙直書依畫面高度縮放） */
+.pl{font-size:clamp(20px,3.3vh,40px)!important;letter-spacing:clamp(2px,.3vh,6px)!important;line-height:1.35}
+.pblank{padding:2px 0}
+.poemcard{font-size:27px;letter-spacing:2px}
+#dlg .tx .poem{font-size:30px}
+.qq .poem{font-size:29px}
+@media (max-height:600px){.poemcard{font-size:21px}}
+/* 2026-12-11 優化 2：回看對話 */
+#logb{position:fixed;right:1.5vw;top:calc(2vh + 92px);z-index:60;font:inherit;font-size:20px;padding:7px 16px;border-radius:20px;border:1px solid rgba(230,210,160,.5);background:rgba(20,16,10,.8);color:#e8dcc0;cursor:pointer}
+body:has(.menu) #logb,body:has(#fb.on) #logb{display:none!important}
+body:not(:has(#pbook:not([style*="none"]))) #logb{top:calc(2vh + 34px)}
+.ov.logov{z-index:85}
+.loglist{width:min(820px,92vw);max-height:88vh;display:flex;flex-direction:column;background:rgba(20,16,10,.96);border:1px solid rgba(230,210,160,.5);border-radius:14px;padding:20px 26px;text-align:left}
+.loglist h2{margin:0 0 10px;color:#ffe7b0;text-align:center}
+.logitems{overflow:auto;flex:1;min-height:0;margin-bottom:14px}
+.logitems p{margin:0 0 12px;font-size:22px;line-height:1.6;color:#e8dcc0}
+.logitems p b{color:#7fd6c8;margin-right:10px}
+.logitems p:last-child{color:#fff}
+.loglist .logclose{align-self:center}
+@media (max-height:600px){#logb{font-size:14px;padding:5px 10px;top:calc(2vh + 60px)}.logitems p{font-size:16px}}
+/* 2026-12-11 第 5 項：回憶前，沒有訊號的手機自己亮起來、震動 */
+.fphone{position:fixed;left:50%;top:50%;z-index:95;width:220px;height:400px;margin:-200px 0 0 -110px;border-radius:30px;border:6px solid #222;background:#05070c;box-shadow:0 0 0 2px #444,0 20px 60px rgba(0,0,0,.8);opacity:0;transform:scale(.9);transition:opacity .4s,transform .4s,background 1s;pointer-events:none;overflow:hidden}
+.fphone.on{opacity:1;transform:scale(1);background:radial-gradient(ellipse at 50% 30%,#2a3a5a,#0b1020 70%);animation:fpbuzz .5s linear 2}
+.fphone.off{opacity:0;transform:scale(1.05);filter:blur(4px)}
+@keyframes fpbuzz{0%,100%{margin-left:-110px}20%{margin-left:-116px}40%{margin-left:-104px}60%{margin-left:-115px}80%{margin-left:-105px}}
+.fpbar{display:flex;justify-content:space-between;padding:12px 18px;font-size:14px;color:#cfd6e6}
+.fpnote{margin:90px 12px 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:16px;line-height:1.6}
+.fpnote b{display:block}.fpnote i{font-style:normal;color:rgba(255,255,255,.35);letter-spacing:1px}
+/* 2026-12-11：竹杖芒鞋短片上疊雨絲 */
+.gcine .cliprain{position:absolute;z-index:2;opacity:.55;box-shadow:none}
+/* 2026-12-11：從宋朝回來的水波轉場 */
+#ripRoom{position:absolute;left:0;top:0;width:1600px;height:900px;object-fit:cover;z-index:5000;opacity:0;transition:opacity 3.2s ease-in;pointer-events:none}
+#ripRoom.on{opacity:1}
+.ripdrop{position:absolute;z-index:5100;width:14px;height:22px;margin:-260px 0 0 -7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 35%,#fff,#ffe2a0 40%,rgba(255,200,120,.2));box-shadow:0 0 14px #ffd98a;animation:ripdrop .65s ease-in forwards;pointer-events:none}
+@keyframes ripdrop{from{transform:translateY(0);opacity:.2}80%{opacity:1}to{transform:translateY(260px) scale(.6);opacity:.9}}
+.ripring{position:absolute;z-index:5100;width:0;height:0;border-radius:50%;border:3px solid rgba(235,245,255,.55);box-shadow:0 0 12px rgba(200,225,255,.45),inset 0 0 18px rgba(200,225,255,.3);-webkit-backdrop-filter:blur(2.5px) brightness(1.15);backdrop-filter:blur(2.5px) brightness(1.15);transform:translate(-50%,-50%) scaleY(.45);animation:ripring 3.2s ease-out forwards;pointer-events:none}
+@keyframes ripring{from{width:0;height:0;opacity:1}to{width:2600px;height:2600px;opacity:0}}
+body.rip2 #stage .bg1,body.rip2 #stage .bgv{filter:blur(1.5px);transition:filter 2s}
+/* 2026-12-11：承天寺「積水和竹柏影」可以點的地方 */
+.mtap{position:absolute;z-index:2500;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;cursor:pointer;background:radial-gradient(circle,rgba(220,235,255,.55),rgba(200,225,255,.15) 45%,transparent 70%);box-shadow:0 0 30px rgba(200,225,255,.5);animation:mtap 1.6s ease-in-out infinite}
+.mtap::after{content:'✦';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:40px;color:#fff;text-shadow:0 0 12px #bfe0ff}
+.mtap.hit{animation:mtaphit .5s ease-out forwards}
+@keyframes mtap{0%,100%{transform:scale(.85);opacity:.75}50%{transform:scale(1.1);opacity:1}}
+@keyframes mtaphit{to{transform:scale(2.4);opacity:0}}
+/* 2026-12-11 第 58 項：寫詩時右上角的按鈕不擋詩句 */
+body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
+.pp>.pextra.pxrow{position:static;align-self:flex-end;flex:none;margin:-.5vh 0}
+/* 第 59 項：〈定風波〉停在「晴」 */
+.pl .qing{color:#b8201a;font-weight:bold;text-shadow:0 0 10px rgba(255,190,90,.9);animation:qing 1.6s ease-in-out infinite}
+@keyframes qing{50%{text-shadow:0 0 22px rgba(255,200,90,1),0 0 4px #fff}}
+/* 2026-12-11 第 64 項：酒杯改用老師的圖（img/cup_moon.jpg），先看到整只青瓷盞，再推進到酒面 */
+.mir2 .mbg{background-image:url(img/cup_moon.jpg)}
+.mir2 .cupimg{position:absolute;inset:0;background:url(img/cup_moon.jpg) center/cover;transform-origin:48% 50%;animation:cupfade 1.4s ease-out backwards;transition:transform 1.6s cubic-bezier(.6,0,.4,1),opacity 1s .5s}
+.mir2.zoom .cupimg{transform:scale(3.2);opacity:0}
+@keyframes cupfade{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.mir2 .liq{background:radial-gradient(circle at 50% 42%,#7a7046,#2a2512 74%)}
+/* 東坡的小祕密（彩蛋）：地圖上淡淡發光的小點 */
+.egg{width:26px;height:26px;border-radius:50%;margin:-13px 0 0 -3px;background:radial-gradient(circle,rgba(255,246,200,.95) 0 18%,rgba(255,214,120,.55) 40%,transparent 70%);animation:eggp 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes eggp{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.75;transform:scale(1.15)}}
+#clues .beg{color:#ffe3a3;font-size:.92em}
+.eggcard{max-width:min(620px,88vw);margin:0 auto;text-align:center}
+.eggcard .eghd{font-size:20px;color:#ffe3a3;letter-spacing:2px;margin-bottom:10px;animation:bnew 1.2s ease 2}
+.eggcard img{display:block;margin:0 auto;width:auto;max-width:100%;max-height:46vh;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:cupin 1s ease-out both}
+.eggcard h2{margin:12px 0 6px}
+.eggcard p{font-size:clamp(17px,2.4vh,22px);line-height:1.7;text-align:left;margin:0}
+.mir2 .top{top:47%}
+/* 2026-12-12 手機橫放在網頁裡，遊戲只分到約 200px 高 → 對話框、卡片、按鈕、各種視窗整體等比例縮小（--z 由 rpg.js 依畫面大小算），按鈕不會被擠到畫面外 */
+@media (max-height:430px),(max-width:760px){
+ #dlg,#clues,#hint,#act,#toast,#pbook,#logb,#home,#mus,#tag,.scr>*,#fb>*,.ov>*:not(.mir2){zoom:var(--z,1)}
+}
+/* 詩稿紙：縮放後仍佔滿畫面（不要縮兩次）；字、行距、欄距都跟著畫面高度走，手機上不會一句拆成好幾欄而變很開 */
+@media (max-height:430px),(max-width:760px){
+ .ov>.pp{width:calc(96vw / var(--z,1));height:calc(94vh / var(--z,1))}
+ .pp .pl{font-size:clamp(14px,calc(6.2vh / var(--z,1)),40px)!important;letter-spacing:.12em!important;line-height:1.35}
+ .pp .ppaper{gap:calc(1.6vh / var(--z,1));padding:calc(2.4vh / var(--z,1)) calc(2vh / var(--z,1))}
+ .pp .plines{gap:calc(1.2vh / var(--z,1))}
+}
