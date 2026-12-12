@@ -638,3 +638,6 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 @keyframes hintpop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 #hint.urgent{font-size:clamp(30px,5vh,46px)!important;color:#fff3d0;border-color:#ff9a5a;background:rgba(90,20,8,.85);animation:hintpop .55s cubic-bezier(.2,1.6,.4,1),hintur 1.1s ease-in-out .55s infinite}
 @keyframes hintur{0%,100%{transform:translateX(-50%) scale(1);box-shadow:0 0 18px rgba(255,140,80,.4)}50%{transform:translateX(-50%) scale(1.08);box-shadow:0 0 34px rgba(255,140,80,.85)}}
+/* 封面：點一下打開音樂的提示（平板規定要先碰畫面才能出聲） */
+#sndtip{position:fixed;left:50%;top:3vh;transform:translateX(-50%);z-index:400;pointer-events:none;font-size:clamp(16px,2.2vw,24px);padding:8px 20px;border-radius:22px;background:rgba(20,16,10,.78);color:#ffe9a8;border:1px solid rgba(255,211,107,.6);animation:sndtip 1.6s ease-in-out infinite}
+@keyframes sndtip{0%,100%{opacity:.75}50%{opacity:1}}

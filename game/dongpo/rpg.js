@@ -439,7 +439,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  function fetchRaw(name){const src=FILES[name];if(!RAW[src])RAW[src]=fetch(src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});return RAW[src]}
  function loadBuf(name){if(BUF[name])return BUF[name];for(const k in BUF)if(FILES[k]!==FILES[name])delete BUF[k];
    BUF[name]=fetchRaw(name).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b.slice(0),ok,no)));BUF[name].catch(()=>{delete BUF[name]});return BUF[name]}
- fetchRaw('title').catch(()=>{});// 一打開頁面就先下載開頭音樂（不用等按第一下）
+ fetchRaw('title').catch(()=>{}).then(()=>fetchRaw('night')).catch(()=>{});// 一打開頁面就先下載封面音樂＋序章房間音樂（按「開始」後馬上有聲音）
  function startFile(name){const bus=AC.createGain();bus.gain.value=.0001;bus.connect(out);const st={file:1,src:FILES[name],bus,pads:[]};
    loadBuf(name).then(buf=>{if(st.dead)return;const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bus);s.start();st.pads.push(s);
      const t=AC.currentTime;bus.gain.setValueAtTime(.0001,t);bus.gain.exponentialRampToValueAtTime(1.6,t+2)}).catch(()=>{if(st.dead||cur!==st)return;delete FILES[name];cur=start(name)});
@@ -462,14 +462,17 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
    if(k===0&&st.n%32===0)I.pl(st.bus,hz(c.root-12),t,.08);   // 每兩小節一個低音
    st.t+=e8;st.n++}}
  let want=null;
- document.addEventListener('pointerdown',()=>{if(want){const w=want;want=null;R.music(w)}},true);
+ // 2026-12-12 老師：一開始的畫面沒有馬上有聲音 → 平板、手機規定「要先碰一下畫面才能出聲」，沒辦法自動播；所以顯示提示，請學生點一下
+ let tip=null;const tipOff=()=>{if(tip){tip.remove();tip=null}};
+ const tipOn=()=>{if(tip||!document.body)return;tip=document.createElement('div');tip.id='sndtip';tip.textContent='🔊 點一下畫面，打開音樂';document.body.appendChild(tip)};
+ document.addEventListener('pointerdown',()=>{tipOff();if(want){const w=want;want=null;R.music(w)}},true);
  R.musicNow=()=>curName;
  R.musicDuck=function(k){if(!AC||!out)return;duck=k;const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(on?.5*k:0,t+1.5)};
  // 2026-12-12 老師：開頭房間的音樂好像沒有 → 音檔要整個下載完才會開始播。改成：每換一首，就在背景先下載「接下來兩首」的原始檔（不解碼）。
  // 不一次全下載：全班同時開，一人 20MB 會塞爆學校網路
  const SEQ=['title','night','boat','glory','mirror','prison','huang','ding','farm','huang2','rain','rain2','moon','chibi','dawn'];
  const preload=name=>{const i=SEQ.indexOf(name);if(i<0)return;setTimeout(()=>{SEQ.slice(i+1,i+3).reduce((p,n)=>p.then(()=>FILES[n]?fetchRaw(n).catch(()=>{}):0),Promise.resolve())},1500)};
- R.music=function(name){if(name===curName)return;if(!window.__AC&&!AC){want=name;return}if(!ctx())return;preload(name);curName=name;if(AC.state==='suspended')AC.resume();
+ R.music=function(name){if(name===curName)return;if(!window.__AC&&!AC){want=name;if(name)tipOn();else tipOff();return}if(!ctx())return;preload(name);curName=name;if(AC.state==='suspended')AC.resume();
    if(cur&&cur.file&&cur.src===FILES[name])return;   // 同一個音檔（深夜房間 night／home）就繼續播，不重來
    if(cur){stop(cur);cur=null}if(name&&M[name])cur=start(name);if(!tid)tid=setInterval(tick,100);if(btn)btn.style.display='block'};
  R.musicOn=function(v){on=v;if(btn)btn.textContent=on?'🎵 音樂：開':'🔇 音樂：關';if(out){const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(on?.5*duck:0,t,.3)}};
