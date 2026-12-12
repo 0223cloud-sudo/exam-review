@@ -439,6 +439,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  function fetchRaw(name){const src=FILES[name];if(!RAW[src])RAW[src]=fetch(src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});return RAW[src]}
  function loadBuf(name){if(BUF[name])return BUF[name];for(const k in BUF)if(FILES[k]!==FILES[name])delete BUF[k];
    BUF[name]=fetchRaw(name).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b.slice(0),ok,no)));BUF[name].catch(()=>{delete BUF[name]});return BUF[name]}
+ fetchRaw('title').catch(()=>{});// 一打開頁面就先下載開頭音樂（不用等按第一下）
  function startFile(name){const bus=AC.createGain();bus.gain.value=.0001;bus.connect(out);const st={file:1,src:FILES[name],bus,pads:[]};
    loadBuf(name).then(buf=>{if(st.dead)return;const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bus);s.start();st.pads.push(s);
      const t=AC.currentTime;bus.gain.setValueAtTime(.0001,t);bus.gain.exponentialRampToValueAtTime(1.6,t+2)}).catch(()=>{if(st.dead||cur!==st)return;delete FILES[name];cur=start(name)});
