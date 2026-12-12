@@ -84,8 +84,11 @@ R.pupStep=(el,s,moving,side)=>{const l=el.querySelector('.plg'),r=el.querySelect
   else{l.style.transform=`translateY(${-Math.max(0,s)*4}px)`;r.style.transform=`translateY(${-Math.max(0,-s)*4}px)`}};
 /* 走路圖：4 欄（步伐）× 8 列（下、右下、右、右上、上、左上、左、左下） */
 R.wsheet=(src,w,h)=>`<div class="wk" style="width:${w}px;height:${h}px;background:url(${src}) 0 0/${w*4}px ${h*8}px no-repeat"></div>`;
-R.wstep=(e,wk,vx,vy,mv,ph)=>{if(mv){const k=(Math.round(Math.atan2(vy,vx)/(Math.PI/4))+8)%8;e.row=(10-k)%8;e.rowDir=e.dir}
-  else if(e.row==null||e.rowDir!==e.dir){e.row={d:0,r:2,u:4,l:6}[e.dir]||0;e.rowDir=e.dir}
+R.wstep=(e,wk,vx,vy,mv,ph)=>{if(mv){const ang=Math.atan2(vy,vx),k=(Math.round(ang/(Math.PI/4))+8)%8;
+    // 2026-12-12 老師：蘇軾走路一下朝前一下朝後 → 斜走剛好在兩個方向交界時，每一步都在兩張圖之間跳。加緩衝：離目前的方向超過 35° 才換圖
+    let keep=false;if(e.row!=null&&e.wkMv){const ck=((10-e.row)%8+8)%8,ca=ck*Math.PI/4;let df=Math.abs(ang-ca)%(2*Math.PI);if(df>Math.PI)df=2*Math.PI-df;keep=df<35*Math.PI/180}
+    if(!keep)e.row=(10-k)%8;e.rowDir=e.dir;e.wkMv=1}
+  else if(!(e.wkMv=0)&&(e.row==null||e.rowDir!==e.dir)){e.row={d:0,r:2,u:4,l:6}[e.dir]||0;e.rowDir=e.dir}
   const w=wk.offsetWidth,h=wk.offsetHeight,col=mv?Math.floor(ph/(Math.PI/2))%4:1;wk.style.backgroundPosition=`${-col*w}px ${-e.row*h}px`};
 R.sprite=(src,h,extra)=>`<img src="${src}" style="height:${h}px;display:block;${extra||''}" draggable="false" alt="">`;
 /* 有走路圖的角色走過去（腳會動） */
