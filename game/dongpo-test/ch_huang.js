@@ -195,7 +195,7 @@ R.goose=function(){return new Promise(done=>{
    .ov.gcine{background:#000;padding:0;z-index:90}
    .gview{position:relative;overflow:hidden;width:min(100vw,177.8vh);aspect-ratio:16/9;box-shadow:0 0 80px #000}
    .gview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-   .gcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(24px,3.6vw,44px);letter-spacing:4px;color:#f3ead8;text-shadow:0 2px 10px #000,0 0 3px #000;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;transition:opacity .6s}
+   .gcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(24px,3.6vw,44px);letter-spacing:4px;color:#f3ead8;text-shadow:0 2px 10px #000,0 0 3px #000;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif;transition:opacity .6s}
    .gskip{position:absolute;right:2%;top:3%;font-size:16px;color:#bbb;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px}
   </style><div class="gview"><video src="img/goose.mp4" muted playsinline preload="auto"></video><div class="gcap"></div><div class="gskip">點一下畫面可以跳過</div></div>`,'gcine');
   const v=o.querySelector('video'),cap=o.querySelector('.gcap');let fin=false,ci=-1,blocked=false;

@@ -103,13 +103,13 @@ function breakCard(){return new Promise(done=>{
   s.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{D[e.dataset.k]=e.value;if(e.dataset.k==='mat2x')mv();put()});
   s.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{D.quote=+b.dataset.q;s.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('on',x===b));put()});
   s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{D.mat2=b.dataset.m;D.mat2x='';s.querySelector('[data-k=mat2x]').value='';s.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));mv();put()});
-  s.querySelector('.bkimg').onclick=()=>bkImage(D);
+  s.querySelector('.bkimg').onclick=async()=>{const t=JSON.stringify(D)+(BK_WK[D.quote]||'')+'我的突圍卡他的黃州，你的突圍〈蘇軾的千年已讀〉突圍0123456789年月日';try{await Promise.race([Promise.all(['400','700'].map(w=>document.fonts.load(w+' 40px "LXGW WenKai TC"',t))),new Promise(r=>setTimeout(r,3000))])}catch(e){}bkImage(D)};   // 2026-12-13 第三階段：先把霞鶩文楷要用到的字下載好再畫（最多等 3 秒）
   s.querySelector('.bkok').onclick=()=>{if(!s.dataset.saved&&!confirm('還沒有存成照片喔！按「確定」直接離開（寫的字會不見），按「取消」回去存。'))return;s.remove();done()};
   R._bkSaved=()=>{s.dataset.saved=1};
   if(window.AUTO)setTimeout(()=>{s.remove();done()},20)})}
 /* 畫成直式宣紙卡片（1080×自動高度），顯示成圖片：iPad 長按 →「加入照片」；電腦按下載 */
 function bkImage(D){
-  const W=1080,P=90,FT='"Kaiti TC","STKaiti","BiauKai","DFKai-SB","標楷體","KaiTi","Noto Serif TC",serif';
+  const W=1080,P=90,FT='"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai","DFKai-SB","標楷體","KaiTi","Noto Serif TC",serif';
   const c=document.createElement('canvas'),x=c.getContext('2d');
   const wrap=(t,size,maxW)=>{x.font=`${size}px ${FT}`;const out=[];String(t||'').split('\n').forEach(par=>{let line='';for(const ch of par){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}out.push(line)});return out};
   const blocks=[];const q=BK_WK[D.quote];

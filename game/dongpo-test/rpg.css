@@ -161,9 +161,9 @@ body:has(.menu) #pbook{display:none!important}
 .pblist{width:min(760px,92vw);max-height:90vh;overflow:auto;background:rgba(20,16,10,.95);border:1px solid rgba(230,210,160,.5);border-radius:14px;padding:22px 26px;text-align:center}
 .pblist h2{margin:0 0 6px;color:#ffe7b0}.pblist p{margin:0 0 14px;font-size:20px;color:#d8ccb0}
 .pbitems{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
-.pbitems button{font:inherit;font-size:30px;padding:12px 18px;border-radius:10px;border:1px solid rgba(230,210,160,.5);background:#efe4c8;color:#3a2a18;cursor:pointer;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+.pbitems button{font:inherit;font-size:30px;padding:12px 18px;border-radius:10px;border:1px solid rgba(230,210,160,.5);background:#efe4c8;color:#3a2a18;cursor:pointer;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif}
 .pbitems button small{display:block;font-size:18px;color:#7a5a3a}
-.pl{writing-mode:vertical-rl;font-size:44px;line-height:1.25;letter-spacing:10px;color:#1e1610;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;position:relative;flex:none}
+.pl{writing-mode:vertical-rl;font-size:44px;line-height:1.25;letter-spacing:10px;color:#1e1610;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif;position:relative;flex:none}
 .ink{animation:inkin .35s ease}
 @keyframes inkin{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
 .pnote{writing-mode:vertical-rl;flex:none;align-self:flex-start;font-size:21px;letter-spacing:3px;color:#8a3a2a;font-family:inherit;margin-right:6px;line-height:1.4;max-height:60vh}
@@ -179,7 +179,7 @@ body:has(.menu) #pbook{display:none!important}
 .pmore{color:#ffd36b;font-size:22px}
 .pops{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .pops button{font:inherit;font-size:27px;padding:12px 20px;border-radius:9px;border:1px solid rgba(230,210,160,.5);background:rgba(60,50,30,.6);color:#f6ecd4;cursor:pointer;text-align:left}
-.pops button.pword{font-size:44px;padding:8px 30px;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+.pops button.pword{font-size:44px;padding:8px 30px;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif}
 .rainfx{position:fixed;inset:0;z-index:20;pointer-events:none;background:repeating-linear-gradient(105deg,rgba(200,220,255,.0) 0 14px,rgba(200,220,255,.35) 14px 15px,rgba(200,220,255,0) 15px 38px);background-size:200px 200px;animation:rainf .35s linear infinite;box-shadow:inset 0 0 0 100vmax rgba(20,30,50,.35)}
 @keyframes rainf{from{background-position:0 0}to{background-position:-40px 200px}}
 #home{position:fixed;left:1.5vw;bottom:2vh;z-index:70;font:inherit;font-size:22px;padding:8px 18px;border-radius:20px;border:1px solid rgba(230,210,160,.5);background:rgba(20,16,10,.7);color:#e8dcc0;cursor:pointer;opacity:.75}
@@ -226,7 +226,7 @@ body:has(.menu) #home{display:none}
 .ov.gcine{background:#000;padding:0;z-index:90}
 .gview{position:relative;overflow:hidden;width:min(100vw,177.8vh);aspect-ratio:16/9;box-shadow:0 0 80px #000}
 .gview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.gcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(24px,3.6vw,44px);letter-spacing:4px;color:#f3ead8;text-shadow:0 2px 10px #000,0 0 3px #000;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;transition:opacity .6s}
+.gcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(24px,3.6vw,44px);letter-spacing:4px;color:#f3ead8;text-shadow:0 2px 10px #000,0 0 3px #000;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif;transition:opacity .6s}
 .gskip{position:absolute;right:2%;top:3%;font-size:16px;color:#bbb;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px}
 /* 2026-12-10 晚上：開頭仿 IG 放大 */
 .phone.ig{width:min(620px,92vw);border-radius:34px;padding:16px 28px 30px;box-shadow:0 10px 60px rgba(80,120,255,.35)}
@@ -239,7 +239,7 @@ body:has(.menu) #home{display:none}
 .phone.ig .dm{margin-top:22px;gap:14px}
 .phone.ig .av{width:60px;height:60px}
 .phone.ig .nm{font-size:18px;color:#777;margin-bottom:6px}
-.phone.ig .bub{font-size:clamp(24px,3.2vw,30px);padding:14px 20px;border-radius:22px;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+.phone.ig .bub{font-size:clamp(24px,3.2vw,30px);padding:14px 20px;border-radius:22px;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif}
 .scr p.igp{font-size:30px;margin-top:22px;color:#e8dcc0}
 /* 我印象中的蘇軾 */
 .ov.impov{background:#000;padding:0;z-index:70}
@@ -328,7 +328,7 @@ body:has(.menu) #home{display:none}
 @keyframes mwob{50%{transform:translate(2px,-3px) scale(1.01)}}
 @keyframes mrip{to{transform:scale(1.15);opacity:.5}}
 .mir .echo{min-height:30vh;text-align:left;width:min(800px,90vw)}
-.mir .echo p{margin:6px 0;font-size:clamp(22px,2.8vw,30px);color:#e8dcc0;opacity:0;animation:q3in 1.4s ease forwards;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+.mir .echo p{margin:6px 0;font-size:clamp(22px,2.8vw,30px);color:#e8dcc0;opacity:0;animation:q3in 1.4s ease forwards;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif}
 /* 19. 尾聲：現代的房間 */
 #roombg{position:absolute;left:0;top:0;width:1600px;height:900px;z-index:6000;background:#000;overflow:hidden}
 #roombg img,#roombg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -472,7 +472,7 @@ body:has(.ov .pp) #home,body:has(.ov .pp) #mus,body:has(.ov .qz) #home,body:has(
 .mir2 .liq .ring{position:absolute;left:50%;top:50%;width:10%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,245,220,.5);transform:translate(-50%,-50%);animation:mring 2.4s ease-out forwards;pointer-events:none}
 @keyframes mring{to{width:120%;opacity:0;border-width:1px}}
 .mir2 .echo{position:absolute;left:0;right:0;bottom:4vh;height:14vh;text-align:center}
-.mir2 .echo p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 5vw;font-size:clamp(22px,3vw,32px);color:#f1e6c8;text-shadow:0 2px 10px #000;opacity:0;animation:q3in 1.4s ease forwards;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;transition:opacity 1.2s,transform 1.2s}
+.mir2 .echo p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 5vw;font-size:clamp(22px,3vw,32px);color:#f1e6c8;text-shadow:0 2px 10px #000;opacity:0;animation:q3in 1.4s ease forwards;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif;transition:opacity 1.2s,transform 1.2s}
 .mir2 .echo p.old{opacity:0!important;transform:translateY(-5vh)}
 .mir2 .mskip{position:absolute;right:2vw;top:2vh;font:inherit;font-size:18px;padding:6px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.6);cursor:pointer;z-index:5}
 .mir2 .wine .me0{position:absolute;left:30%;top:6%;width:40%;height:92%;border-radius:50%;background-size:cover;background-position:center 34%;opacity:.38;filter:blur(1px) saturate(.6) brightness(.8) sepia(.2);-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
@@ -587,7 +587,7 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 .scr.cover{background:#05070d;isolation:isolate}
 .scr.cover .covbg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
 .scr.cover::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.15) 0%,rgba(5,7,13,.35) 40%,rgba(5,7,13,.72) 100%)}
-.scr.cover h1.covt{font-size:64px;letter-spacing:10px;margin:3vh 0 14px;color:#fff6dc;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;text-shadow:0 2px 6px #000,0 0 26px rgba(0,0,0,.8),0 0 40px rgba(255,236,190,.35);animation:covin 2.6s ease both;text-align:center}
+.scr.cover h1.covt{font-size:64px;letter-spacing:10px;margin:3vh 0 14px;color:#fff6dc;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif;text-shadow:0 2px 6px #000,0 0 26px rgba(0,0,0,.8),0 0 40px rgba(255,236,190,.35);animation:covin 2.6s ease both;text-align:center}
 .scr.cover h1.covt small{display:block;font-size:26px;letter-spacing:8px;margin-top:10px;color:#e8d9b4;font-weight:normal}
 @keyframes covin{from{opacity:0;filter:blur(6px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
 .scr.cover>p,.scr.cover .howto,.scr.cover>div:not(.menu):not(.gsel){text-shadow:0 1px 4px #000}
@@ -609,7 +609,7 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 /* 2026-12-12 隱藏結局：影片固定 16:9 置中，字疊在宣紙上（跟著紙的角度斜一點） */
 .eggend .eebox{position:absolute;left:50%;top:50%;width:min(100vw,177.78vh);height:min(56.25vw,100vh);transform:translate(-50%,-50%)}
 .eggend .eebox video{width:100%;height:100%;display:block;object-fit:cover}
-.eggend .eetxt{position:absolute;left:49%;top:60%;transform:translate(-50%,-50%) rotate(-11deg) skewX(-4deg);display:flex;flex-direction:row-reverse;align-items:flex-start;gap:.55em;font-family:"DFKai-SB","BiauKai","Kaiti TC","STKaiti","標楷體","KaiTi",serif;font-size:min(1.8vw,3.2vh);color:#2b2116;opacity:0;filter:blur(6px);transition:opacity 2.8s ease,filter 2.8s ease}
+.eggend .eetxt{position:absolute;left:49%;top:60%;transform:translate(-50%,-50%) rotate(-11deg) skewX(-4deg);display:flex;flex-direction:row-reverse;align-items:flex-start;gap:.55em;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif;font-size:min(1.8vw,3.2vh);color:#2b2116;opacity:0;filter:blur(6px);transition:opacity 2.8s ease,filter 2.8s ease}
 /* 2026-12-12 老師：照宣紙的樣式，直式、由右到左（每一行是一欄，字一個一個往下排） */
 .eggend .eecol{display:flex;flex-direction:column;align-items:center;line-height:1.12}
 .eggend .eecol span{display:block;width:1.1em;text-align:center}
@@ -662,3 +662,5 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 /* 2026-12-13 第二階段：「換人玩」按鈕，比主要按鈕小、不顯眼 */
 .scr .rsetp{margin:10px 0 0;text-align:center}
 .scr button.rset{font-size:15px!important;padding:6px 16px!important;margin:0!important;border-radius:16px;border:1px solid rgba(230,210,160,.35)!important;background:rgba(12,14,22,.55)!important;color:#cdbf9f!important;opacity:.85}
+/* 2026-12-13 第三階段：直書標點（逗號、句號在字的右上角） */
+.pl{text-orientation:mixed;font-feature-settings:"vert"}
