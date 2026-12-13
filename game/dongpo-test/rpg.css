@@ -659,3 +659,6 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 #fb .fbimg{aspect-ratio:1280/956;width:auto!important;max-width:80vw}
 /* 2026-12-13 手機上「點一下畫面，打開音樂」會壓到標題 → 矮螢幕改放右下角 */
 @media (max-height:600px){#sndtip{top:auto;bottom:2vh;left:auto;right:2vw;transform:none;font-size:15px;padding:6px 14px}}
+/* 2026-12-13 第二階段：「換人玩」按鈕，比主要按鈕小、不顯眼 */
+.scr .rsetp{margin:10px 0 0;text-align:center}
+.scr button.rset{font-size:15px!important;padding:6px 16px!important;margin:0!important;border-radius:16px;border:1px solid rgba(230,210,160,.35)!important;background:rgba(12,14,22,.55)!important;color:#cdbf9f!important;opacity:.85}

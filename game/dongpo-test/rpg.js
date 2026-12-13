@@ -4,7 +4,9 @@
 (function(){
 const $=id=>document.getElementById(id);
 const W=1600,H=900,Q=location.search;
-const FAST=/fast/.test(Q);if(/auto/.test(Q)){window.AUTO=1;window.requestAnimationFrame=cb=>setTimeout(()=>cb(performance.now()),16)}
+// 2026-12-13 第二階段：學生版關掉測試模式（?auto、?fast 只在老師版、試做版有效）
+const DEV=!window.STUDENT;
+const FAST=DEV&&/fast/.test(Q);if(DEV&&/auto/.test(Q)){window.AUTO=1;window.requestAnimationFrame=cb=>setTimeout(()=>cb(performance.now()),16)}
 const R=window.RPG={W,H,FAST,gender:/g=f/.test(Q)?'f':'m',flags:{}};
 
 /* ---------- DOM ---------- */
@@ -492,7 +494,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  // 依場景圖自動換配樂
  const BYBG=[['boat_deck','boat'],['prison','prison'],['huang_map',()=>{const h=R.flags&&R.flags.huang;return h&&h.done&&h.done.farm?'huang2':'huang'}],['huang_ding','ding'],['huang_farm','farm'],['huang_rain','rain'],['huang_moon','moon'],['huang_chibi','chibi']];
  const sc0=R.scene;R.scene=function(o){const r=sc0.apply(this,arguments);try{const s=String(o&&o.bg||'');const hit=BYBG.find(([k])=>s.includes(k));if(hit)R.music(typeof hit[1]==='function'?hit[1]():hit[1])}catch(e){}return r};
- if(window.FAST||/[?&]fast/.test(location.search))R.musicOn(false);
+ if(FAST)R.musicOn(false);
 })();
 
 /* ---------- 2026-12-11 各種裝置都好操作（電腦、平板、Chromebook、手機） ----------

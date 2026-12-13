@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>蘇軾的千年已讀</title>
 <meta name="claude:search" content="以蘇軾生平為主題的國文角色扮演遊戲，玩家穿越到宋朝，跟著蘇軾走過太湖夜船、烏臺大牢、黃州與赤壁，在對話與詩詞中闖關。水墨古風畫面，搭配配樂，可用平板或電腦遊玩。">
-<link rel="stylesheet" href="rpg.css?v=12131600">
+<link rel="stylesheet" href="rpg.css?v=12131700">
 </head>
 <body>
 <script>window.STUDENT=1</script>
-<script src="rpg.js?v=12131600"></script>
-<script src="ch_boat.js?v=12131600"></script>
-<script src="ch_prison.js?v=12131600"></script>
-<script src="ch_huang.js?v=12131600"></script>
-<script src="ch_end.js?v=12131600"></script>
+<script src="rpg.js?v=12131700"></script>
+<script src="ch_boat.js?v=12131700"></script>
+<script src="ch_prison.js?v=12131700"></script>
+<script src="ch_huang.js?v=12131700"></script>
+<script src="ch_end.js?v=12131700"></script>
 <script>
 /* 章節清單：老師試玩時可以直接跳到任一章，不用每次從頭玩。
    網址也可以直接指定：game.html?ch=prison&g=f（g=f 女主角） */
@@ -57,12 +57,17 @@ function genderSel(s){const setG=g=>{RPG.gender=g;s.querySelectorAll('.gsel butt
 /* 2026-12-12 封面：標題《蘇軾的千年已讀》＋赤壁月夜影片（Gemini 生成，頭尾交疊可無限重播；影片載入前先顯示 cover.jpg） */
 const COVER=`<video class="covbg" src="img/cover.mp4" poster="img/cover.jpg" autoplay muted loop playsinline></video><h1 class="covt">蘇軾的千年已讀<small>他的黃州，你的突圍</small></h1>`;
 const GSEL=`<div class="gsel"><button data-g="m">男主角</button><button data-g="f">女主角</button></div>`;
+/* 2026-12-13 第二階段：共用平板「換人玩」：清掉這台平板的遊戲紀錄（學生版才有） */
+const RESET=`<p class="rsetp"><button class="rset">🔄 換人玩（清除這台平板的紀錄）</button></p>`;
+function resetBtn(s){const b=s.querySelector('.rset');if(!b)return;b.onclick=e=>{e.stopPropagation();
+ if(!confirm('確定要清除這台平板的遊戲紀錄嗎？清除後會從頭開始。'))return;
+ ['dongpo_done','dongpo_at','dongpo_g','dongpo_st'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.href=location.pathname}}
 /* 學生版第一次玩：沒有章節選單 */
 function start(){const s=document.createElement('div');s.className='scr cover';const at=+ls(LS.at)||0;
  if(at>0&&ls(LS.g))RPG.gender=ls(LS.g);
  s.innerHTML=`${COVER}${at>0?`<p style="margin:0 0 6px">上次玩到：${CHAPTERS[at].s||CHAPTERS[at].n.replace(/^[\s└　]+/,'')}</p>`:GSEL}
- <div class="menu">${at>0?`<button data-a="go">▶ 從上次的章節繼續</button><button data-a="new">從頭開始</button>`:`<button data-a="new">▶ 開始</button>`}</div>${HOWTO}${RPG.fullscreenBtn()}`;
- document.body.appendChild(s);if(!(at>0))genderSel(s);RPG.music('title');
+ <div class="menu">${at>0?`<button data-a="go">▶ 從上次的章節繼續</button><button data-a="new">從頭開始</button>`:`<button data-a="new">▶ 開始</button>`}</div>${RESET}${HOWTO}${RPG.fullscreenBtn()}`;
+ document.body.appendChild(s);if(!(at>0))genderSel(s);RPG.music('title');resetBtn(s);
  s.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{
   if(b.dataset.a==='new'&&at>0){ls(LS.at,null);ls(ST,null);s.remove();start();return}
   if(b.dataset.a==='go')restore();
@@ -71,9 +76,9 @@ function menu(){const s=document.createElement('div');s.className='scr cover';
  s.innerHTML=`${COVER}<p style="margin:0 0 6px">${STU?'你已經走完全程了・選一個章節再玩一次':TCH?'老師版・每一章都已解鎖，點一章直接開始':'試做版・選一個章節開始（老師試玩用）'}</p>
  ${GSEL}
  <div class="menu">${CHAPTERS.map((c,i)=>`<button data-i="${i}" ${c.fn?'':'disabled'}>${i+1}. ${c.n}<small>${c.t}</small></button>`).join('')}</div>
- ${(!STU||DONE)?'<p><button class="bkopen">📝 突圍卡製作</button></p>':''}
+ ${(!STU||DONE)?'<p><button class="bkopen">📝 突圍卡製作</button></p>':''}${STU?RESET:''}
  ${HOWTO}${RPG.fullscreenBtn()}`;
- document.body.appendChild(s);genderSel(s);RPG.music('title');
+ document.body.appendChild(s);genderSel(s);RPG.music('title');resetBtn(s);
  {const b=s.querySelector('.bkopen');if(b)b.onclick=async()=>{s.remove();await RPG.breakCard();menu()}}   // 2026-12-12 老師：破關後可以每關重玩＋再做一張突圍卡
  s.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{s.remove();playFrom(+b.dataset.i)})}
 const q=new URLSearchParams(location.search).get('ch');
