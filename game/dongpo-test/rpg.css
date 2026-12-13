@@ -649,11 +649,25 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 .pp .ppaper{padding:30px 44px;--pg:16px}
 .pp .pttl{font-size:38px;padding-left:22px;margin-block-end:26px}
 .pp .pttl small{font-size:22px;margin-top:18px}
-.pp .pl{font-size:var(--plfs,40px);letter-spacing:5px;line-height:1.35;white-space:nowrap}   /* 一句一行，不自動斷行；放不下時 fitPaper() 把整首一起縮小 */
+.pp .pl{transition:font-size .5s ease;font-size:var(--plfs,40px);letter-spacing:5px;line-height:1.35;white-space:normal}
+.pp .pl .seg{display:inline-block;white-space:nowrap}   /* 一句一行，不自動斷行；放不下時 fitPaper() 把整首一起縮小 */
 .pp .pnote{font-size:19px}
-.pp .pbot{min-height:150px;padding:14px 18px;gap:16px}
+.pp .pbot{min-height:230px;padding:14px 18px;gap:16px}
 .pp .pface{width:150px;height:165px;box-shadow:0 4px 18px rgba(0,0,0,.6)}
 .pp .pnm{font-size:26px}.pp .ptx{font-size:30px}.pp .pmore{font-size:22px}
 .pp .pops{gap:12px;margin-top:8px}.pp .pops button{font-size:27px;padding:12px 20px}.pp .pops button.pword{font-size:44px;padding:8px 30px}
 .pp>.pextra.pxrow{font-size:22px;padding:10px 20px;margin:-4px 0}
-.pview .pp .pbot,.pview.ov>.pp .pbot{max-height:380px}
+.pview .pp .pbot,.pview.ov>.pp .pbot{max-height:380px;min-height:300px}
+
+/* 2026-12-13 老師：iPad 赤壁「哪一句你想帶走」選項太多，超出畫面、按不到「繼續」→ 卡住。
+   題目框最高到畫面高度，選項區自己可以上下滑；超過 6 個選項排成兩欄；「繼續」永遠在框內看得到 */
+.ov>.qz{max-height:calc(100dvh - 6vw - 2vh);display:flex;flex-direction:column;box-sizing:border-box}
+.qz>.qo{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.qz>.qq,.qz>.qw,.qz>.qn{flex:none}
+.qz>.qn{align-self:flex-start;margin-top:10px}
+.qo.many{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo.many button{font-size:23px;padding:10px 14px}
+@media (max-height:600px){.qo.many button{font-size:17px;padding:6px 10px}}
+
+/* 2026-12-13 動畫：只有按「跳過」才跳過（點畫面不會） */
+button.gskip{font:inherit;font-size:20px!important;color:#f3ead8!important;background:rgba(0,0,0,.55)!important;border:1px solid rgba(255,255,255,.45);padding:8px 18px!important;border-radius:22px!important;cursor:pointer;z-index:5;touch-action:manipulation}

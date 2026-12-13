@@ -197,10 +197,11 @@ R.goose=function(){return new Promise(done=>{
    .gview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
    .gcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(24px,3.6vw,44px);letter-spacing:4px;color:#f3ead8;text-shadow:0 2px 10px #000,0 0 3px #000;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif;transition:opacity .6s}
    .gskip{position:absolute;right:2%;top:3%;font-size:16px;color:#bbb;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px}
-  </style><div class="gview"><video src="img/goose.mp4" muted playsinline preload="auto"></video><div class="gcap"></div><div class="gskip">點一下畫面可以跳過</div></div>`,'gcine');
+  </style><div class="gview"><video src="img/goose.mp4" muted playsinline preload="auto"></video><div class="gcap"></div><button class="gskip">⏭ 跳過</button></div>`,'gcine');
   const v=o.querySelector('video'),cap=o.querySelector('.gcap');let fin=false,ci=-1,blocked=false;
   const end=()=>{if(fin)return;fin=true;o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>{o.remove();done()},R.FAST?10:800)};
-  o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play();return}end()};
+  o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play()}};   // 2026-12-13 老師：點畫面不能跳過，只有按「跳過」才跳
+  {const sk=o.querySelector('.gskip');sk.onpointerdown=e=>{e.stopPropagation()};sk.onclick=e=>{e.stopPropagation();end()}}
   const say=t=>{cap.style.opacity=0;setTimeout(()=>{cap.innerHTML=t;cap.style.opacity=1},300)};
   v.ontimeupdate=()=>{let k=-1;GCAP.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});if(k>=0&&k!==ci){ci=k;say(GCAP[k][1])}};
   v.onended=()=>setTimeout(end,3000);          // 停在最後一格：低頭站在沙洲上
@@ -210,10 +211,11 @@ R.goose=function(){return new Promise(done=>{
 R._gooseCaps=GCAP;
 /* 通用過場短片（東坡耕作等）：caps=[[秒,字幕],...]；點畫面可跳過；播完停 1.5 秒再淡出 */
 R.clip=function(src,caps,dur,opt){opt=opt||{};return new Promise(done=>{
-  const o=R.overlay(`<div class="gview"><video src="${src}" muted playsinline preload="auto"></video>${opt.rain?'<div class="rainfx cliprain"></div>':''}<div class="gcap"></div><div class="gskip">點一下畫面可以跳過</div></div>`,'gcine');
+  const o=R.overlay(`<div class="gview"><video src="${src}" muted playsinline preload="auto"></video>${opt.rain?'<div class="rainfx cliprain"></div>':''}<div class="gcap"></div><button class="gskip">⏭ 跳過</button></div>`,'gcine');
   const v=o.querySelector('video'),cap=o.querySelector('.gcap');let fin=false,ci=-1,blocked=false;
   const end=()=>{if(fin)return;fin=true;o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>{o.remove();done()},R.FAST?10:800)};
-  o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play();return}end()};
+  o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play()}};   // 2026-12-13 老師：點畫面不能跳過，只有按「跳過」才跳
+  {const sk=o.querySelector('.gskip');sk.onpointerdown=e=>{e.stopPropagation()};sk.onclick=e=>{e.stopPropagation();end()}}
   const say=t=>{cap.style.opacity=0;setTimeout(()=>{cap.innerHTML=t;cap.style.opacity=1},300)};
   v.ontimeupdate=()=>{let k=-1;caps.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});if(k>=0&&k!==ci){ci=k;say(caps[k][1])}};
   v.onended=()=>setTimeout(end,1500);v.onerror=()=>end();
