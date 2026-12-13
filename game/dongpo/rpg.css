@@ -671,3 +671,6 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 
 /* 2026-12-13 動畫：只有按「跳過」才跳過（點畫面不會） */
 button.gskip{font:inherit;font-size:20px!important;color:#f3ead8!important;background:rgba(0,0,0,.55)!important;border:1px solid rgba(255,255,255,.45);padding:8px 18px!important;border-radius:22px!important;cursor:pointer;z-index:5;touch-action:manipulation}
+
+/* 2026-12-13 離開再回來：提示點一下畫面打開音樂 */
+.sndtip2{position:fixed;right:2vw;bottom:2vh;z-index:300;font-size:18px;padding:8px 16px;border-radius:20px;background:rgba(0,0,0,.72);color:#ffe9a8;border:1px solid #ffd36b;pointer-events:none;animation:covin 1s ease both}

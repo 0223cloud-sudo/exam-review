@@ -155,12 +155,14 @@ R.audio=function(){if(AC)return;try{AC=window.__AC=new (window.AudioContext||win
 // 2026-12-13 修正平板沒聲音：(1) 手指「按下」不算瀏覽器認可的點擊，要等「放開／click」才能叫醒聲音，所以每種點擊都試一次；(2) iPad 開靜音模式時，網頁合成的聲音會被一起靜音，改設成「播放媒體」模式＋播一段無聲音檔，讓它跟影片一樣照常出聲
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 let _sil=null;
-const _wake=()=>{if(!AC)R.audio();if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}
+const _wake=()=>{{const t=document.getElementById('sndtip2');if(t)t.remove()}if(!AC)R.audio();if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}
+ if(_sil&&_sil.paused){try{const p=_sil.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}   // 2026-12-13 老師：離開再回來就沒音樂 → 回來後第一次點畫面，把暫停的聲音叫回來
  if(!_sil){try{_sil=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');_sil.setAttribute('playsinline','');_sil.loop=true;_sil.volume=0.01;const p=_sil.play();if(p&&p.catch)p.catch(()=>{_sil=null})}catch(e){_sil=null}}};
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,_wake,true));
 // 2026-12-13 老師：遊戲關掉（切到別的 App、回主畫面、鎖螢幕）還聽得到音樂 → 「播放媒體」模式會在背景繼續播；離開頁面就暫停全部聲音，回來再接著播
 const _sleep=()=>{try{if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}catch(e){}try{if(_sil)_sil.pause()}catch(e){}};
-const _back=()=>{try{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}try{if(_sil){const p=_sil.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+const _back=()=>{try{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}try{if(_sil){const p=_sil.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+  setTimeout(()=>{try{if(document.hidden||!AC||AC.state==='running'&&!(_sil&&_sil.paused))return;if(document.getElementById('sndtip2'))return;const t=document.createElement('div');t.id='sndtip2';t.className='sndtip2';t.textContent='🔊 點一下畫面，打開音樂';document.body.appendChild(t)}catch(e){}},600)};   // iPad 回來時不准自動出聲 → 提示點一下
 document.addEventListener('visibilitychange',()=>{if(document.hidden)_sleep();else _back()});
 addEventListener('pagehide',_sleep);addEventListener('blur',()=>{if(document.hidden)_sleep()});
 R.ambient=function(kind){if(!AC)return;if(amb){try{amb.stop()}catch(e){}amb=null}if(!kind)return;
