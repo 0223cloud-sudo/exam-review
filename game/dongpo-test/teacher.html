@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>蘇軾的千年已讀（老師版）</title>
+<link rel="stylesheet" href="rpg.css?v=12131400">
+</head>
+<body>
+<script>window.TEACHER=1</script>
+<script src="rpg.js?v=12131400"></script>
+<script src="ch_boat.js?v=12131400"></script>
+<script src="ch_prison.js?v=12131400"></script>
+<script src="ch_huang.js?v=12131400"></script>
+<script src="ch_end.js?v=12131400"></script>
+<script>
+/* 章節清單：老師試玩時可以直接跳到任一章，不用每次從頭玩。
+   網址也可以直接指定：game.html?ch=prison&g=f（g=f 女主角） */
+const CHAPTERS=[
+ {id:'boat',n:'序章＋太湖夜船',t:'約 7 分',fn:()=>CH_BOAT()},
+ {id:'prison',n:'烏臺大牢',t:'約 5 分',fn:()=>CH_PRISON()},
+ {id:'huang',n:'黃州（定惠院 1080 → 東坡 1081 → 沙湖道 1082 春）',t:'約 14 分',fn:()=>CH_HUANG(),next:'moon'},
+ {id:'ding',s:'黃州・定惠院',n:'　└ 直接從定惠院開始（答李端叔書、卜算子）',t:'',fn:()=>CH_DING(),next:'moon'},
+ {id:'farm',s:'黃州・東坡',n:'　└ 直接從東坡開始（開荒、東坡居士）',t:'',fn:()=>CH_FARM(),next:'moon'},
+ {id:'rain',s:'黃州・沙湖道',n:'　└ 直接從沙湖道開始（定風波）',t:'',fn:()=>CH_RAIN(),next:'moon'},
+ {id:'moon',n:'承天寺（記承天寺夜遊）',t:'約 4 分',fn:()=>CH_MOON()},
+ {id:'chibi',n:'赤壁（念奴嬌・醒來）',t:'約 6 分',fn:()=>CH_CHIBI()},
+ {id:'end',n:'回到現代：突圍檢定＋尾聲',t:'約 6 分',fn:()=>CH_END()},
+];
+/* 學生版（window.STUDENT，由 tools/make_student.py 產生 student.html）：
+   一開始只有「開始」，從序章一路玩到尾聲；中途關掉可以從上次的章節繼續；全部玩完一次以後，才出現章節選單。
+   紀錄只存在學生自己的平板（localStorage）。 */
+const STU=!!window.STUDENT,TCH=!!window.TEACHER,LS={done:'dongpo_done',at:'dongpo_at',g:'dongpo_g'};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const DONE=STU&&ls(LS.done)==='1';
+/* 2026-12-11 優化 1：存檔可以存到章節中間（黃州的東坡、沙湖道）；連同學生說過的話、詩稿冊、錯題一起存，繼續時接回來 */
+const ST='dongpo_st';
+function save(k){if(!STU||DONE)return;ls(LS.at,String(k));ls(LS.g,RPG.gender);
+ try{ls(ST,JSON.stringify({words:RPG.words,poems:RPG.poems,wrong:RPG.wrong,keep:RPG.keep||'',eggs:RPG.eggs||{}}))}catch(e){}}
+window.SAVEPT_EGG=()=>{if(!STU||DONE)return;try{const o=JSON.parse(ls(ST)||'{}');o.eggs=RPG.eggs;ls(ST,JSON.stringify(o))}catch(e){}};   // 找到彩蛋就存
+window.SAVEPT=id=>{const k=CHAPTERS.findIndex(c=>c.id===id);if(k>=0)save(k)};
+function restore(){try{const o=JSON.parse(ls(ST)||'null');if(!o)return;RPG.words=o.words||[];RPG.wrong=o.wrong||[];if(o.keep)RPG.keep=o.keep;if(o.eggs)RPG.eggs=o.eggs;(o.poems||[]).forEach(p=>RPG.savePoem(p.title,p.sub,p.html))}catch(e){}}
+async function playFrom(i){RPG.audio();if(RPG.musicNow&&RPG.musicNow()==='title')RPG.music(null);for(let k=i;k<CHAPTERS.length;){const c=CHAPTERS[k];if(!c.fn)break;save(k);await c.fn();k=c.next?CHAPTERS.findIndex(x=>x.id===c.next):k+1}
+ if(STU){const first=!DONE;ls(LS.done,'1');ls(LS.at,null);ls(ST,null);
+  await RPG.card(first?`<h1>旅程完成</h1><p>謝謝你陪蘇軾走完這一段路。</p><p>現在可以挑任何一章，再去看看。</p>`:`<h1>這一章結束了</h1><p>可以回首頁，再挑一章。</p>`,'回首頁')}
+ else if(TCH)await RPG.card(`<h1>這一章結束了</h1><p>可以回章節選單，挑任何一章再玩。</p>`,'回章節選單');
+ else await RPG.card(`<h1>試玩結束</h1><p>謝謝試玩。可以回選單，挑任何一章再玩一次。</p>`,'回章節選單');
+ location.href=location.pathname+'?g='+RPG.gender+'&r='+Date.now()}
+const HOWTO=`<div class="howto"><p><b>怎麼玩</b></p>
+  <p>👆 <b>走路</b>：點地面，或手指按住拖著走（電腦：方向鍵／WASD）</p>
+  <p>✦ <b>調查、說話</b>：直接點發光的地方或人物，走到了會自動開始（電腦：靠近後按 E 或空白鍵）</p>
+  <p>💬 <b>對話</b>：點畫面任何地方繼續（電腦：空白鍵或 Enter）；選項可以用數字鍵 1、2、3</p>
+  </div>`;
+function genderSel(s){const setG=g=>{RPG.gender=g;s.querySelectorAll('.gsel button').forEach(b=>b.classList.toggle('on',b.dataset.g===g))};setG(RPG.gender);
+ s.querySelectorAll('.gsel button').forEach(b=>b.onclick=()=>setG(b.dataset.g))}
+/* 2026-12-12 封面：標題《蘇軾的千年已讀》＋赤壁月夜影片（Gemini 生成，頭尾交疊可無限重播；影片載入前先顯示 cover.jpg） */
+const COVER=`<video class="covbg" src="img/cover.mp4" poster="img/cover.jpg" autoplay muted loop playsinline></video><h1 class="covt">蘇軾的千年已讀<small>他的黃州，你的突圍</small></h1>`;
+const GSEL=`<div class="gsel"><button data-g="m">男主角</button><button data-g="f">女主角</button></div>`;
+/* 學生版第一次玩：沒有章節選單 */
+function start(){const s=document.createElement('div');s.className='scr cover';const at=+ls(LS.at)||0;
+ if(at>0&&ls(LS.g))RPG.gender=ls(LS.g);
+ s.innerHTML=`${COVER}${at>0?`<p style="margin:0 0 6px">上次玩到：${CHAPTERS[at].s||CHAPTERS[at].n.replace(/^[\s└　]+/,'')}</p>`:GSEL}
+ <div class="menu">${at>0?`<button data-a="go">▶ 從上次的章節繼續</button><button data-a="new">從頭開始</button>`:`<button data-a="new">▶ 開始</button>`}</div>${HOWTO}${RPG.fullscreenBtn()}`;
+ document.body.appendChild(s);if(!(at>0))genderSel(s);RPG.music('title');
+ s.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.a==='new'&&at>0){ls(LS.at,null);ls(ST,null);s.remove();start();return}
+  if(b.dataset.a==='go')restore();
+  s.remove();playFrom(b.dataset.a==='go'?at:0)})}
+function menu(){const s=document.createElement('div');s.className='scr cover';
+ s.innerHTML=`${COVER}<p style="margin:0 0 6px">${STU?'你已經走完全程了・選一個章節再玩一次':TCH?'老師版・每一章都已解鎖，點一章直接開始':'試做版・選一個章節開始（老師試玩用）'}</p>
+ ${GSEL}
+ <div class="menu">${CHAPTERS.map((c,i)=>`<button data-i="${i}" ${c.fn?'':'disabled'}>${i+1}. ${c.n}<small>${c.t}</small></button>`).join('')}</div>
+ ${(!STU||DONE)?'<p><button class="bkopen">📝 突圍卡製作</button></p>':''}
+ ${HOWTO}${RPG.fullscreenBtn()}`;
+ document.body.appendChild(s);genderSel(s);RPG.music('title');
+ {const b=s.querySelector('.bkopen');if(b)b.onclick=async()=>{s.remove();await RPG.breakCard();menu()}}   // 2026-12-12 老師：破關後可以每關重玩＋再做一張突圍卡
+ s.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{s.remove();playFrom(+b.dataset.i)})}
+const q=new URLSearchParams(location.search).get('ch');
+const qi=(!STU||DONE)?CHAPTERS.findIndex(c=>c.id===q):-1;
+if(qi>=0)playFrom(qi);else if(STU&&!DONE)start();else menu();
+</script>
+</body>
+</html>
