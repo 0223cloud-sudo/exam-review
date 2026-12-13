@@ -16,7 +16,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <div id="fb"><div class="fbimg"></div><div class="fbtx"></div><div class="fbmore">▼</div></div>
 <div id="toast"></div>`);
 const stage=$('stage');let S=1;
-function fit(){S=Math.min(innerWidth/W,innerHeight/H);document.documentElement.style.setProperty('--z',Math.max(.4,Math.min(1,innerHeight/430,innerWidth/760)).toFixed(3));stage.style.transform=`translate(${(innerWidth-W*S)/2}px,${(innerHeight-H*S)/2}px) scale(${S})`}
+function fit(){S=Math.min(innerWidth/W,innerHeight/H);document.documentElement.style.setProperty('--z',Math.max(.55,Math.min(1,innerHeight/330,innerWidth/620)).toFixed(3));stage.style.transform=`translate(${(innerWidth-W*S)/2}px,${(innerHeight-H*S)/2}px) scale(${S})`}
 addEventListener('resize',fit);fit();
 R.stage=stage;
 

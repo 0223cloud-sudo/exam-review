@@ -373,36 +373,36 @@ textarea,input{-webkit-user-select:text;user-select:text;font-size:max(16px,1em)
 #rotate p{font-size:22px;line-height:1.7}
 #rotate button{font:inherit;font-size:20px;padding:10px 30px;border-radius:30px;border:1px solid #ffd36b;background:transparent;color:#ffe9a8;margin-top:10px}
 @keyframes rotb{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-/* 矮的螢幕（手機橫放、小筆電）：對話框、按鈕、字都縮小，別把畫面蓋住 */
+/* 矮的螢幕（手機橫放、小筆電）：對話框、按鈕、字都縮小，別把畫面蓋住（2026-12-13 老師：手機字太小 → 各調大約 2～3px） */
 @media (max-height:600px){
  #dlg{padding:0 2vw 1.5vh}
  #dlg .box{min-height:0;padding:8px 14px 10px 100px}
  #dlg .face{width:84px;height:94px;left:8px;bottom:8px}
- #dlg .nm{font-size:16px;margin-bottom:2px}
- #dlg .tx{font-size:18px;line-height:1.5;min-height:40px}
- #dlg .tx .poem{font-size:19px}
+ #dlg .nm{font-size:18px;margin-bottom:2px}
+ #dlg .tx{font-size:21px;line-height:1.5;min-height:40px}
+ #dlg .tx .poem{font-size:22px}
  #dlg .ops{gap:6px}
- #dlg .ops button{font-size:16px;padding:7px 12px}
- #dlg .more{font-size:16px;bottom:4px}
- #act{font-size:18px;padding:9px 18px;bottom:3vh}
+ #dlg .ops button{font-size:19px;padding:7px 12px}
+ #dlg .more{font-size:17px;bottom:4px}
+ #act{font-size:20px;padding:9px 18px;bottom:3vh}
  .scr{padding:3vh 4vw}
  .scr h1{font-size:28px}.scr h2{font-size:20px}
- .scr p{font-size:16px;line-height:1.6}
- .scr button{font-size:18px;padding:9px 26px;margin-top:10px}
+ .scr p{font-size:18px;line-height:1.6}
+ .scr button{font-size:20px;padding:9px 26px;margin-top:10px}
  .qz,.mt,.hb{padding:12px 16px}
- .qq{font-size:18px!important}
- .qo button,.ml button,.mr button,.hb button,.qn{font-size:16px;padding:8px 12px}
- #home,#mus,#pbook{font-size:14px!important;padding:5px 10px!important}
+ .qq{font-size:20px!important}
+ .qo button,.ml button,.mr button,.hb button,.qn{font-size:18px;padding:8px 12px}
+ #home,#mus,#pbook{font-size:15px!important;padding:5px 10px!important}
  #mus{left:calc(1.5vw + 110px)}
- .scr .howto p{font-size:14px}
+ .scr .howto p{font-size:15px}
  .ov.clear.top .hb .qq{font-size:15px!important}
 }
 /* 很窄的螢幕（手機直拿仍要玩時） */
 @media (max-width:600px){
  #dlg .box{padding:8px 12px 10px 76px}
  #dlg .face{width:62px;height:70px}
- #dlg .tx{font-size:17px}
- #dlg .ops button{font-size:15px}
+ #dlg .tx{font-size:20px}
+ #dlg .ops button{font-size:18px}
  .scr h1{font-size:26px}.scr p{font-size:16px}
  #mus{left:auto;right:2vw}
 }
@@ -412,7 +412,7 @@ body:has(#dlg[style*="block"]) #home,body:has(#dlg[style*="block"]) #mus{opacity
 @media (max-height:600px){#clues{font-size:14px!important;padding:5px 10px;line-height:1.45;top:2vh}}
 @media (max-height:600px){
  #fb .fbimg{height:min(52vh,500px);border-width:3px;margin-bottom:6px}
- #fb .fbtx{font-size:18px!important;line-height:1.55;min-height:2.4em}
+ #fb .fbtx{font-size:21px!important;line-height:1.55;min-height:2.4em}
  #fb .fbtx b{font-size:14px!important}
  #fb .fbmore{bottom:2vh}
 }
@@ -426,7 +426,7 @@ body:has(.ov .pp) #home,body:has(.ov .pp) #mus,body:has(.ov .qz) #home,body:has(
  .pbot{min-height:0;padding:8px 12px;gap:10px}
  .pface{width:64px;height:70px}
  .pnm{font-size:16px}
- .ptx{font-size:18px}
+ .ptx{font-size:20px}
  .pmore{font-size:16px}
  .pops{gap:8px;margin-top:4px}
  .pops button{font-size:16px;padding:7px 12px}
@@ -657,3 +657,5 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 .pp .pnote{max-height:none;margin-block-end:calc(var(--pg) * 1.6)}
 /* 回憶畫面：框框跟圖片一樣是 4:3，不會變成扁扁的長框、圖只在中間 */
 #fb .fbimg{aspect-ratio:1280/956;width:auto!important;max-width:80vw}
+/* 2026-12-13 手機上「點一下畫面，打開音樂」會壓到標題 → 矮螢幕改放右下角 */
+@media (max-height:600px){#sndtip{top:auto;bottom:2vh;left:auto;right:2vw;transform:none;font-size:15px;padding:6px 14px}}
