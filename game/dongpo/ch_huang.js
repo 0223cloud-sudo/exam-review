@@ -201,7 +201,7 @@ R.goose=function(){return new Promise(done=>{
   const v=o.querySelector('video'),cap=o.querySelector('.gcap');let fin=false,ci=-1,blocked=false;
   const end=()=>{if(fin)return;fin=true;o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>{o.remove();done()},R.FAST?10:800)};
   o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play()}};   // 2026-12-13 老師：點畫面不能跳過，只有按「跳過」才跳
-  {const sk=o.querySelector('.gskip');sk.onpointerdown=e=>{e.stopPropagation()};sk.onclick=e=>{e.stopPropagation();end()}}
+  {const sk=o.querySelector('.gskip');sk.onpointerdown=e=>{e.stopPropagation()};sk.onclick=e=>{e.stopPropagation();end()};sk.classList.add('later');if(window.NOSKIP)sk.style.display='none';else setTimeout(()=>sk.classList.remove('later'),R.FAST||window.AUTO?0:3000)}   // 2026-12-13 老師：動畫先跑一下下，3 秒後才出現「跳過」
   const say=t=>{cap.style.opacity=0;setTimeout(()=>{cap.innerHTML=t;cap.style.opacity=1},300)};
   v.ontimeupdate=()=>{let k=-1;GCAP.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});if(k>=0&&k!==ci){ci=k;say(GCAP[k][1])}};
   v.onended=()=>setTimeout(end,3000);          // 停在最後一格：低頭站在沙洲上
@@ -215,7 +215,7 @@ R.clip=function(src,caps,dur,opt){opt=opt||{};return new Promise(done=>{
   const v=o.querySelector('video'),cap=o.querySelector('.gcap');let fin=false,ci=-1,blocked=false;
   const end=()=>{if(fin)return;fin=true;o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>{o.remove();done()},R.FAST?10:800)};
   o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play()}};   // 2026-12-13 老師：點畫面不能跳過，只有按「跳過」才跳
-  {const sk=o.querySelector('.gskip');sk.onpointerdown=e=>{e.stopPropagation()};sk.onclick=e=>{e.stopPropagation();end()}}
+  {const sk=o.querySelector('.gskip');sk.onpointerdown=e=>{e.stopPropagation()};sk.onclick=e=>{e.stopPropagation();end()};sk.classList.add('later');if(window.NOSKIP)sk.style.display='none';else setTimeout(()=>sk.classList.remove('later'),R.FAST||window.AUTO?0:3000)}   // 2026-12-13 老師：動畫先跑一下下，3 秒後才出現「跳過」
   const say=t=>{cap.style.opacity=0;setTimeout(()=>{cap.innerHTML=t;cap.style.opacity=1},300)};
   v.ontimeupdate=()=>{let k=-1;caps.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});if(k>=0&&k!==ci){ci=k;say(caps[k][1])}};
   v.onended=()=>setTimeout(end,1500);v.onerror=()=>end();

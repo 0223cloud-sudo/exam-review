@@ -9,15 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="rpg.css?v=12132700">
+<link rel="stylesheet" href="rpg.css?v=12132800">
 </head>
 <body>
 <script>window.STUDENT=1</script>
-<script src="rpg.js?v=12132700"></script>
-<script src="ch_boat.js?v=12132700"></script>
-<script src="ch_prison.js?v=12132700"></script>
-<script src="ch_huang.js?v=12132700"></script>
-<script src="ch_end.js?v=12132700"></script>
+<script src="rpg.js?v=12132800"></script>
+<script src="ch_boat.js?v=12132800"></script>
+<script src="ch_prison.js?v=12132800"></script>
+<script src="ch_huang.js?v=12132800"></script>
+<script src="ch_end.js?v=12132800"></script>
 <script>
 /* 章節清單：老師試玩時可以直接跳到任一章，不用每次從頭玩。
    網址也可以直接指定：game.html?ch=prison&g=f（g=f 女主角） */
@@ -38,6 +38,7 @@ const CHAPTERS=[
 const STU=!!window.STUDENT,TCH=!!window.TEACHER,LS={done:'dongpo_done',at:'dongpo_at',g:'dongpo_g'};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const DONE=STU&&ls(LS.done)==='1';
+window.NOSKIP=STU&&!DONE;   // 2026-12-13 老師：學生第一次玩（還沒全破）動畫不能跳過；全破後、老師版：播 3 秒才出現「跳過」
 /* 2026-12-11 優化 1：存檔可以存到章節中間（黃州的東坡、沙湖道）；連同學生說過的話、詩稿冊、錯題一起存，繼續時接回來 */
 const ST='dongpo_st';
 function save(k){if(!STU||DONE)return;ls(LS.at,String(k));ls(LS.g,RPG.gender);
