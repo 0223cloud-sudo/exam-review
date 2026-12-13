@@ -195,12 +195,13 @@ R.goose=function(){return new Promise(done=>{
    .ov.gcine{background:#000;padding:0;z-index:90}
    .gview{position:relative;overflow:hidden;width:min(100vw,177.8vh);aspect-ratio:16/9;box-shadow:0 0 80px #000}
    .gview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-   .gcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(24px,3.6vw,44px);letter-spacing:4px;color:#f3ead8;text-shadow:0 2px 10px #000,0 0 3px #000;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif;transition:opacity .6s}
+   .gcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(24px,3.6vw,44px);letter-spacing:4px;color:#f3ead8;text-shadow:0 2px 10px #000,0 0 3px #000;font-family:'LXGW WenKai TC',DFKai-SB,BiauKai,KaiTi,serif;transition:opacity .6s}
    .gskip{position:absolute;right:2%;top:3%;font-size:16px;color:#bbb;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px}
-  </style><div class="gview"><video src="img/goose.mp4" muted playsinline preload="auto"></video><div class="gcap"></div><div class="gskip">點一下畫面可以跳過</div></div>`,'gcine');
+  </style><div class="gview"><video src="img/goose.mp4" muted playsinline preload="auto"></video><div class="gcap"></div><button class="gskip">⏭ 跳過</button></div>`,'gcine');
   const v=o.querySelector('video'),cap=o.querySelector('.gcap');let fin=false,ci=-1,blocked=false;
   const end=()=>{if(fin)return;fin=true;o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>{o.remove();done()},R.FAST?10:800)};
-  o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play();return}end()};
+  o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play()}};   // 2026-12-13 老師：點畫面不能跳過，只有按「跳過」才跳
+  {const sk=o.querySelector('.gskip');sk.onpointerdown=e=>{e.stopPropagation()};sk.onclick=e=>{e.stopPropagation();end()}}
   const say=t=>{cap.style.opacity=0;setTimeout(()=>{cap.innerHTML=t;cap.style.opacity=1},300)};
   v.ontimeupdate=()=>{let k=-1;GCAP.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});if(k>=0&&k!==ci){ci=k;say(GCAP[k][1])}};
   v.onended=()=>setTimeout(end,3000);          // 停在最後一格：低頭站在沙洲上
@@ -210,10 +211,11 @@ R.goose=function(){return new Promise(done=>{
 R._gooseCaps=GCAP;
 /* 通用過場短片（東坡耕作等）：caps=[[秒,字幕],...]；點畫面可跳過；播完停 1.5 秒再淡出 */
 R.clip=function(src,caps,dur,opt){opt=opt||{};return new Promise(done=>{
-  const o=R.overlay(`<div class="gview"><video src="${src}" muted playsinline preload="auto"></video>${opt.rain?'<div class="rainfx cliprain"></div>':''}<div class="gcap"></div><div class="gskip">點一下畫面可以跳過</div></div>`,'gcine');
+  const o=R.overlay(`<div class="gview"><video src="${src}" muted playsinline preload="auto"></video>${opt.rain?'<div class="rainfx cliprain"></div>':''}<div class="gcap"></div><button class="gskip">⏭ 跳過</button></div>`,'gcine');
   const v=o.querySelector('video'),cap=o.querySelector('.gcap');let fin=false,ci=-1,blocked=false;
   const end=()=>{if(fin)return;fin=true;o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>{o.remove();done()},R.FAST?10:800)};
-  o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play();return}end()};
+  o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play()}};   // 2026-12-13 老師：點畫面不能跳過，只有按「跳過」才跳
+  {const sk=o.querySelector('.gskip');sk.onpointerdown=e=>{e.stopPropagation()};sk.onclick=e=>{e.stopPropagation();end()}}
   const say=t=>{cap.style.opacity=0;setTimeout(()=>{cap.innerHTML=t;cap.style.opacity=1},300)};
   v.ontimeupdate=()=>{let k=-1;caps.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});if(k>=0&&k!==ci){ci=k;say(caps[k][1])}};
   v.onended=()=>setTimeout(end,1500);v.onerror=()=>end();
@@ -241,9 +243,10 @@ async function stDing(){
   await W.write('扁舟草屨，放浪山水間，');await W.note('扁舟草屨：坐小船、穿草鞋');
   await W.write('與樵漁雜處，');await W.note('樵漁：砍柴的、打魚的人');
   if(G.fisher||G.wood)await W.say('我','（就像路上那個收起網子走開的漁夫，還有看都不看我們一眼的樵夫……）','me');
-  await W.write('往往為醉人所推罵，');
+  await W.write('往往為醉人所推罵，');await W.note('常常被喝醉的人推擠、罵');
   if(G.drunk)await W.say('我','（就像那天在路上推他的醉漢！）','me');
   await W.blank('輒自','漸不為人識。',['喜','悲','怒'],0,{1:'照理說該難過……可是我寫不出「悲」。被推、被罵的時候，我心裡其實是……',2:'生氣？不。他不認得我，我反而……'},'是「喜」。沒人認得我，就不會再惹禍。……被罵還高興，很奇怪吧。','〈答李端叔書〉','被醉漢推罵的時候，我是什麼心情？');
+  await W.note('輒自喜：就暗自高興　不為人識：沒人認得我');
   await W.say('我','（被罵還覺得高興……他到底有多怕？）','me');
   await W.end('繼續');
   await R.fade(1,700);await R.card(`<p style="font-size:30px">那天深夜。</p>`,'繼續');
@@ -434,25 +437,26 @@ async function stRain(){
   await D.write('莫聽穿林打葉聲，何妨吟嘯且徐行。');await D.note('吟嘯：吟詩長嘯　徐行：慢慢走');
   a=await D.ask(['「可是我們沒有馬，只有竹杖和草鞋。」','「別人都在跑，只有我們慢慢走。」']);
   await D.say('蘇軾',['竹杖草鞋，比騎馬還輕快呢。','他們跑他們的，我們走我們的。'][a],'su+');
-  await D.write('竹杖芒鞋輕勝馬，');
+  await D.write('竹杖芒鞋輕勝馬，');await D.note('芒鞋：草鞋。拄竹杖、穿草鞋，比騎馬還輕快');
   await D.ask(['「你一直說『別聽』……其實你是在給自己壯膽吧？」','「你明明也在怕，對不對？」']);
   await D.say('蘇軾','……被你看穿了。怕，當然怕。可是怕也是一場雨，不怕也是一場雨。','su+');
   R.word('rain','在沙湖道的雨裡，你陪我慢慢走，還看穿了我其實也在怕。','怕，也可以慢慢往前走。');
-  await D.write('誰怕？');
+  await D.write('誰怕？');await D.note('有什麼好怕的？');
   await D.blank('一蓑煙雨','平生。',['任','怕','避'],0,{1:'怕？我才剛寫了「誰怕」呢。',2:'避？這輩子的風雨，躲得掉嗎？'},'「任」。披著蓑衣，任憑一輩子的風雨。','〈定風波〉','披著蓑衣，對這一輩子的風雨……');
+  await D.note('蓑：蓑衣。任憑一生風雨吹打');
   rain.remove();R.ambient(null);R.music('rain2');R.stage.classList.remove('rainy');const b2=document.getElementById('bg2');if(b2)b2.classList.add('on');
   await D.say('','雨停了。一陣冷風吹來，山頭的夕陽斜斜地照過來。');
   await D.write('料峭春風吹酒醒，微冷，山頭斜照卻相迎。');await D.note('料峭：春天微微的寒意');
   await D.ask(['「回頭看，剛剛那場雨好像也沒什麼了。」','「早知道會放晴，剛剛就不用那麼狼狽。」']);
   await D.say('蘇軾','回頭看……','su+');
-  await D.write('回首向來蕭瑟處，歸去，');
+  await D.write('回首向來蕭瑟處，歸去，');await D.note('向來：剛才　蕭瑟處：風雨吹打的地方');
   await D.blank('也無風雨也','晴。',['無','有','盼'],0,{1:'沒有風雨、只有晴天？那我還是在等天氣變好。我想說的不是這個……',2:'還盼著放晴，心裡就還掛著天氣。'},'「無」。風雨也好，晴天也好，都不再放在心上了。','〈定風波〉','回頭看剛剛淋雨的地方……風雨、晴天，我現在怎麼看？');
   // 2026-12-11 老師第 59 項：停在「晴」：先講課本（晴＝順境），再延伸（晴＝情），最後點出整首詞的真意
   {const pl=[...D.el.querySelectorAll('.pl')].pop(),q=pl&&[...pl.querySelectorAll('span')].reverse().find(x=>x.textContent==='晴');if(q)q.classList.add('qing')}
+  await D.note('晴：課本解為「順境」；也可讀作諧音「情」，指心情的起伏');
   await D.say('蘇軾','……也無風雨也無晴。','su+');
   await D.say('','「風雨」是人生的逆境，「晴」是順境。走過這場雨，他發現：不管逆境、順境，都不必再放在心上。');
   await D.say('','「晴」，也可以讀成「情」——心情。風雨來了不慌張，天晴了也不狂喜，心情的起伏，他也放下了。');
-  await D.note('晴：課本解為「順境」；也可讀作諧音「情」，指心情的起伏');
   await D.say('蘇軾','雨會來，也會停。讓人狼狽的不是雨，是心裡一直怕著。','su+');
   await D.say('蘇軾','這首詞，就用〈定風波〉這個曲調來填吧。','su+');
   await D.say('','〈定風波〉是<b>詞牌名</b>：本來就有的曲調名稱，不是蘇軾取的題目。他挑了這個調子——心定了，風波也就定了。');
