@@ -1,3 +1,5 @@
+/* 2026-12-13 老師：平板手機上字體忽大忽小 → iPhone／iPad Safari 橫拿時會自動把「它覺得太小」的字放大（Android Chrome 也有），只放大一部分，所以大小不一。關掉，全部照遊戲設定的大小 */
+html,body{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Noto Serif TC","PMingLiU","Songti TC",serif;color:#f3ead8}
 #view{position:fixed;inset:0}
