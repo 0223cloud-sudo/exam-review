@@ -150,7 +150,13 @@ async function run(s){if(R.busy)return;R.busy=true;R.lock=true;R._held=false;tar
 let AC=null,amb=null;
 R.audio=function(){if(AC)return;try{AC=window.__AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}};
 // 瀏覽器要求「使用者點過」才能出聲：第一次點畫面時把聲音叫醒
-document.addEventListener('pointerdown',()=>{if(!AC)R.audio();if(AC&&AC.state==='suspended')AC.resume()},true);
+// 2026-12-13 修正平板沒聲音：(1) 手指「按下」不算瀏覽器認可的點擊，要等「放開／click」才能叫醒聲音，所以每種點擊都試一次；(2) iPad 開靜音模式時，網頁合成的聲音會被一起靜音，改設成「播放媒體」模式＋播一段無聲音檔，讓它跟影片一樣照常出聲
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let _sil=null;
+const _wake=()=>{if(!AC)R.audio();if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}
+ if(!_sil){try{_sil=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');_sil.setAttribute('playsinline','');_sil.loop=true;_sil.volume=0.01;const p=_sil.play();if(p&&p.catch)p.catch(()=>{_sil=null})}catch(e){_sil=null}}};
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,_wake,true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}});
 R.ambient=function(kind){if(!AC)return;if(amb){try{amb.stop()}catch(e){}amb=null}if(!kind)return;
  const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3}
  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=kind==='water'?500:260;const g=AC.createGain();g.gain.value=kind==='water'?.25:.12;
@@ -465,7 +471,7 @@ R.title=async function(t,sub){await R.fade(1,600);const s=document.createElement
  // 2026-12-12 老師：一開始的畫面沒有馬上有聲音 → 平板、手機規定「要先碰一下畫面才能出聲」，沒辦法自動播；所以顯示提示，請學生點一下
  let tip=null;const tipOff=()=>{if(tip){tip.remove();tip=null}};
  const tipOn=()=>{if(tip||!document.body)return;tip=document.createElement('div');tip.id='sndtip';tip.textContent='🔊 點一下畫面，打開音樂';document.body.appendChild(tip)};
- document.addEventListener('pointerdown',()=>{tipOff();if(want){const w=want;want=null;R.music(w)}},true);
+ ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{tipOff();if(want){const w=want;want=null;R.music(w)}},true));
  R.musicNow=()=>curName;
  R.musicDuck=function(k){if(!AC||!out)return;duck=k;const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(on?.5*k:0,t+1.5)};
  // 2026-12-12 老師：開頭房間的音樂好像沒有 → 音檔要整個下載完才會開始播。改成：每換一首，就在背景先下載「接下來兩首」的原始檔（不解碼）。
