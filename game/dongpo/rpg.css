@@ -674,3 +674,6 @@ button.gskip{font:inherit;font-size:20px!important;color:#f3ead8!important;backg
 
 /* 2026-12-13 離開再回來：提示點一下畫面打開音樂 */
 .sndtip2{position:fixed;right:2vw;bottom:2vh;z-index:300;font-size:18px;padding:8px 16px;border-radius:20px;background:rgba(0,0,0,.72);color:#ffe9a8;border:1px solid #ffd36b;pointer-events:none;animation:covin 1s ease both}
+/* 2026-12-13 老師：iPad 動畫跑了一下才出現跳過按鈕 → Safari 會把播放中的影片疊在按鈕上面；把按鈕、字幕放到獨立的上層 */
+.gview video{z-index:0}
+.gview .gskip,.gview .gcap,.gview .cliprain{z-index:5;-webkit-transform:translateZ(1px);transform:translateZ(1px)}

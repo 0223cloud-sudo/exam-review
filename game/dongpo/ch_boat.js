@@ -84,6 +84,8 @@ R._impression=impression;   // 測試用
 window.CH_BOAT=async function(){
  // 序章：現代
  R.music('night');
+ // 2026-12-13 老師：房間接到太湖動畫有點久 → 一進序章就先在背景下載太湖動畫
+ try{fetch('img/taihu_open.mp4').catch(()=>{})}catch(e){}
  // 2026-12-11 老師第 28 項：先交代背景（主角心情不好，但不說是怎麼了），再出現限時動態
  {const rm=document.createElement('div');rm.style.cssText='position:fixed;inset:0;z-index:30;background:#000 url(img/room_night.jpg) center/cover;filter:brightness(.7)';document.body.appendChild(rm);
   await R.fade(0,1500);
@@ -96,7 +98,7 @@ window.CH_BOAT=async function(){
   <div class="dm" id="dm"><div class="av"></div><div><div class="nm">子瞻 回覆了你的限時動態</div><div class="bub">揀盡寒枝不肯棲，寂寞沙洲冷。</div></div></div></div><p id="pp" class="igp" style="opacity:0;transition:opacity 1s">「子瞻」是誰？……我點開了訊息。</p>`;
  document.body.appendChild(s);document.getElementById('fade').style.opacity=0;
  await R.wait(2600);R.ping();document.getElementById('dm').style.opacity=1;await R.wait(2600);document.getElementById('pp').style.opacity=1;await R.wait(2600);
- await R.fade(1,1500);s.remove();
+ await R.fade(1,900);s.remove();
 
  // 太湖夜船
  R.scene({bg:DECKIMG,fg:RAILFG,walk:WALK,block:[CABIN,CANGUE,[530,330,34],[565,850,95]],start:[420,620],night:1});R.ambient('water');
@@ -110,7 +112,7 @@ window.CH_BOAT=async function(){
    await R.talk(CLUE[k].lines);found[k]=1;R.chime();R.unspark(CL[k]);upd();if(Object.keys(found).length>=4){phase='wait';R.hold=true;climaxDone()}}});
  R.spot({x:su.x,y:su.y,label:'靠近他',when:()=>phase==='explore',fn:()=>R.talk([['','船頭坐著一個人，背對著甲板，一動也不動，望著黑黑的湖水。'],['我','……那個，請問……','me'],['','他沒有回頭。好像根本沒聽見。'],['我','（先看看這艘船上到底發生了什麼事吧。）','me']])});
  // 2026-12-12 老師用 Gemini 做的太湖開場（img/taihu_open.mp4，原檔 taihu_open_src.mp4）：月夜湖面，鏡頭慢慢推近押解的官船
- await R.clip('img/taihu_open.mp4',[[0.8,'元豐二年，秋夜。'],[3.8,'太湖上，一艘押解犯人的官船，正往京城開去。'],[7.2,'船上，有一個人，一夜沒睡。']],0);
+ await R.clip('img/taihu_open.mp4',[[0.8,'元豐二年，秋夜。'],[3.8,'太湖上，一艘押解犯人的官船，正往京城開去。'],[7.2,'船上，有一個人，一夜沒睡。']],0,{poster:'img/taihu_open.jpg'});
  await R.fade(0,1800);
  await R.talk([['','……好冷。'],['','水聲。木頭被風吹得吱吱作響。'],['我','這裡是……哪裡？','me'],['我','我剛剛不是在房間裡滑手機嗎？','me'],['','手機沒有訊號，螢幕上的時間，停在 23:47。'],['我','（先四處看看吧。）','me']]);
  upd();R.hint('靠近發光的東西，按「調查」');R.lock=false;setTimeout(()=>R.hint(''),6000);

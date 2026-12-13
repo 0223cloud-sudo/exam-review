@@ -211,7 +211,7 @@ R.goose=function(){return new Promise(done=>{
 R._gooseCaps=GCAP;
 /* 通用過場短片（東坡耕作等）：caps=[[秒,字幕],...]；點畫面可跳過；播完停 1.5 秒再淡出 */
 R.clip=function(src,caps,dur,opt){opt=opt||{};return new Promise(done=>{
-  const o=R.overlay(`<div class="gview"><video src="${src}" muted playsinline preload="auto"></video>${opt.rain?'<div class="rainfx cliprain"></div>':''}<div class="gcap"></div><button class="gskip">⏭ 跳過</button></div>`,'gcine');
+  const o=R.overlay(`<div class="gview"><video src="${src}"${opt.poster?` poster="${opt.poster}"`:''} muted playsinline preload="auto"></video>${opt.rain?'<div class="rainfx cliprain"></div>':''}<div class="gcap"></div><button class="gskip">⏭ 跳過</button></div>`,'gcine');
   const v=o.querySelector('video'),cap=o.querySelector('.gcap');let fin=false,ci=-1,blocked=false;
   const end=()=>{if(fin)return;fin=true;o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>{o.remove();done()},R.FAST?10:800)};
   o.onpointerdown=e=>{e.stopPropagation();if(blocked){blocked=false;v.play()}};   // 2026-12-13 老師：點畫面不能跳過，只有按「跳過」才跳
