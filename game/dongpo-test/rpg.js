@@ -18,7 +18,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <div id="fb"><div class="fbimg"></div><div class="fbtx"></div><div class="fbmore">▼</div></div>
 <div id="toast"></div>`);
 const stage=$('stage');let S=1;
-function fit(){S=Math.min(innerWidth/W,innerHeight/H);document.documentElement.style.setProperty('--z',Math.max(.55,Math.min(1,innerHeight/330,innerWidth/620)).toFixed(3));stage.style.transform=`translate(${(innerWidth-W*S)/2}px,${(innerHeight-H*S)/2}px) scale(${S})`}
+function fit(){S=Math.min(innerWidth/W,innerHeight/H);document.documentElement.style.setProperty('--S',S.toFixed(4));document.documentElement.style.setProperty('--z',Math.max(.55,Math.min(1,innerHeight/330,innerWidth/620)).toFixed(3));stage.style.transform=`translate(${(innerWidth-W*S)/2}px,${(innerHeight-H*S)/2}px) scale(${S})`}
 addEventListener('resize',fit);fit();
 R.stage=stage;
 
@@ -274,6 +274,14 @@ R.seqTap=function(bgHTML,items,title){return new Promise(res=>{const o=R.overlay
    const k=await P.ask(['選項一','選項二']);               // 學生回答
    await P.end('繼續');                                  // 收起 */
 /* 詩稿紙左右捲動：直書從右往左寫，寫長了會超出畫面左邊。兩側有箭頭可以點，也可以用手指左右滑。 */
+/* 2026-12-13 第四階段：詩稿一句一行不斷行；最長那一句放不下詩稿紙時，整首詩的字一起縮小（同一首每行一樣大）。
+   量的是排版位置（offsetTop/Height），不受縮放、浮現動畫影響。 */
+function fitPaper(root){const pap=root&&root.querySelector('.ppaper');if(!pap)return;const cs=getComputedStyle(pap);
+  const avail=pap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(!(avail>50))return;
+  let need=0;pap.querySelectorAll('.pl').forEach(l=>{let m=0;for(const c of l.children)m=Math.max(m,c.offsetTop+c.offsetHeight);need=Math.max(need,m)});
+  if(need>avail+1){const cur=parseFloat(getComputedStyle(pap.querySelector('.pl')).fontSize)||40;root.style.setProperty('--plfs',Math.max(14,Math.floor(cur*avail/need*0.98))+'px')}}
+R.fitPaper=fitPaper;
+function watchPaper(root){const pap=root.querySelector('.ppaper');if(!pap)return;fitPaper(root);if(window.ResizeObserver)new ResizeObserver(()=>fitPaper(root)).observe(pap);if(document.fonts)document.fonts.ready.then(()=>fitPaper(root))}   // 下面的對話框變高（出現選項、主旨題）→ 詩稿紙變矮 → 重新檢查
 const SCRL='<button class="pscrl l" aria-label="往左看">◀</button><button class="pscrl r" aria-label="往右看">▶</button>';
 function scrl(o){const pap=o.querySelector('.ppaper'),l=o.querySelector('.pscrl.l'),r=o.querySelector('.pscrl.r');
   const upd=()=>{const max=pap.scrollWidth-pap.clientWidth,x=Math.abs(pap.scrollLeft);l.classList.toggle('on',max>4&&x<max-4);r.classList.toggle('on',max>4&&x>4)};
@@ -319,7 +327,7 @@ R.openPoems=function(){if(document.querySelector('.ov.pbookov'))return;
     // 點詩稿紙可以直接全部顯示；全部浮現後出主旨題練習（不計分），也可以「再播一次」。
     const kids=[...v.querySelectorAll('.plines>*')],pops=v.querySelector('.pops'),ptx=document.createElement('div');ptx.className='ptx';pops.before(ptx);
     kids.forEach(k=>{if(k.classList.contains('pl'))k.innerHTML=[...k.childNodes].map(n=>n.nodeType===3?[...n.textContent].map(c=>`<span class="lyr">${c}</span>`).join(''):`<span class="lyr">${n.outerHTML||''}</span>`).join('');k.classList.add('lyrw')});   // 填空填對的紅字保留
-    const pap=v.querySelector('.ppaper');let run=0;
+    watchPaper(v);const pap=v.querySelector('.ppaper');let run=0;
     const T=R.THEMES[p.title];
     const ask=()=>{v.querySelector('.pvq')?.remove();if(!T){ptx.innerHTML='';return}
       ptx.innerHTML=`<b>想一想：</b>${T.q}`;const box=document.createElement('div');box.className='pops pvq';ptx.after(box);
@@ -341,14 +349,14 @@ R.openPoems=function(){if(document.querySelector('.ov.pbookov'))return;
     v.querySelector('.pvclose').onclick=e=>{e.stopPropagation();v.remove();o.remove()}})};
 R.paper=function(title,sub){
   const o=R.overlay(`<div class="pp"><div class="pwrap"><div class="ppaper"><div class="pttl">${title}${sub?`<small>${sub}</small>`:''}</div><div class="plines"></div></div>${SCRL}</div><div class="pbot"><div class="pface"></div><div class="pmain"><div class="pnm"></div><div class="ptx"></div><div class="pops"></div></div></div></div>`,'paperbg');
-  const pap=o.querySelector('.ppaper');scrl(o);
+  const pap=o.querySelector('.ppaper');scrl(o);watchPaper(o);
   // 2026-12-11 老師：寫詩的當下也能重看動畫（例：〈卜算子〉再看一次孤鴻）
   if(R.poemExtra[title]){const xb=document.createElement('button');xb.className='pextra pxrow';xb.textContent=R.poemExtra[title].label;xb.onpointerdown=e=>e.stopPropagation();xb.onclick=e=>{e.stopPropagation();R.poemExtra[title].fn()};const pp=o.querySelector('.pp');pp.insertBefore(xb,pp.querySelector('.pbot'))}   // 2026-12-11 第 58 項：放在詩稿紙和對話框中間，不擋詩句
   const L=o.querySelector('.plines'),bot=o.querySelector('.pbot'),tx=o.querySelector('.ptx'),nm=o.querySelector('.pnm'),ops=o.querySelector('.pops'),fc=o.querySelector('.pface');
   const face=f=>{fc.style.display=f?'':'none';if(!f)return;fc.style.backgroundImage=f==='me'||f==='me?'?`url("${kidFace(f==='me?')}")`:R.FACES[f]?`url("${R.FACES[f]}")`:'none'};
   const show=el=>{try{el.scrollIntoView({block:'nearest',inline:'nearest',behavior:FAST?'auto':'smooth'})}catch(e){}};   // 寫到左邊看不到的地方，自動跟過去
   const line=()=>{const d=document.createElement('div');d.className='pl';L.appendChild(d);show(d);return d};
-  const ink=async(el,t)=>{show(el);for(const ch of t){el.insertAdjacentHTML('beforeend',`<span class="ink">${ch}</span>`);if(!/[，。？！、；：]/.test(ch))tone(900+Math.random()*200,.03,.012);await wait(FAST?1:110)}};
+  const ink=async(el,t)=>{show(el);for(const ch of t){el.insertAdjacentHTML('beforeend',`<span class="ink">${ch}</span>`);fitPaper(o);if(!/[，。？！、；：]/.test(ch))tone(900+Math.random()*200,.03,.012);await wait(FAST?1:110)}};
   const P={el:o};
   P.write=async t=>{const d=line();await ink(d,t);await wait(250);return d};
   P.say=(name,text,f)=>new Promise(res=>{logPush(name,text);bot.classList.add('on');face(f);nm.textContent=name||'';nm.style.display=name?'':'none';ops.innerHTML='';tx.innerHTML=text+' <span class="pmore">▼</span>';
