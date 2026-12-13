@@ -659,3 +659,13 @@ body:has(.ov .pp) #pbook,body:has(.ov .pp) #logb{display:none!important}
 #fb .fbimg{aspect-ratio:1280/956;width:auto!important;max-width:80vw}
 /* 2026-12-13 手機上「點一下畫面，打開音樂」會壓到標題 → 矮螢幕改放右下角 */
 @media (max-height:600px){#sndtip{top:auto;bottom:2vh;left:auto;right:2vw;transform:none;font-size:15px;padding:6px 14px}}
+
+/* 2026-12-13 老師：iPad 赤壁「哪一句你想帶走」選項太多，超出畫面、按不到「繼續」→ 卡住。
+   題目框最高到畫面高度，選項區自己可以上下滑；超過 6 個選項排成兩欄；「繼續」永遠在框內看得到 */
+.ov>.qz{max-height:calc(100dvh - 6vw - 2vh);display:flex;flex-direction:column;box-sizing:border-box}
+.qz>.qo{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.qz>.qq,.qz>.qw,.qz>.qn{flex:none}
+.qz>.qn{align-self:flex-start;margin-top:10px}
+.qo.many{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo.many button{font-size:23px;padding:10px 14px}
+@media (max-height:600px){.qo.many button{font-size:17px;padding:6px 10px}}

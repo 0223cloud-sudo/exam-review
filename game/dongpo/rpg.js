@@ -232,7 +232,7 @@ R.overlay=function(html,cls){const o=document.createElement('div');o.className='
 /* 選擇題：回傳是否答對；答錯記進 R.wrong（結束時回饋）。graded=false 為情意題，不打分 */
 R.quiz=function(q,opts,ans,why,src,graded=true){return new Promise(res=>{
   // 2026-12-11 老師：答案都在中間 → 計分的題目每次把選項順序打亂，答案位置隨機
-  if(graded&&ans>=0){const right=opts[ans];opts=opts.slice();for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}ans=opts.indexOf(right)}const o=R.overlay(`<div class="qz"><div class="qq">${q}</div><div class="qo">${opts.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}</div><div class="qw"></div><button class="qn" style="display:none">繼續</button></div>`);
+  if(graded&&ans>=0){const right=opts[ans];opts=opts.slice();for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}ans=opts.indexOf(right)}const o=R.overlay(`<div class="qz"><div class="qq">${q}</div><div class="qo${opts.length>6?' many':''}">${opts.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}</div><div class="qw"></div><button class="qn" style="display:none">繼續</button></div>`);
   // 2026-12-11 老師：答錯第一次不要馬上公布答案 → 先給提示再選一次，第二次才公布
   let picked=-1,tries=0,first=-1;o.querySelectorAll('.qo button').forEach(b=>b.onclick=()=>{if(picked>=0||b.disabled)return;const i0=+b.dataset.i;
    if(graded&&ans>=0&&i0!==ans&&tries===0){tries=1;first=i0;b.classList.add('no');b.disabled=true;tone(220,.25,.06);
@@ -244,7 +244,7 @@ R.quiz=function(q,opts,ans,why,src,graded=true){return new Promise(res=>{
      if(picked!==ans)tone(220,.25,.06);else R.chime();
      o.querySelector('.qw').innerHTML=(picked===ans?(tries?'<b class="okm">✔ 答對了。</b>':'<b class="okm">✔ 答對了。</b>'):'<b>再看一次：</b>')+(why||'')}
    else{b.classList.add('sel');o.querySelector('.qw').innerHTML=why||''}
-   const n=o.querySelector('.qn');n.style.display='';n.onclick=()=>{o.remove();res(graded?(picked===ans&&!tries):picked)};if(window.AUTO)setTimeout(()=>n.click(),20)});
+   const n=o.querySelector('.qn');n.style.display='';try{n.scrollIntoView({block:'nearest'})}catch(e){}n.onclick=()=>{o.remove();res(graded?(picked===ans&&!tries):picked)};if(window.AUTO)setTimeout(()=>n.click(),20)});
   if(window.AUTO)setTimeout(()=>o.querySelector('.qo button[data-i="'+(graded?ans:0)+'"]').click(),20)})};
 /* 配對：pairs=[[左,右],...]，點左再點右 */
 R.match=function(title,pairs,note){return new Promise(res=>{const L=pairs.map((p,i)=>({t:p[0],i})),Rr=pairs.map((p,i)=>({t:p[1],i})).sort(()=>Math.random()-.5);
