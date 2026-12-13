@@ -188,7 +188,7 @@ async function moon(){
   const M=R.paper('〈記承天寺夜遊〉','節錄');
   await M.write('庭下如積水空明，');await M.note('月光照在地上，像一池清水');
   await M.write('水中藻荇交橫，蓋竹柏影也。');await M.note('藻荇：水草。原來是竹子和柏樹的影子');
-  await M.write('何夜無月？何處無竹柏？');
+  await M.write('何夜無月？何處無竹柏？');await M.note('哪個晚上沒有月亮？哪裡沒有竹柏？');
   await M.write('但少閑人如吾兩人者耳。');await M.note('閑人：清閒的人；也是兩個被貶的人');
   await M.say('蘇軾','孤單的人，找到另一個孤單的人，就不那麼孤單了。','su+');
   await M.end('繼續');
@@ -267,8 +267,8 @@ async function chibi(){
   await N.write('大江東去，浪淘盡、千古風流人物。');await N.note('浪淘盡：被浪潮沖刷殆盡');
   await N.write('故壘西邊，人道是：三國周郎赤壁。');await N.note('人道是：聽人家說是');
   await N.write('亂石崩雲，驚濤裂岸，捲起千堆雪。');await R.clip('img/chibi_wave.mp4',[],6);await N.note('千堆雪：比喻白色的浪花');   // 2026-12-11 第 20 項①：寫到驚濤裂岸，播浪的過場（不加字幕）
-  await N.write('江山如畫，一時多少豪傑。');
-  await N.write('遙想公瑾當年，小喬初嫁了，雄姿英發，');
+  await N.write('江山如畫，一時多少豪傑。');await N.note('江山美得像畫，當年出了多少英雄');
+  await N.write('遙想公瑾當年，小喬初嫁了，雄姿英發，');await N.note('公瑾：周瑜　雄姿英發：姿態雄偉、意氣風發');
   await N.write('羽扇綸巾，談笑間、強虜灰飛煙滅。');await N.note('強虜：強大的敵人，指曹操的大軍');
   await N.blank('故國神遊，多情應笑我，早生','髮。',['華','黑','短'],0,{1:'黑？四十多歲了……頭髮早就不黑了。',2:'不是長短。周瑜那麼年輕，我卻已經……'},'「華」，花白。周瑜年紀輕輕就成功了，我卻已經頭髮花白。','〈念奴嬌・赤壁懷古〉','想到周瑜，再看看自己的頭髮……');
   await N.note('華髮：花白的頭髮。他在自嘲');
