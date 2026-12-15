@@ -18,7 +18,8 @@ async function decrypt(env, code){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function getJSON(url){
-  const r = await fetch(url, {cache:"no-cache"});
+  // 加上時間，避免 GitHub Pages 的暫存（最多 10 分鐘）讓老師按完開放後還看到舊狀態
+  const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), {cache:"no-store"});
   if(!r.ok) throw new Error(url + " " + r.status);
   return r.json();
 }
