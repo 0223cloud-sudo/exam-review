@@ -269,7 +269,9 @@ function studentApp(){
   function clipURL(name){
     if(!clips.has(name)){
       const p = (async () => {
-        const r = await fetch(`exams/${exam.id}/${name}`);
+        // 網路一時不穩（例如 503）時等一下再試一次，不要馬上改成電腦語音
+        let r = await fetch(`exams/${exam.id}/${name}`).catch(() => null);
+        if(!r || !r.ok){ await new Promise(ok => setTimeout(ok, 800)); r = await fetch(`exams/${exam.id}/${name}`); }
         if(!r.ok) throw new Error(name);
         const buf = new Uint8Array(await r.arrayBuffer());
         const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:buf.slice(0, 12)}, await getAudioKey(), buf.slice(12));
