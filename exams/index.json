@@ -2,11 +2,20 @@
  "check": {
   "v": 1,
   "iter": 200000,
-  "salt": "bZGhYQ6RpVkCZrN/yBhSTQ==",
-  "iv": "GTtDzZqrpUzSua7z",
-  "data": "sHRw5rBmgapdiq+bHv3VQMZ6BFU="
+  "salt": "Kl9B066m3POSTrDCdVxsCQ==",
+  "iv": "LtxKUuNYY8WBbdIl",
+  "data": "tIXJGP288b6KpjJLiwpmZYKnUU0="
  },
  "exams": [
+  {
+   "id": "2026-12-15-review",
+   "title": "12/15 1～4 冊複習考",
+   "subject": "國文",
+   "date": "2026-12-15",
+   "total": 42,
+   "ready": 42,
+   "hidden": true
+  },
   {
    "id": "2026-12-review1",
    "title": "複習題本第一回",
