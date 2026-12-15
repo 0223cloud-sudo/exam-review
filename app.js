@@ -393,11 +393,14 @@ function reviewApp(){
   });
 }
 
-/* ---------- 老師管理頁：所有考試的狀態，按鈕打開預先填好的 Google 表單 ----------
+/* ---------- 老師管理頁：所有考試的狀態＋按鈕 ----------
    exams/admin.json 用老師密碼加密（source/teacher_code.txt），內容由 build.py 產生。
-   網頁本身不能改網站：動作都是送出表單，再由每小時的雲端排程照表單處理（見 CLAUDE.md）。 */
+   開放／藏起來／刪除：用老師自己的 GitHub 鑰匙（只存在這台平板的瀏覽器裡）直接啟動私人倉庫的
+   「更新學生網站」流程（deploy.yml 的 op、exam），不經過 Claude。
+   上傳新考卷：還是打開預先填好的 Google 表單，由 Claude 處理（見 CLAUDE.md）。 */
 function teacherApp(){
   const KEY = "exam-review-teacher";
+  const GH = "exam-review-gh-key";
   const site = new URL("./", location.href).href;
   const start = async () => {
     let env;
@@ -441,6 +444,51 @@ function teacherApp(){
     };
     $("upload").onclick = () => go("upload");
 
+    // 設定 GitHub 鑰匙（Fine-grained token，只給 exam-review-source 的 Actions 讀寫權限）
+    const setKey = () => {
+      const k = prompt("請貼上 GitHub 鑰匙（github_pat_ 開頭）。\n只會存在這台裝置的瀏覽器裡，不會上傳到網站。\n要清除鑰匙，留空白按確定。", "");
+      if(k === null) return false;
+      const t = k.trim();
+      if(!t){ ls.set(GH, ""); drawKey(); return false; }
+      if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)){ alert("看起來不是 GitHub 鑰匙，應該是 github_pat_ 開頭的一長串。"); return false; }
+      ls.set(GH, t); drawKey(); return true;
+    };
+    const drawKey = () => {
+      const has = !!ls.get(GH, "");
+      $("ghkey").textContent = has ? "🔑 GitHub 鑰匙：已設定（按這裡更換）" : "🔑 設定 GitHub 鑰匙（設定後按鈕可直接開放）";
+      $("ghkey").className = "btn " + (has ? "" : "main");
+    };
+    $("ghkey").onclick = setKey;
+    drawKey();
+
+    // 直接啟動「更新學生網站」流程，帶入要做的事和考試代號
+    const NAMES = {show: "開放給學生", hide: "藏起來", delete: "刪除"};
+    const act = async (op, exam, title, ask, b) => {
+      if(ask && !confirm(ask)) return;
+      if(!ls.get(GH, "") && !setKey()) return;
+      if(!data.repo){ alert("管理資料還是舊版，請重新整理這一頁。"); return; }
+      const old = b.textContent; b.disabled = true; b.textContent = "送出中…";
+      try{
+        const r = await fetch(`https://api.github.com/repos/${data.repo}/actions/workflows/${data.workflow}/dispatches`, {
+          method: "POST",
+          headers: {"Accept": "application/vnd.github+json", "Authorization": "Bearer " + ls.get(GH, ""), "X-GitHub-Api-Version": "2022-11-28"},
+          body: JSON.stringify({ref: "main", inputs: {op, exam}})
+        });
+        if(r.status === 204){
+          b.textContent = "✔ 已送出";
+          alert(`已送出：「${title}」${NAMES[op]}。\n大約 2～5 分鐘後學生網站會更新，這頁重新整理就會看到新狀態。`);
+          return;
+        }
+        b.disabled = false; b.textContent = old;
+        if(r.status === 401) alert("GitHub 鑰匙無效或過期了，請按「🔑 GitHub 鑰匙」重新設定。");
+        else if(r.status === 403 || r.status === 404) alert("這把 GitHub 鑰匙沒有權限。請確認產生鑰匙時，有選 exam-review-source 倉庫，而且 Actions 是 Read and write。");
+        else alert(`送出失敗（代碼 ${r.status}），請稍後再試，或直接在 Claude 對話裡說。`);
+      }catch(err){
+        b.disabled = false; b.textContent = old;
+        alert("連不上 GitHub，請確認網路後再試。");
+      }
+    };
+
     const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     const btn = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = label; b.onclick = fn; return b; };
     const card = (title, badge, badgeCls, note) => {
@@ -461,15 +509,15 @@ function teacherApp(){
         `${e.date || ""}　有講解 ${e.ready}／${e.total} 題`);
       box.append(btn("👀 檢查講解", "", () => window.open(`review.html?exam=${encodeURIComponent(e.id)}`, "_blank")));
       box.append(btn("▶ 學生畫面", "", () => window.open(`index.html?exam=${encodeURIComponent(e.id)}`, "_blank")));
-      if(e.hidden) box.append(btn("✅ 開放給學生", "ok", () => go("show", e.id)));
+      if(e.hidden) box.append(btn("✅ 開放給學生", "ok", ev => act("show", e.id, e.title, "", ev.target)));
       else {
         box.append(btn("🔗 複製學生網址", "", async ev => {
           const t = `${site}?exam=${encodeURIComponent(e.id)}　班級代碼 ${data.classCode}`;
           try{ await navigator.clipboard.writeText(t); ev.target.textContent = "已複製"; }catch(err){ prompt("請複製這段文字：", t); }
         }));
-        box.append(btn("🙈 先藏起來", "", () => go("hide", e.id)));
+        box.append(btn("🙈 先藏起來", "", ev => act("hide", e.id, e.title, "", ev.target)));
       }
-      box.append(btn("🗑 刪除", "no", () => go("delete", e.id, `確定要刪除「${e.title}」嗎？學生網站上會完全消失。`)));
+      box.append(btn("🗑 刪除", "no", ev => act("delete", e.id, e.title, `確定要刪除「${e.title}」嗎？\n學生網站上會完全消失，講解稿和老師聲音也會一起刪掉。`, ev.target)));
     }
     if(!data.exams.length && !(data.jobs || []).length)
       $("cards").innerHTML = `<p class="note">還沒有考試。按右上角「上傳新考卷」開始。</p>`;
