@@ -74,6 +74,13 @@ function paperHTML(exam, n){
   return h + "</ol>";
 }
 
+// 題本詳解：每一行一段，【語譯】【測驗內容】這類標題加粗
+function detailHTML(t){
+  return t.split("\n").map(l => {
+    l = l.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    return `<p>${l.replace(/^【([^】]+)】/, "<b>【$1】</b>")}</p>`;
+  }).join("");
+}
 function videoEmbed(url){
   if(!url) return null;
   let m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
@@ -183,7 +190,11 @@ function studentApp(){
       $("dots").append(d);
     });
     // 文字詳解：所有步驟一次列出來，點一步就從那一步開始講
-    $("expl").hidden = !hasSteps(q);
+    // 有題本詳解（detail）就顯示詳解原文；沒有才列出講解步驟
+    $("expl").hidden = !hasSteps(q) && !q.detail;
+    $("dtxt").hidden = !q.detail; $("explList").hidden = !!q.detail;
+    $("dtxt").innerHTML = q.detail ? detailHTML(q.detail) : "";
+    $("explHint").textContent = q.detail ? "（題本詳解）" : "（可以邊聽邊看，點任一步就從那裡講）";
     $("explList").innerHTML = "";
     (q.steps || []).forEach((s, i) => {
       const li = document.createElement("li"), b = document.createElement("button");
@@ -386,6 +397,7 @@ function reviewApp(){
       if(q.video) h += `<span class="tag">有影片</span>`;
       if(isReady(q)) h += `<a class="tag" href="index.html?exam=${encodeURIComponent(want)}&q=${n}" target="_blank">在學生畫面試聽 →</a>`;
       h += `</div><div class="paper">${paperHTML(exam, n)}</div>`;
+      if(q.detail) h += `<div class="dtxt"><b>📄 文字詳解</b>${detailHTML(q.detail)}</div>`;
       if(hasSteps(q)){
         h += `<ol class="steps">` + q.steps.map(s => `<li>${s.au ? "🎙 " : ""}${s.cap}${s.say && s.say !== s.cap ? `<span class="say">念法：${s.say}</span>` : ""}</li>`).join("") + `</ol>`;
       } else if(!q.video) h += `<p class="miss">這題還沒有講解。</p>`;

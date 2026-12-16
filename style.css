@@ -104,6 +104,9 @@ ol.opts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
 .expl li button:hover{background:var(--chip)}
 .expl li button:focus-visible{outline:3px solid var(--pen)}
 .expl li.on button{background:var(--marker)}
+.dtxt{font-family:var(--sans);font-size:.95rem;line-height:1.8;padding:0 0 12px}
+.dtxt p{margin:0 0 6px}
+.rq .dtxt{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0}
 .expl li.on::marker{color:var(--pen);font-weight:700}
 
 /* 底部播放器 */
