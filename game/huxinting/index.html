@@ -1,0 +1,370 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>湖心亭看雪・試玩</title>
+<meta name="claude:search" content="水墨風格的課文小遊戲：學生坐在小船上，按「划」往前划、左右轉向，把船頭對準遠方的湖心亭。畫面從空白宣紙慢慢暈出遠山、長堤和亭子，旁邊直排浮現〈湖心亭看雪〉原文。只有船上的爐火是紅色。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 湖心亭看雪：第一段「划向湖心亭」試玩。全畫面黑白灰，唯一的紅是爐火。 */
+:root{--paper:#efeeea;--ink:#2b2a28;--mist:rgba(239,238,234,.9);color-scheme:light}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai","PingFang TC",serif;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#poem{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));right:calc(20px + env(safe-area-inset-right,0px));writing-mode:vertical-rl;max-height:min(58vh,520px);display:flex;flex-direction:column;flex-wrap:wrap;gap:0 14px;align-content:flex-start;pointer-events:none}
+#poem p{margin:0;font-size:clamp(19px,2.5vw,28px);line-height:1.5;letter-spacing:.18em;color:var(--ink);opacity:0;transition:opacity 1.6s,color 1.6s;text-shadow:0 0 6px var(--paper),0 0 2px var(--paper)}
+#poem p.on{opacity:.9}
+#poem p.old{opacity:.38}
+#hint{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--mist);border:1px solid #0002;border-radius:999px;padding:7px 18px;font-size:17px;white-space:nowrap;max-width:calc(100vw - 180px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .5s;pointer-events:none}
+#hint.on{opacity:1}
+.ctl{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;opacity:0;transition:opacity .8s;pointer-events:none}
+.ctl.on{opacity:1;pointer-events:auto}
+#steer{left:calc(22px + env(safe-area-inset-left,0px))}
+#rowc{right:calc(22px + env(safe-area-inset-right,0px))}
+.btn{font:inherit;border:0;border-radius:50%;background:rgba(43,42,40,.82);color:#f4f3ef;width:68px;height:68px;font-size:26px;display:grid;place-items:center;box-shadow:0 3px 10px #0003;touch-action:none;cursor:pointer}
+.btn:active,.btn.down{background:rgba(20,20,20,.95);transform:scale(.96)}
+#row{width:96px;height:96px;font-size:34px;letter-spacing:0}
+.btn:focus-visible{outline:3px solid #555;outline-offset:3px}
+#start,#end{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper);transition:opacity 1.2s}
+#end{background:transparent;pointer-events:none;place-items:start;padding:calc(64px + env(safe-area-inset-top,0px)) 0 0 calc(18px + env(safe-area-inset-left,0px))}
+.card{display:flex;flex-direction:row-reverse;align-items:center;gap:36px;padding:24px}
+.vt{writing-mode:vertical-rl;margin:0}
+.vt.t{font-size:clamp(44px,8vw,72px);letter-spacing:.25em;font-weight:700}
+.vt.s{font-size:20px;letter-spacing:.3em;color:#666}
+.go{font:inherit;font-size:22px;letter-spacing:.3em;padding:14px 26px 14px 32px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer;writing-mode:vertical-rl}
+.go:active{background:#0001}
+.endbox{pointer-events:auto;background:var(--mist);border:1px solid #0002;border-radius:8px;padding:22px 26px;max-width:min(440px,86vw);text-align:center;font-size:18px;line-height:1.7;box-shadow:0 6px 30px #0002}
+.endbox b{font-size:22px}
+.endbox button{font:inherit;font-size:18px;margin-top:12px;padding:10px 22px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
+#snd{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));font:inherit;font-size:15px;padding:6px 12px;border:1px solid #0002;border-radius:999px;background:var(--mist);color:var(--ink);cursor:pointer}
+@media (max-width:600px){#hint{max-width:calc(100vw - 40px);top:auto;bottom:calc(130px + env(safe-area-inset-bottom,0px))}.btn{width:60px;height:60px}#row{width:84px;height:84px}}
+@media (orientation:portrait){#poem{max-height:34vh}}
+@media (prefers-reduced-motion:reduce){#poem p,#hint,.ctl,#start{transition:none}}
+</style>
+
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+<div id="poem"></div>
+<div id="hint"></div>
+<div id="steer" class="ctl"><button class="btn" id="left" aria-label="往左轉">◀</button><button class="btn" id="right" aria-label="往右轉">▶</button></div>
+<div id="rowc" class="ctl"><button class="btn" id="row" aria-label="划槳">划</button></div>
+<button id="snd" hidden>聲音：開</button>
+<div id="end" hidden><div class="endbox"><b>到了湖心亭附近</b><br>試玩到這裡。<br>下一段：鏡頭慢慢升高，變成空拍圖，<br>請你找出「一痕、一點、一芥、兩三粒」。<br><button id="again">重新划一次</button></div></div>
+<div id="start"><div class="card"><p class="vt t">湖心亭看雪</p><p class="vt s">明・張岱</p><button class="go" id="go">上船</button></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const IMG_LAKE = 'img/lake.jpg', IMG_BOAT = 'img/boat.webp';
+const IW = 2000, IH = 1125, A = IW / IH;
+// 小船圖在原圖中的位置（像素）
+const BOAT = {x0: 440, y0: 730, x1: 1560, y1: 1125};
+const FIRE = {x: 1180, y: 1018};
+// 場景的「透視」設定（單位：原圖寬／高的比例）
+const YH = 0.40, K = 0.07, XC = 0.495, BX0 = -0.11, ZMAX = 0.5;
+const PAPER = [239, 238, 234];
+
+const LINES = [
+  '崇禎五年十二月，余住西湖。',
+  '大雪三日，湖中人鳥聲俱絕。',
+  '是日，更定矣，余拏一小舟，擁毳衣、爐火，獨往湖心亭看雪。',
+  '霧凇沆碭，天與雲、與山、與水，上下一白。',
+  '湖上影子，惟長堤一痕、湖心亭一點，與余舟一芥、舟中人兩三粒而已。'
+];
+
+// ---------- 狀態 ----------
+const S = {phase: 'start', t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, driftT: 0,
+  boatA: 0, dip: 0, steerL: 0, steerR: 0, rowHeld: false, rowNext: 0, side: 1, shown: 0, lastHintT: 0, endT: 0};
+
+// ---------- WebGL 背景（湖面＋遠山＋亭子，往前划時依透視放大） ----------
+const gl = $('gl').getContext('webgl', {antialias: false, premultipliedAlpha: false});
+const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS = `precision highp float;
+uniform sampler2D T;uniform vec2 R;uniform vec4 V;uniform float bz,bx,h,rev,tm;uniform vec3 paper;
+const float yH=${YH.toFixed(3)},k=${K.toFixed(3)},xc=${XC.toFixed(3)},bx0=${BX0.toFixed(3)};
+const vec2 AP=vec2(0.605,0.47);
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}
+void main(){
+ vec2 p=vec2(V.x+gl_FragCoord.x/R.x*V.z, V.y+(1.-gl_FragCoord.y/R.y)*V.w);
+ float ya=yH+k/(1.-bz);
+ vec2 src;float isW=0.;
+ if(p.y>ya){
+  float D=k/(p.y-yH);float wz=bz+D;float wx=bx+(p.x-xc+h)*D;
+  src=vec2(xc+(wx-bx0)/wz,yH+k/wz);
+  src.x+=sin(p.y*700./(p.y-yH+.02)*.02+tm*1.1)*.0012*(p.y-yH);
+  isW=1.;
+ }else{
+  float s=1./(1.-bz);vec2 As=vec2(xc-bx/(1.-bz)-h,ya);
+  float sm=4./(4.-bz);vec2 Am=vec2(xc-bx0/4.,yH+k/4.);vec2 Ams=vec2(xc-bx/(4.-bz)-h,yH+k/(4.-bz));
+  float yb1=ya+(.43-AP.y)*s,yb0=Ams.y+(.36-Am.y)*sm;
+  if(p.y>=yb1)src=AP+(p-As)/s;
+  else if(p.y<=yb0)src=Am+(p-Ams)/sm;
+  else{float f=(p.y-yb0)/(yb1-yb0);float ss=mix(sm,s,f);
+   src=vec2(mix(Am.x,AP.x,f)+(p.x-mix(Ams.x,As.x,f))/ss,mix(.36,.43,f));}
+ }
+ vec3 tex=texture2D(T,clamp(src,0.,1.)).rgb;
+ float inb=smoothstep(0.,.03,src.x)*smoothstep(1.,.97,src.x)*smoothstep(0.,.02,src.y);
+ vec3 c=mix(paper,tex,inb);
+ // 水墨暈開：遠山→湖面→長堤→湖心亭
+ float o=mix(.08,.3,isW);
+ o=mix(o,.5,smoothstep(.40,.445,src.y)*(1.-isW));
+ float d=length((src-vec2(.6025,.452))*vec2(1.78,1.));
+ o=mix(o,.85,smoothstep(.05,.028,d));
+ float t=o+fbm(src*vec2(9.,5.))*.35;
+ float vis=smoothstep(t-.06,t+.02,rev);
+ float edge=vis*(1.-vis)*4.;
+ c=mix(paper,c*(1.-.14*edge),vis);
+ // 湖面上緩緩飄動的霧
+ float band=smoothstep(.34,.42,src.y)*smoothstep(.56,.46,src.y);
+ c=mix(c,paper,.22*band*smoothstep(.45,.75,fbm(vec2(src.x*3.+tm*.015,src.y*14.))));
+ gl_FragColor=vec4(c,1.);
+}`;
+function sh(type, src){const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s;}
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const aP = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+const U = {}; ['T','R','V','bz','bx','h','rev','tm','paper'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+gl.uniform3f(U.paper, PAPER[0]/255, PAPER[1]/255, PAPER[2]/255);
+const texReady = new Promise(res => {
+  const im = new Image(); im.onload = () => {
+    const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(w => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.uniform1i(U.T, 0); res();
+  }; im.src = IMG_LAKE;
+});
+const boatImg = new Image(); boatImg.src = IMG_BOAT;
+
+// ---------- 畫面大小與「看到原圖哪一塊」 ----------
+const fx = $('fx'), ctx = fx.getContext('2d');
+let W = 0, H = 0, view = {x: 0, y: 0, w: 1, h: 1}, boatScale = 1;
+function resize(){
+  W = innerWidth; H = innerHeight;
+  const dg = Math.min(devicePixelRatio || 1, 1.5), df = Math.min(devicePixelRatio || 1, 2);
+  $('gl').width = Math.round(W * dg); $('gl').height = Math.round(H * dg);
+  fx.width = Math.round(W * df); fx.height = Math.round(H * df); ctx.setTransform(df, 0, 0, df, 0, 0);
+  gl.viewport(0, 0, $('gl').width, $('gl').height);
+  const a = W / H, Z0 = 1.06;
+  const hv = Math.min(1, A / a) / Z0, wv = hv * a / A;
+  view = {x: 0.5 - wv / 2, y: Math.min(Math.max(0.53 - hv / 2, 0), 1 - hv), w: wv, h: hv};
+  boatScale = Math.min(1, wv * 0.98 / ((BOAT.x1 - BOAT.x0) / IW));
+}
+addEventListener('resize', resize); resize();
+const sx = u => (u - view.x) / view.w * W, sy = v => (v - view.y) / view.h * H;
+
+// ---------- 雪、煙、水紋 ----------
+const flakes = Array.from({length: 70}, () => newFlake(true));
+function newFlake(any){return {x: (Math.random() - .5) * 2.4, y: -0.25 - Math.random() * .3 + (any ? Math.random() * .5 : 0), z: any ? .25 + Math.random() * 3 : 2.5 + Math.random() * 1, r: .6 + Math.random() * 1.1, w: Math.random() * 6.28};}
+const smoke = [], rings = [], embers = [];
+
+// 湖面上的世界座標 → 畫面座標
+function proj(wx, wz){const D = wz - S.bz; if (D <= 0.02) return null;
+  return {x: sx(XC + (wx - S.bx) / D - S.h), y: sy(YH + K / D), D};}
+
+// 船在畫面上的位置（不跟著轉向，固定在下方，會輕輕晃）
+function boatXf(){
+  const bw = (BOAT.x1 - BOAT.x0) / IW, bh = (BOAT.y1 - BOAT.y0) / IH;
+  const w = bw / view.w * W * boatScale, hgt = bh / view.h * H * boatScale;
+  const cx = sx(0.5), bottom = sy(1) ;
+  const bob = Math.sin(S.t * 1.25) * 2.2 + S.dip * 7;
+  return {x: cx - w / 2, y: bottom - hgt + bob, w, h: hgt,
+    rot: Math.sin(S.t * 0.9) * 0.004 + (S.steerR - S.steerL) * 0.01};
+}
+function boatPt(px, py, b){return {x: b.x + (px - BOAT.x0) / (BOAT.x1 - BOAT.x0) * b.w, y: b.y + (py - BOAT.y0) / (BOAT.y1 - BOAT.y0) * b.h};}
+
+// ---------- 聲音（程式合成，不用音檔） ----------
+let AC = null, master = null, soundOn = true;
+function initAudio(){
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+    const len = AC.sampleRate * 2, nb = AC.createBuffer(1, len, AC.sampleRate), d = nb.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    AC.noise = nb;
+    const src = AC.createBufferSource(); src.buffer = nb; src.loop = true;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+    const g = AC.createGain(); g.gain.value = 0.035;
+    src.connect(lp); lp.connect(g); g.connect(master); src.start();
+  } catch (e) { AC = null; }
+}
+function oarSound(){
+  if (!AC) return; const t = AC.currentTime;
+  const s = AC.createBufferSource(); s.buffer = AC.noise;
+  const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(380, t); bp.frequency.linearRampToValueAtTime(900, t + 0.5);
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32, t + 0.12); g.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+  s.connect(bp); bp.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + 0.85);
+  for (let i = 0; i < 2; i++) { const o = AC.createOscillator(), og = AC.createGain(), tt = t + 0.35 + i * 0.13 + Math.random() * 0.05;
+    o.frequency.setValueAtTime(1100 + Math.random() * 400, tt); o.frequency.exponentialRampToValueAtTime(500, tt + 0.07);
+    og.gain.setValueAtTime(0.03, tt); og.gain.exponentialRampToValueAtTime(0.0005, tt + 0.09);
+    o.connect(og); og.connect(master); o.start(tt); o.stop(tt + 0.1); }
+}
+$('snd').onclick = () => { soundOn = !soundOn; if (master) master.gain.value = soundOn ? 0.9 : 0; $('snd').textContent = '聲音：' + (soundOn ? '開' : '關'); };
+
+// ---------- 原文與提示 ----------
+function showLine(i){
+  if (S.shown > i) return; S.shown = i + 1;
+  const ps = $('poem').children; for (const p of ps) p.className = 'old';
+  const p = document.createElement('p'); p.textContent = LINES[i]; $('poem').appendChild(p);
+  while ($('poem').children.length > 3) $('poem').firstChild.remove();
+  requestAnimationFrame(() => requestAnimationFrame(() => p.className = 'on'));
+}
+let hintTimer = 0;
+function hint(txt, sec){ $('hint').textContent = txt; $('hint').classList.add('on'); clearTimeout(hintTimer); if (sec) hintTimer = setTimeout(() => $('hint').classList.remove('on'), sec * 1000); }
+
+// ---------- 操作 ----------
+function row(){
+  if (S.phase !== 'row') return;
+  S.v = Math.min(S.v + 0.075, 0.16); S.dip = 1;
+  S.side = -S.side; oarSound();
+  // 槳入水的水紋（在船的左右兩側）
+  const wz = S.bz + 0.2;
+  rings.push({wx: S.bx + S.side * 0.034 + S.h * 0.2, wz, r: 0, a: 0.55});
+  rings.push({wx: S.bx + S.side * 0.04 + S.h * 0.2, wz: wz + 0.015, r: 0, a: 0.35, delay: 0.12});
+}
+function hold(el, on, off){
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); el.classList.add('down'); on(); });
+  const up = () => { el.classList.remove('down'); off(); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+}
+hold($('left'), () => S.steerL = 1, () => S.steerL = 0);
+hold($('right'), () => S.steerR = 1, () => S.steerR = 0);
+hold($('row'), () => { row(); S.rowHeld = true; S.rowNext = S.t + 0.75; }, () => S.rowHeld = false);
+const keys = {};
+addEventListener('keydown', e => {
+  if (keys[e.code]) return; keys[e.code] = 1;
+  if (['ArrowLeft','KeyA'].includes(e.code)) S.steerL = 1;
+  if (['ArrowRight','KeyD'].includes(e.code)) S.steerR = 1;
+  if (['Space','ArrowUp','KeyW'].includes(e.code)) { e.preventDefault(); if (S.phase === 'start') start(); else row(); }
+});
+addEventListener('keyup', e => { keys[e.code] = 0;
+  if (['ArrowLeft','KeyA'].includes(e.code)) S.steerL = 0;
+  if (['ArrowRight','KeyD'].includes(e.code)) S.steerR = 0; });
+
+function reset(){
+  Object.assign(S, {t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, driftT: 0, boatA: 0, dip: 0, shown: 0, endT: 0});
+  $('poem').innerHTML = ''; rings.length = 0; smoke.length = 0;
+}
+async function start(){
+  if (S.phase !== 'start') return;
+  if (!AC) initAudio(); else AC.resume?.();
+  $('snd').hidden = !AC;
+  await texReady;
+  reset(); S.phase = 'intro';
+  $('start').style.opacity = 0; setTimeout(() => $('start').hidden = true, 1200);
+}
+$('go').onclick = start;
+$('again').onclick = () => { $('end').hidden = true; reset(); S.phase = 'intro'; S.t = 0; };
+
+// ---------- 每一格 ----------
+let last = performance.now();
+function frame(now){
+  const dt = Math.min((now - last) / 1000, 0.05); last = now; S.t += dt;
+  const ph = S.phase;
+  if (ph === 'intro') {
+    S.rev = Math.min(S.t / 8 * 1.45, 1.6);
+    if (S.t > 0.6) showLine(0);
+    if (S.t > 3.6) showLine(1);
+    if (S.t > 6.2) S.boatA = Math.min(1, S.boatA + dt / 1.4);
+    if (S.t > 7.0) showLine(2);
+    if (S.t > 9.5) { S.phase = 'row'; document.querySelectorAll('.ctl').forEach(c => c.classList.add('on'));
+      hint('按「划」往前，用 ◀ ▶ 把船頭對準湖心亭', 6); }
+  } else if (ph === 'start') { S.rev = 0; }
+  if (ph === 'row' || ph === 'arrive') {
+    S.rev = 1.6; S.boatA = 1;
+    if (S.rowHeld && S.t > S.rowNext) { row(); S.rowNext = S.t + 0.75; }
+    // 風和水流讓船頭慢慢偏掉
+    S.driftT -= dt; if (S.driftT <= 0) { S.drift = (Math.random() - .5) * 0.03; S.driftT = 2 + Math.random() * 3; }
+    const steer = (S.steerR - S.steerL) * 0.09;
+    if (ph === 'row') S.h += (steer + S.drift * Math.min(1, S.v * 12)) * dt;
+    S.h = Math.max(-0.12, Math.min(0.3, S.h));
+    const dz = S.v * dt * 0.35;
+    S.bz = Math.min(ZMAX, S.bz + dz); S.bx += S.h * dz;
+    S.v *= Math.exp(-0.55 * dt);
+    const off = XC - S.bx / (1 - S.bz) - S.h - XC;  // 亭子偏離船頭多少
+    if (ph === 'row') {
+      if (S.bz > 0.2) showLine(3);
+      if (Math.abs(off) > 0.07 && S.t - S.lastHintT > 4) { S.lastHintT = S.t; hint(off > 0 ? '船頭偏左了，按 ▶ 往右轉' : '船頭偏右了，按 ◀ 往左轉', 3); }
+      if (S.bz >= ZMAX - 0.003) { S.phase = 'arrive'; S.endT = S.t; document.querySelectorAll('.ctl').forEach(c => c.classList.remove('on')); $('hint').classList.remove('on'); showLine(4); }
+    } else {
+      S.h += off * Math.min(1, dt * 1.5);  // 到了：船頭慢慢對正亭子
+      if (S.t - S.endT > 5 && $('end').hidden) $('end').hidden = false;
+    }
+  }
+  S.dip = Math.max(0, S.dip - dt * 1.6);
+
+  // 背景
+  gl.uniform2f(U.R, $('gl').width, $('gl').height);
+  gl.uniform4f(U.V, view.x, view.y, view.w, view.h);
+  gl.uniform1f(U.bz, S.bz); gl.uniform1f(U.bx, S.bx); gl.uniform1f(U.h, S.h);
+  gl.uniform1f(U.rev, S.rev); gl.uniform1f(U.tm, S.t);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  // 前景
+  ctx.clearRect(0, 0, W, H);
+  if (ph !== 'start') {
+    // 水紋
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i]; if (r.delay > 0) { r.delay -= dt; continue; }
+      r.r += dt * 0.014; r.a -= dt * 0.4; if (r.a <= 0) { rings.splice(i, 1); continue; }
+      const p = proj(r.wx, r.wz); if (!p) { rings.splice(i, 1); continue; }
+      const rx = r.r / p.D / view.w * W, ry = K * r.r / (p.D * p.D) / view.h * H;
+      ctx.strokeStyle = `rgba(90,90,88,${r.a * 0.35})`; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, Math.max(ry, 0.5), 0, 0.35, 2.79); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * 0.8, Math.max(ry * 0.8, 0.5), 0, 3.5, 5.9); ctx.stroke();
+    }
+    // 船頭推開的細浪
+    if (S.v > 0.02 && Math.random() < S.v * 6 * dt * 10) {
+      const s = Math.random() < .5 ? -1 : 1;
+      rings.push({wx: S.bx + S.h * 0.27 + s * 0.012, wz: S.bz + 0.27, r: 0.002, a: 0.25 + S.v});
+    }
+    // 小船
+    if (boatImg.complete && S.boatA > 0) {
+      const b = boatXf();
+      ctx.save(); ctx.globalAlpha = S.boatA;
+      ctx.translate(b.x + b.w / 2, b.y + b.h); ctx.rotate(b.rot); ctx.translate(-(b.x + b.w / 2), -(b.y + b.h));
+      ctx.drawImage(boatImg, b.x, b.y, b.w, b.h);
+      // 爐火：微微閃動的紅光（全畫面唯一的顏色）
+      const f = boatPt(FIRE.x, FIRE.y, b), fl = 0.75 + 0.25 * Math.sin(S.t * 9) * Math.sin(S.t * 5.3 + 1);
+      const gr = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, b.w * 0.07);
+      gr.addColorStop(0, `rgba(255,96,30,${0.42 * fl})`); gr.addColorStop(1, 'rgba(255,96,30,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(f.x, f.y, b.w * 0.07, 0, 6.283); ctx.fill();
+      // 火星
+      if (Math.random() < dt * 3) embers.push({x: f.x + (Math.random() - .5) * b.w * 0.03, y: f.y - 4, vy: -20 - Math.random() * 20, a: 1});
+      for (let i = embers.length - 1; i >= 0; i--) { const e = embers[i]; e.y += e.vy * dt; e.x += Math.sin(S.t * 4 + i) * 0.3; e.a -= dt * 0.9;
+        if (e.a <= 0) { embers.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(255,${110 + 60 * e.a | 0},40,${e.a})`; ctx.fillRect(e.x, e.y, 2, 2); }
+      // 煙
+      if (Math.random() < dt * 5) smoke.push({x: f.x, y: f.y - b.h * 0.08, r: b.w * 0.01, a: 0.16, sx: (Math.random() - .5) * 6});
+      ctx.restore();
+    }
+    for (let i = smoke.length - 1; i >= 0; i--) { const s = smoke[i];
+      s.y -= dt * 28; s.x += (s.sx + Math.sin(S.t * 1.3 + i) * 6 - S.v * 40) * dt; s.r += dt * 9; s.a -= dt * 0.045;
+      if (s.a <= 0) { smoke.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(120,120,118,${s.a * S.boatA})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); }
+    // 雪：近的大、落得快；往前划時往兩旁散開
+    for (const f of flakes) {
+      f.y += dt * 0.05; f.w += dt; f.z -= S.v * dt * 1.6;
+      const x = f.x + Math.sin(f.w) * 0.02;
+      if (f.z < 0.2 || f.y > 0.8) Object.assign(f, newFlake(false));
+      const px = sx(XC + x / f.z - S.h * 0.3), py = sy(YH + f.y / f.z);
+      if (px < -10 || px > W + 10) { if (f.z < 1) Object.assign(f, newFlake(false)); continue; }
+      const r = f.r * (1.2 / f.z + 0.4);
+      ctx.fillStyle = `rgba(140,140,138,${Math.min(0.55, 0.25 + 0.3 / f.z) * Math.min(1, S.rev)})`;
+      ctx.beginPath(); ctx.arc(px, py, Math.min(r, 4.5), 0, 6.283); ctx.fill();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>
