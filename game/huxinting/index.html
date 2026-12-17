@@ -38,7 +38,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media (max-width:600px){#hint{max-width:calc(100vw - 40px);top:auto;bottom:calc(130px + env(safe-area-inset-bottom,0px))}.btn{width:60px;height:60px}#row{width:84px;height:84px}}
 /* 空拍：拖字卡＋選擇題 */
 #air{position:fixed;inset:0;pointer-events:none}
-#amsg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--mist);border:1px solid #0002;border-radius:10px;padding:8px 18px;font-size:18px;line-height:1.5;text-align:center;max-width:min(620px,calc(100vw - 150px));box-shadow:0 2px 10px #0001}
+#amsg{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--mist);border:1px solid #0002;border-radius:10px;padding:8px 18px;font-size:18px;line-height:1.5;text-align:center;max-width:min(620px,calc(100vw - 32px));box-shadow:0 2px 10px #0001}
+#air.mc #amsg{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 #cards{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:14px;pointer-events:auto}
 .wc{font:inherit;font-size:26px;letter-spacing:.1em;padding:10px 18px;background:#f7f6f2;border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 3px 10px #0002;cursor:grab;touch-action:none}
 .wc.ghost{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%) scale(1.08);box-shadow:0 8px 24px #0003;opacity:.95}
@@ -325,7 +326,7 @@ function startAir(){
   S.phase = 'air'; S.airDone = true; S.v = 0; S.steerL = S.steerR = 0; S.rowHeld = false;
   document.querySelectorAll('.ctl').forEach(c => c.classList.remove('on')); $('hint').classList.remove('on');
   Object.assign(AIR, {stage: 'rise', t: 0, placed: {}, qi: 0, wrong: 0, aO: 0, aT: 0});
-  $('air').hidden = false; $('quiz').hidden = true; $('cards').innerHTML = '';
+  $('air').hidden = false; $('air').classList.remove('mc'); $('quiz').hidden = true; $('cards').innerHTML = '';
   $('poem').style.opacity = 0;
   airMsg('鏡頭慢慢升高……從天上往下看，湖上還看得到什麼？');
 }
@@ -344,7 +345,7 @@ function airStep(dt){
     AIR.cam = {x: A.x + (B.x - A.x) * g, y: A.y + (B.y - A.y) * g, z: A.z * Math.pow(B.z / A.z, g)};
     if (t > 2.05) {
       if (AIR.stage === 'zin') { airGo('q2'); dealCards([CARD2]); airMsg('靠近一點看：船裡面，有什麼小得像米粒？'); }
-      else { airGo('mc'); showLine(4); airMsg('湖上影子，惟長堤一痕、湖心亭一點，與余舟一芥、舟中人兩三粒而已。'); showQ(0); }
+      else { airGo('mc'); $('air').classList.add('mc'); showLine(4); airMsg('湖上影子，惟長堤一痕、湖心亭一點，與余舟一芥、舟中人兩三粒而已。'); showQ(0); }
     }
   } else if (AIR.stage === 'down') {
     AIR.aT = 1 - ease(t / 1.4); AIR.aO = 1 - ease((t - 1) / 1.6); S.shrink = 1 - ease((t - 1.2) / 1.8);
@@ -466,6 +467,7 @@ function frame(now){
     if (S.t > 3.6) showLine(1);
     if (S.t > 6.2) S.boatA = Math.min(1, S.boatA + dt / 1.4);
     if (S.t > 7.0) showLine(2);
+    if (S.t > 9.5 && location.hash === '#sky') S.bz = 0.27;
     if (S.t > 9.5) { S.phase = 'row'; document.querySelectorAll('.ctl').forEach(c => c.classList.add('on'));
       hint('按「划」往前，用 ◀ ▶ 把船頭對準湖心亭', 6); }
   } else if (ph === 'start') { S.rev = 0; }
