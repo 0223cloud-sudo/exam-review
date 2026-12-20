@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<meta charset="utf-8">
 <title>湖心亭看雪・試玩</title>
 <meta name="claude:search" content="水墨風格的課文小遊戲：學生坐在小船上，按「划」往前划、左右轉向，把船頭對準遠方的湖心亭。畫面從空白宣紙慢慢暈出遠山、長堤和亭子，旁邊直排浮現〈湖心亭看雪〉原文。只有船上的爐火是紅色。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +14,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #poem p{margin:0;font-size:clamp(19px,2.5vw,28px);line-height:1.5;letter-spacing:.18em;color:var(--ink);opacity:0;transition:opacity 1.6s,color 1.6s;text-shadow:0 0 6px var(--paper),0 0 2px var(--paper)}
 #poem p.on{opacity:.9}
 #poem p.old{opacity:.38}
+#poem .kw{pointer-events:auto;cursor:pointer;border-left:1.5px dotted rgba(43,42,40,.45);padding-left:2px;transition:color .2s,border-color .2s}
+#poem .kw:hover,#poem .kw.on{color:#9a3426;border-left-color:#9a3426}
+#gloss{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(54px + env(safe-area-inset-top,0px));max-width:min(340px,calc(100vw - 120px));background:var(--mist);border:1px solid #0002;border-left:3px solid #9a3426;border-radius:8px;padding:9px 14px;font-size:16px;line-height:1.55;box-shadow:0 4px 18px #0001;cursor:pointer;z-index:12;opacity:0;pointer-events:none;transition:opacity .35s}
+#gloss.on{opacity:1;pointer-events:auto}
+#gloss b{color:#9a3426;margin-right:4px}
 #hint{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--mist);border:1px solid #0002;border-radius:999px;padding:7px 18px;font-size:17px;white-space:nowrap;max-width:calc(100vw - 180px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .5s;pointer-events:none}
 #hint.on{opacity:1}
 .ctl{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;opacity:0;transition:opacity .8s;pointer-events:none}
@@ -34,17 +40,28 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .endbox{pointer-events:auto;background:var(--mist);border:1px solid #0002;border-radius:8px;padding:22px 26px;max-width:min(440px,86vw);text-align:center;font-size:18px;line-height:1.7;box-shadow:0 6px 30px #0002}
 .endbox b{font-size:22px}
 .endbox button{font:inherit;font-size:18px;margin-top:12px;padding:10px 22px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
-#snd{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));font:inherit;font-size:15px;padding:6px 12px;border:1px solid #0002;border-radius:999px;background:var(--mist);color:var(--ink);cursor:pointer}
+#snd{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));font:inherit;font-size:15px;padding:6px 12px;border:1px solid #0002;border-radius:999px;background:var(--mist);color:var(--ink);cursor:pointer;z-index:14}
+#tbtn{position:fixed;left:calc(112px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));font:inherit;font-size:14px;padding:5px 10px;border:1px solid rgba(154,52,38,.45);border-radius:6px;background:rgba(239,238,234,.75);color:rgba(154,52,38,.85);cursor:pointer;z-index:14;letter-spacing:.12em;transition:background .2s,color .2s}
+#tbtn:hover,#tbtn.on{background:#9a3426;color:#f7f5f0;border-color:#9a3426}
+#tmenu{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(52px + env(safe-area-inset-top,0px));z-index:20;background:rgba(247,246,242,.96);border:1px solid #0002;border-radius:10px;padding:8px;box-shadow:0 8px 28px #0002;display:grid;gap:4px;min-width:190px}
+#tmenu button{font:inherit;font-size:16px;text-align:left;padding:8px 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+#tmenu button:hover{background:#0000000d}
+#tmenu .sep{height:1px;background:#0001;margin:3px 4px}
+#dock{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:inherit;font-size:21px;letter-spacing:.25em;padding:12px 28px;border:1.5px solid var(--ink);border-radius:999px;background:var(--mist);color:var(--ink);box-shadow:0 4px 20px #0002;cursor:pointer;z-index:12;opacity:0;pointer-events:none;transition:opacity .7s}
+#dock.on{opacity:1;pointer-events:auto}
+#dock:active{background:#2b2a28;color:#f4f3ef}
 @media (max-width:600px){#hint{max-width:calc(100vw - 40px);top:auto;bottom:calc(130px + env(safe-area-inset-bottom,0px))}.btn{width:60px;height:60px}#row{width:84px;height:84px}}
 /* 空拍：拖字卡＋選擇題 */
 #air{position:fixed;inset:0;pointer-events:none}
 #amsg{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--mist);border:1px solid #0002;border-radius:10px;padding:8px 18px;font-size:18px;line-height:1.5;text-align:center;max-width:min(620px,calc(100vw - 32px));box-shadow:0 2px 10px #0001}
 #air.mc #amsg{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 #cards{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:14px;pointer-events:auto}
-.wc{font:inherit;font-size:26px;letter-spacing:.1em;padding:10px 18px;background:#f7f6f2;border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 3px 10px #0002;cursor:grab;touch-action:none}
+.wc{font:inherit;font-size:26px;letter-spacing:.1em;padding:10px 18px;background:#f7f6f2;border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 3px 10px #0002;cursor:grab;touch-action:none;transition:transform .15s,background .15s,color .15s}
+.wc.picked{background:#2b2a28;color:#f7f6f2;transform:translateY(-4px);box-shadow:0 6px 18px #0003}
 .wc.ghost{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%) scale(1.08);box-shadow:0 8px 24px #0003;opacity:.95}
 .wc.drag{opacity:.25}
-#quiz{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(450px,calc(100vw - 32px));background:var(--mist);border:1px solid #0002;border-radius:10px;padding:16px 20px;font-size:18px;line-height:1.6;box-shadow:0 6px 30px #0002;pointer-events:auto}
+#quiz{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(450px,calc(100vw - 32px));max-height:calc(100vh - 96px);overflow:auto;background:var(--mist);border:1px solid #0002;border-radius:10px;padding:16px 20px;font-size:18px;line-height:1.6;box-shadow:0 6px 30px #0002;pointer-events:auto}
+@media (max-width:900px){#quiz{right:auto;left:50%;transform:translateX(-50%);width:min(540px,calc(100vw - 24px));padding:13px 16px;font-size:17px}#air.mc #amsg{font-size:16px;padding:6px 14px;max-width:calc(100vw - 28px)}}
 #quiz .q{font-weight:700;margin-bottom:8px}
 #quiz .ops{display:grid;gap:7px}
 #quiz button{font:inherit;font-size:17px;text-align:left;padding:10px 14px;min-height:44px;border:1.5px solid #0003;border-radius:6px;background:#fff8;color:var(--ink);cursor:pointer}
@@ -107,6 +124,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="steer" class="ctl"><button class="btn" id="left" aria-label="往左轉">◀</button><button class="btn" id="right" aria-label="往右轉">▶</button></div>
 <div id="rowc" class="ctl"><button class="btn" id="row" aria-label="划槳">划</button></div>
 <button id="snd" hidden>聲音：開</button>
+<button id="tbtn" title="老師快速跳段與重置">印・跳段</button>
+<div id="tmenu" hidden></div>
+<div id="gloss" role="status"></div>
+<button id="dock" hidden>登亭 ▶</button>
 <div id="air" hidden><div id="amsg"></div><div id="cards"></div></div>
 <div id="drink" class="ov" hidden></div>
 <div id="sort" class="ov" hidden></div>
@@ -276,11 +297,39 @@ function oarSound(){
 }
 $('snd').onclick = () => { soundOn = !soundOn; if (master) master.gain.value = soundOn ? 0.9 : 0; $('snd').textContent = '聲音：' + (soundOn ? '開' : '關'); };
 
-// ---------- 原文與提示 ----------
+// ---------- 原文、點字小注釋與提示 ----------
+const GLOSS = {
+  '更定': '已經是初更（晚上七點至九點）。「更」音 ㄍㄥ。',
+  '拏': '牽引、乘坐。上面是「奴」、下面是「手」，顯出船夫用手撐船的感覺（音 ㄋㄚˊ）。',
+  '毳衣': '羽毛衣。「毳」由三個「毛」組成，讓人想到毛茸茸的厚衣服（音 ㄘㄨㄟˋ）。',
+  '霧凇沆碭': '霧凇：水氣遇冷凝結在枝頭的白色冰花；沆碭（ㄏㄤˋ ㄉㄤˋ）：白茫茫的樣子。',
+  '一芥': '「芥」是小草，比喻極細小，這裡當作量詞形容小船渺小。',
+  '鋪氈': '鋪上毛毯。「氈」音 ㄓㄢ，獸毛製成的保暖墊褥。'
+};
+let glossTimer = 0;
+function showGloss(k){
+  const g = $('gloss'); if (!GLOSS[k]) return;
+  g.innerHTML = `<b>${k}</b>${GLOSS[k]}`;
+  g.classList.add('on');
+  clearTimeout(glossTimer);
+  glossTimer = setTimeout(() => g.classList.remove('on'), 6000);
+}
+$('gloss').onclick = () => $('gloss').classList.remove('on');
+function formatPoemLine(txt){
+  let html = txt;
+  for (const k of Object.keys(GLOSS)) {
+    html = html.replace(k, `<span class="kw" data-k="${k}" title="點看注釋">${k}</span>`);
+  }
+  return html;
+}
+$('poem').addEventListener('click', e => {
+  const kw = e.target.closest('.kw'); if (!kw) return;
+  e.stopPropagation(); showGloss(kw.dataset.k); dingSound(true);
+});
 function showLine(i){
   if (S.shown > i) return; S.shown = i + 1;
   const ps = $('poem').children; for (const p of ps) p.className = 'old';
-  const p = document.createElement('p'); p.textContent = LINES[i]; $('poem').appendChild(p);
+  const p = document.createElement('p'); p.innerHTML = formatPoemLine(LINES[i]); $('poem').appendChild(p);
   while ($('poem').children.length > 3) $('poem').firstChild.remove();
   requestAnimationFrame(() => requestAnimationFrame(() => p.className = 'on'));
 }
@@ -310,7 +359,7 @@ addEventListener('keydown', e => {
   if (keys[e.code]) return; keys[e.code] = 1;
   if (['ArrowLeft','KeyA'].includes(e.code)) S.steerL = 1;
   if (['ArrowRight','KeyD'].includes(e.code)) S.steerR = 1;
-  if (['Space','ArrowUp','KeyW'].includes(e.code)) { e.preventDefault(); if (S.phase === 'start') start(); else if (S.phase === 'story') dlgTap(); else row(); }
+  if (['Space','ArrowUp','KeyW'].includes(e.code)) { e.preventDefault(); if (S.phase === 'start') start(); else if (S.phase === 'arrive' && !$('dock').hidden) startStory(); else if (S.phase === 'story') dlgTap(); else row(); }
 });
 addEventListener('keyup', e => { keys[e.code] = 0;
   if (['ArrowLeft','KeyA'].includes(e.code)) S.steerL = 0;
@@ -346,9 +395,13 @@ const MCQ = [
   {q: '張岱坐在船上，其實看不到自己的船「像一根小草」。他這樣寫，最主要想表現什麼？',
    o: ['西湖的船都做得很小', '在廣大的天地之間，人顯得非常渺小', '那天霧太濃，看不清楚', '張岱覺得天氣很冷'], a: 1,
    hint: '天、雲、山、水「上下一白」那麼大；和它比起來，人呢？',
-   ex: '張岱像跳到天上往下看，連自己也寫成畫裡的「兩三粒」。劉墉說這是「須彌芥子、滄海一粟」。'}
+   ex: '張岱像跳到天上往下看，連自己也寫成畫裡的「兩三粒」。劉墉說這是「須彌芥子、滄海一粟」。'},
+  {q: '張岱前面寫自己「獨往」，但放大一看船上卻有「兩三粒」人影。劉墉因此推測，船上除了張岱和船夫，可能還有誰？',
+   o: ['先上船的金陵客', '張岱隨身的僕人', '西湖的巡邏官兵', '船夫的家人'], a: 1,
+   hint: '張岱加上搖船的舟子只有 2 個人，「兩三粒」暗示可能還有第 3 位貼身跟著出門的人喔！',
+   ex: '劉墉在第 7 段細心推測：「也可能還有個張岱隨身的僕人，只是沒寫得很清楚。」連「兩三粒」都讀出了線索！'}
 ];
-const AIR = {stage: '', t: 0, placed: {}, cam: {x: C0.x, y: C0.y, z: 1}, aO: 0, aT: 0, from: null, to: null, qi: 0, wrong: 0, found: false};
+const AIR = {stage: '', t: 0, placed: {}, cam: {x: C0.x, y: C0.y, z: 1}, aO: 0, aT: 0, from: null, to: null, qi: 0, wrong: 0, found: false, picked: null};
 function segDist(p, a, b){
   const dx = b[0] - a[0], dy = b[1] - a[1];
   const t = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / (dx * dx + dy * dy)));
@@ -388,7 +441,7 @@ function airStep(dt){
     const g = ease((t - 0.6) / 4.8);
     AIR.camO = {x: 810 + (C0.x - 810) * g, y: 840 + (C0.y - 840) * g, z: 1.6 - 0.6 * g};
     AIR.cam = {x: C0.x, y: C0.y, z: 1.12 - 0.12 * ease((t - 3.2) / 2.2)};
-    if (t > 5.6) { airGo('q1'); dealCards(CARDS1); airMsg('把字卡拖到湖面上對應的東西。'); }
+    if (t > 5.6) { airGo('q1'); dealCards(CARDS1); airMsg('把字卡拖到湖面上對應的東西（也可以先點字卡，再點湖面）。'); }
   } else if (AIR.stage === 'zin' || AIR.stage === 'zout') {
     const g = ease(t / 2), A = AIR.from, B = AIR.to;
     AIR.cam = {x: A.x + (B.x - A.x) * g, y: A.y + (B.y - A.y) * g, z: A.z * Math.pow(B.z / A.z, g)};
@@ -413,19 +466,39 @@ function drawAir(){
   const r = 9 * airF() * AIR.cam.z, gr = ctx.createRadialGradient(fp.x, fp.y, 0, fp.x, fp.y, r);
   gr.addColorStop(0, `rgba(255,90,30,${0.35 * fl})`); gr.addColorStop(1, 'rgba(255,90,30,0)');
   ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(fp.x, fp.y, r, 0, 6.283); ctx.fill();
-  // 放對的字卡標在圖上
+  // 放對的字卡標在圖上（窄螢幕自動保距，不切頂端、不撞下方提示）
   ctx.font = '600 19px "LXGW WenKai TC","Kaiti TC",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const minY = AIR.stage === 'mc' ? 78 : 42, maxY = AIR.stage === 'mc' ? Math.max(minY + 40, H - 250) : H - 150;
   for (const c of [...CARDS1, CARD2]) {
     if (!AIR.placed[c.k]) continue;
-    const p = a2s(c.at[0], c.at[1]), tw = ctx.measureText(c.tag).width + 18;
+    const raw = a2s(c.at[0], c.at[1]), tw = ctx.measureText(c.tag).width + 18;
+    const px = Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, raw.x));
+    const py = Math.max(minY, Math.min(maxY, raw.y));
     ctx.fillStyle = 'rgba(247,246,242,.92)'; ctx.strokeStyle = '#2b2a28'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - tw / 2, p.y - 16, tw, 32, 5) : ctx.rect(p.x - tw / 2, p.y - 16, tw, 32); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#2b2a28'; ctx.fillText(c.tag, p.x, p.y + 1);
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - tw / 2, py - 16, tw, 32, 5) : ctx.rect(px - tw / 2, py - 16, tw, 32); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2b2a28'; ctx.fillText(c.tag, px, py + 1);
   }
   if (AIR.placed.li) { ctx.strokeStyle = 'rgba(43,42,40,.7)'; ctx.lineWidth = 1.5;
     for (const q of PEOPLE) { const p = a2s(q[0], q[1]); ctx.beginPath(); ctx.arc(p.x, p.y, 7 * airF() * AIR.cam.z * 0.5 + 6, 0, 6.283); ctx.stroke(); } }
 }
+function clearPicked(){
+  if (AIR.picked) { AIR.picked.el.classList.remove('picked'); AIR.picked = null; }
+}
+function placeCard(el, c, p){
+  if (c.ok(p)) {
+    clearPicked();
+    AIR.placed[c.k] = true; el.remove(); dingSound(true);
+    if (AIR.stage === 'q1' && CARDS1.every(x => AIR.placed[x.k])) {
+      airMsg('找到了！再靠近小船看看。');
+      setTimeout(() => { AIR.from = {...AIR.cam}; AIR.to = {x: BOATC.x, y: BOATC.y - 10, z: boatZoom()}; airGo('zin'); airMsg(''); }, 900);
+    } else if (AIR.stage === 'q2') {
+      airMsg('對！船裡的人，小得像兩三粒米。');
+      setTimeout(() => { AIR.from = {...AIR.cam}; AIR.to = {x: C0.x, y: C0.y, z: 1}; airGo('zout'); }, 1300);
+    } else airMsg('對了！還有 ' + CARDS1.filter(x => !AIR.placed[x.k]).length + ' 張。');
+  } else { dingSound(false); airMsg(c.hint); }
+}
 function dealCards(list){
+  clearPicked();
   const box = $('cards'); box.innerHTML = '';
   // 洗牌，不要照課文順序排
   const l = list.slice().sort(() => Math.random() - .5);
@@ -436,27 +509,33 @@ function dealCards(list){
 }
 function dragCard(e, el, c){
   e.preventDefault();
-  const g = el.cloneNode(true); g.classList.add('ghost'); document.body.appendChild(g); el.classList.add('drag');
-  const mv = ev => { g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; };
-  mv(e);
+  const sx0 = e.clientX, sy0 = e.clientY;
+  let moved = false, g = null;
+  const mv = ev => {
+    if (!moved && Math.hypot(ev.clientX - sx0, ev.clientY - sy0) > 10) {
+      moved = true; clearPicked();
+      g = el.cloneNode(true); g.classList.add('ghost'); document.body.appendChild(g); el.classList.add('drag');
+    }
+    if (g) { g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; }
+  };
   const up = ev => {
     removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-    g.remove(); el.classList.remove('drag');
+    if (g) { g.remove(); el.classList.remove('drag'); }
     if (ev.type === 'pointercancel') return;
-    const p = s2a(ev.clientX, ev.clientY);
-    if (c.ok(p)) {
-      AIR.placed[c.k] = true; el.remove(); dingSound(true);
-      if (AIR.stage === 'q1' && CARDS1.every(x => AIR.placed[x.k])) {
-        airMsg('找到了！再靠近小船看看。');
-        setTimeout(() => { AIR.from = {...AIR.cam}; AIR.to = {x: BOATC.x, y: BOATC.y - 10, z: boatZoom()}; airGo('zin'); airMsg(''); }, 900);
-      } else if (AIR.stage === 'q2') {
-        airMsg('對！船裡的人，小得像兩三粒米。');
-        setTimeout(() => { AIR.from = {...AIR.cam}; AIR.to = {x: C0.x, y: C0.y, z: 1}; airGo('zout'); }, 1300);
-      } else airMsg('對了！還有 ' + CARDS1.filter(x => !AIR.placed[x.k]).length + ' 張。');
-    } else { dingSound(false); airMsg(c.hint); }
+    if (!moved) {
+      // 平板友善：點一下選取字卡，再直接點湖面對應位置！
+      if (AIR.picked && AIR.picked.el === el) { clearPicked(); airMsg('把字卡拖到湖面上對應的東西（或點字卡再點湖面）。'); }
+      else { clearPicked(); AIR.picked = {el, c}; el.classList.add('picked'); dingSound(true); airMsg(`已選「${c.w}」，請點一下湖面上對應的地方！`); }
+      return;
+    }
+    placeCard(el, c, s2a(ev.clientX, ev.clientY));
   };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
+fx.addEventListener('pointerdown', e => {
+  if (S.phase !== 'air' || !AIR.picked || (AIR.stage !== 'q1' && AIR.stage !== 'q2')) return;
+  placeCard(AIR.picked.el, AIR.picked.c, s2a(e.clientX, e.clientY));
+});
 function showQ(i){
   const last = i >= MCQ.length - 1;
   qAsk(MCQ[i], last ? '回到船上，繼續划 ▶' : '下一題 ▶', () => {
@@ -549,8 +628,11 @@ const STORY = [
 ];
 const ST = {on: false, i: -1, bg: '', bgT: 0, type: null, route: null, endT: -1};
 
+function hideDock(){ const d = $('dock'); d.classList.remove('on'); d.hidden = true; }
+$('dock').onclick = () => { hideDock(); startStory(); };
 function startStory(){
   if (ST.on) return;
+  hideDock();
   Object.assign(ST, {on: true, i: -1, bg: '', bgT: 0, type: null, route: null, endT: -1});
   S.phase = 'story'; $('poem').style.opacity = 0; $('hint').classList.remove('on');
   next();
@@ -729,8 +811,15 @@ function drawStory(){
 
 function reset(){
   Object.assign(S, {t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, driftT: 0, boatA: 0, dip: 0, shrink: 0, airDone: false, shown: 0, endT: 0});
-  AIR.stage = ''; $('air').hidden = true;
-  $('poem').innerHTML = ''; rings.length = 0; smoke.length = 0;
+  clearPicked(); hideDock();
+  AIR.stage = ''; $('air').hidden = true; $('air').classList.remove('mc');
+  ST.on = false; ST.i = -1; ST.bg = ''; ST.type = null; ST.route = null; ST.endT = -1;
+  ['quiz','dlg','drink','sort','fin','res'].forEach(id => $(id).hidden = true);
+  $('gloss').classList.remove('on');
+  $('poem').innerHTML = ''; $('poem').style.opacity = '';
+  document.querySelectorAll('.ctl').forEach(c => c.classList.remove('on'));
+  $('hint').classList.remove('on');
+  rings.length = 0; smoke.length = 0;
 }
 async function start(){
   if (S.phase !== 'start') return;
@@ -741,6 +830,52 @@ async function start(){
   $('start').style.opacity = 0; setTimeout(() => $('start').hidden = true, 1200);
 }
 $('go').onclick = start;
+
+// ---------- 老師角落跳段小印章 ----------
+const JUMPS = [
+  ['一、划向湖心亭', () => { S.phase = 'row'; S.rev = 1.6; S.boatA = 1; showLine(0); showLine(1); showLine(2); document.querySelectorAll('.ctl').forEach(c => c.classList.add('on')); hint('按「划」往前，用 ◀ ▶ 把船頭對準湖心亭', 5); }],
+  ['二、空拍拖字卡', () => { S.rev = 1.6; S.boatA = 1; S.bz = 0.27; startAir(); AIR.aO = 1; AIR.aT = 1; AIR.cam = {x: C0.x, y: C0.y, z: 1}; S.shrink = 1; airGo('q1'); dealCards(CARDS1); airMsg('把字卡拖到湖面上對應的東西（也可以先點字卡，再點湖面）。'); }],
+  ['三、空拍理解題', () => { S.rev = 1.6; S.boatA = 1; S.bz = 0.27; startAir(); AIR.aO = 1; AIR.aT = 1; AIR.cam = {x: C0.x, y: C0.y, z: 1}; S.shrink = 1; AIR.placed = {hen: true, dian: true, jie: true, li: true}; airGo('mc'); $('air').classList.add('mc'); showLine(4); airMsg('湖上影子，惟長堤一痕、湖心亭一點，與余舟一芥、舟中人兩三粒而已。'); showQ(0); }],
+  ['四、登亭遇金陵客', () => jumpStory(0)],
+  ['五、強飲三大白', () => jumpStory(STORY.findIndex(x => x.t === 'drink'))],
+  ['六、回程舟子喃喃', () => jumpStory(STORY.findIndex(x => x.bg === 'back'))],
+  ['七、劉墉的筆記本', () => jumpStory(STORY.findIndex(x => x.bg === 'note'))],
+  ['八、結尾月暈與成績', () => jumpStory(STORY.findIndex(x => x.t === 'ending'))]
+];
+function jumpStory(idx){
+  S.rev = 1.6; S.bz = ZMAX; S.airDone = true;
+  Object.assign(ST, {on: true, i: idx - 1, bg: '', bgT: 0, type: null, route: null, endT: -1});
+  for (let k = idx; k >= 0; k--) { if (STORY[k]?.bg) { ST.bg = STORY[k].bg; break; } }
+  S.phase = 'story'; $('poem').style.opacity = 0; next();
+}
+async function runJump(fn){
+  $('tmenu').hidden = true; $('tbtn').classList.remove('on');
+  if (!AC) initAudio(); else AC.resume?.();
+  $('snd').hidden = !AC;
+  $('start').hidden = true; $('start').style.opacity = 0;
+  await texReady;
+  reset();
+  fn();
+}
+(function initJumpMenu(){
+  const m = $('tmenu');
+  JUMPS.forEach(([label, fn]) => {
+    const b = document.createElement('button'); b.textContent = label;
+    b.onclick = () => runJump(fn); m.appendChild(b);
+  });
+  const sep = document.createElement('div'); sep.className = 'sep'; m.appendChild(sep);
+  const re = document.createElement('button'); re.textContent = '🔄 重新開始（換人玩）';
+  re.onclick = () => location.reload(); m.appendChild(re);
+  $('tbtn').onclick = e => {
+    e.stopPropagation();
+    const open = m.hidden; m.hidden = !open; $('tbtn').classList.toggle('on', open);
+  };
+  document.addEventListener('click', e => {
+    if (!m.hidden && !e.target.closest('#tmenu') && !e.target.closest('#tbtn')) {
+      m.hidden = true; $('tbtn').classList.remove('on');
+    }
+  });
+})();
 
 // ---------- 每一格 ----------
 let last = performance.now();
@@ -779,7 +914,10 @@ function frame(now){
       if (S.bz >= ZMAX - 0.003) { S.phase = 'arrive'; S.endT = S.t; document.querySelectorAll('.ctl').forEach(c => c.classList.remove('on')); $('hint').classList.remove('on'); showLine(5); }
     } else {
       S.h += off * Math.min(1, dt * 1.5);  // 到了：船頭慢慢對正亭子
-      if (S.t - S.endT > 4) startStory();
+      if (S.t - S.endT > 1.4 && $('dock').hidden) {
+        const d = $('dock'); d.hidden = false;
+        requestAnimationFrame(() => d.classList.add('on'));
+      }
     }
   }
   S.dip = Math.max(0, S.dip - dt * 1.6);
@@ -794,6 +932,19 @@ function frame(now){
   // 前景
   ctx.clearRect(0, 0, W, H);
   if (ph !== 'start') {
+    // 伏筆：越靠近湖心亭，遠方亭裡微微透出第二點暖紅爐火光
+    if ((ph === 'row' || ph === 'arrive') && S.rev > 1.2 && S.bz > 0.08) {
+      const s = 1 / (1 - S.bz), ya = YH + K * s, axs = XC - S.bx * s - S.h;
+      const px = sx(axs + (0.6025 - 0.605) * s), py = sy(ya + (0.455 - 0.47) * s);
+      const near = Math.min(1, (S.bz - 0.08) / (ZMAX - 0.08));
+      const fl = 0.78 + 0.22 * Math.sin(S.t * 6.5) * Math.sin(S.t * 3.7 + 0.8);
+      const r = (5 + 11 * near) * (0.7 + 0.3 * s);
+      const gr = ctx.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, `rgba(255,96,30,${(0.16 + 0.46 * near) * fl})`);
+      gr.addColorStop(0.45, `rgba(255,88,28,${(0.06 + 0.18 * near) * fl})`);
+      gr.addColorStop(1, 'rgba(255,88,28,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.283); ctx.fill();
+    }
     // 水紋
     for (let i = rings.length - 1; i >= 0; i--) {
       const r = rings[i]; if (r.delay > 0) { r.delay -= dt; continue; }
