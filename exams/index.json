@@ -2,9 +2,9 @@
  "check": {
   "v": 1,
   "iter": 200000,
-  "salt": "BzCReukkLUMnIBoXK8+75Q==",
-  "iv": "lCzdPHBZXgt9DIe/",
-  "data": "xuV8eE85Fe7vLWAj7BZnbKuN1qs="
+  "salt": "/cpuwnZynSJFBSwsMvwjjQ==",
+  "iv": "DbiU5EmlDiUJ0/bW",
+  "data": "1W+xJOPIwuO9P/SN7fWaeToyc/U="
  },
  "exams": [
   {
@@ -14,7 +14,7 @@
    "date": "2026-12-23",
    "total": 42,
    "ready": 42,
-   "hidden": true
+   "hidden": false
   },
   {
    "id": "2026-12-review2",
