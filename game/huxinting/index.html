@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
 <meta charset="utf-8">
 <title>湖心亭看雪・試玩</title>
-<meta name="claude:search" content="水墨風格的課文小遊戲：學生坐在小船上，按「划」往前划、左右轉向，把船頭對準遠方的湖心亭。畫面從空白宣紙慢慢暈出遠山、長堤和亭子，旁邊直排浮現〈湖心亭看雪〉原文。只有船上的爐火是紅色。">
+<meta name="claude:search" content="水墨風格的課文小遊戲：從一張空白宣紙開始，跟著〈湖心亭看雪〉一句一句把畫畫出來——選雪景的底色、聽人鳥聲消失、收行李帶上毳衣和爐火、點天雲山水把景色畫上去；再坐小船划向湖心亭，空拍找出一痕一點一芥兩三粒，到亭上遇見金陵客。只有爐火是紅色。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -113,6 +113,23 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #res .it .q{font-weight:700}
 #res .it .a{margin:2px 0}
 #res .it .e{color:#555;font-size:16px}
+/* 開場作畫：選底色、收行李、點字畫上去 */
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:6px 0}
+.sw button{font:inherit;font-size:19px;padding:10px 8px 12px;min-height:44px;border:1.5px solid #0003;border-radius:10px;background:#fff8;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sw button i{display:block;width:78px;height:54px;border-radius:6px;border:1px solid #0002;box-shadow:inset 0 0 10px #0001}
+.sw button.no{opacity:.4;text-decoration:line-through}
+.sw button.yes{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:6px 0}
+.pk button{font:inherit;font-size:20px;letter-spacing:.15em;padding:4px 4px 8px;min-height:44px;border:1.5px solid #0002;border-radius:10px;background:#faf9f5;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .5s,opacity .5s,border-color .2s}
+.pk canvas{position:static;inset:auto;width:96px;height:96px;display:block}
+.pk button.got{border-color:var(--ink);background:#2b2a2810}
+.pk button.got::after{content:'✓ 帶上船';font-size:14px;letter-spacing:0;color:#9a3426}
+.pk button.shake{animation:sh .35s}
+#words{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:16px;z-index:8}
+#words button{font:inherit;font-size:46px;width:84px;height:84px;border:1.5px solid var(--ink);border-radius:50%;background:rgba(247,246,242,.92);color:var(--ink);cursor:pointer;box-shadow:0 4px 14px #0002;transition:opacity .6s,transform .2s}
+#words button:active{transform:scale(.94)}
+#words button.done{opacity:.25;pointer-events:none}
+@media (max-width:600px){#words button{font-size:36px;width:68px;height:68px}}
 @media (orientation:portrait){#poem{max-height:34vh}}
 @media (prefers-reduced-motion:reduce){#poem p,#hint,.ctl,#start{transition:none}}
 </style>
@@ -129,6 +146,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="gloss" role="status"></div>
 <button id="dock" hidden>登亭 ▶</button>
 <div id="air" hidden><div id="amsg"></div><div id="cards"></div></div>
+<div id="pk" class="ov" hidden></div>
+<div id="words" hidden></div>
 <div id="drink" class="ov" hidden></div>
 <div id="sort" class="ov" hidden></div>
 <div id="fin" hidden></div>
@@ -166,7 +185,7 @@ const S = {phase: 'start', t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, d
 const gl = $('gl').getContext('webgl', {antialias: false, premultipliedAlpha: false});
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;
-uniform sampler2D T;uniform vec2 R;uniform vec4 V;uniform float bz,bx,h,rev,tm;uniform vec3 paper;
+uniform sampler2D T;uniform vec2 R;uniform vec4 V;uniform float bz,bx,h,tm,rp,ms,cl,wh;uniform vec4 rg;uniform vec3 paper;
 const float yH=${YH.toFixed(3)},k=${K.toFixed(3)},xc=${XC.toFixed(3)},bx0=${BX0.toFixed(3)};
 const vec2 AP=vec2(0.605,0.47);
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -194,18 +213,25 @@ void main(){
  vec3 tex=texture2D(T,clamp(src,0.,1.)).rgb;
  float inb=smoothstep(0.,.03,src.x)*smoothstep(1.,.97,src.x)*smoothstep(0.,.02,src.y);
  vec3 c=mix(paper,tex,inb);
- // 水墨暈開：遠山→湖面→長堤→湖心亭
- float o=mix(.08,.3,isW);
- o=mix(o,.5,smoothstep(.40,.445,src.y)*(1.-isW));
- float d=length((src-vec2(.6025,.452))*vec2(1.78,1.));
- o=mix(o,.85,smoothstep(.05,.028,d));
- float t=o+fbm(src*vec2(9.,5.))*.35;
- float vis=smoothstep(t-.06,t+.02,rev);
+ // 水墨暈開：天、山、水、長堤、湖心亭各自依課文畫上去（rg＝天、山、水、長堤；rp＝亭）
+ float nz=(fbm(src*vec2(6.,3.)+3.7)-.5)*.09;  // 讓每一區的交界像墨暈開一樣不規則
+ float yy=src.y+nz;
+ float rr=mix(rg.y,rg.x,1.-smoothstep(.22,.34,yy));
+ rr=mix(rr,min(min(rg.y,rg.z),rg.w),smoothstep(.37,.43,yy));
+ rr=mix(rr,rg.z,isW*smoothstep(.42,.5,yy));
+ float d=length((src-vec2(.6025,.452))*vec2(1.78,1.))+nz*.4;
+ rr=max(rr,rp*smoothstep(.045,.015,d)*smoothstep(.9,.72,dot(tex,vec3(.33))));  // 亭子：只先畫出有墨色的地方
+ float t=.1+fbm(src*vec2(9.,5.))*.45;
+ float vis=smoothstep(t-.06,t+.02,rr*.7);
  float edge=vis*(1.-vis)*4.;
  c=mix(paper,c*(1.-.14*edge),vis);
- // 湖面上緩緩飄動的霧
+ // 雲：天上淡淡飄動的雲氣
+ float sk=1.-smoothstep(.2,.36,src.y);
+ c=mix(c,c*.9,cl*sk*.7*smoothstep(.5,.82,fbm(vec2(src.x*2.4+tm*.012,src.y*7.))));
+ // 湖面上緩緩飄動的霧（霧凇沆碭時特別濃）
  float band=smoothstep(.34,.42,src.y)*smoothstep(.56,.46,src.y);
- c=mix(c,paper,.22*band*smoothstep(.45,.75,fbm(vec2(src.x*3.+tm*.015,src.y*14.))));
+ c=mix(c,paper,(.22+.5*ms)*band*smoothstep(.45-.15*ms,.75,fbm(vec2(src.x*3.+tm*.015,src.y*14.))));
+ c=mix(c,paper,wh);
  gl_FragColor=vec4(c,1.);
 }`;
 function sh(type, src){const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -216,7 +242,7 @@ gl.linkProgram(prog); gl.useProgram(prog);
 const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
 const aP = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
-const U = {}; ['T','R','V','bz','bx','h','rev','tm','paper'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+const U = {}; ['T','R','V','bz','bx','h','tm','paper','rg','rp','ms','cl','wh'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 gl.uniform3f(U.paper, PAPER[0]/255, PAPER[1]/255, PAPER[2]/255);
 const texReady = new Promise(res => {
   const im = new Image(); im.onload = () => {
@@ -228,7 +254,14 @@ const texReady = new Promise(res => {
     gl.uniform1i(U.T, 0); res();
   }; im.src = IMG_LAKE;
 });
-const boatImg = new Image(); boatImg.src = IMG_BOAT;
+const boatImg = new Image(); let boatGray = null;
+boatImg.onload = () => { // 灰色版的船：爐火還沒帶上船前，畫面完全沒有顏色
+  try { const c = document.createElement('canvas'); c.width = boatImg.width; c.height = boatImg.height;
+    const g = c.getContext('2d'); g.drawImage(boatImg, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { const y = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; a[i] = a[i + 1] = a[i + 2] = y; }
+    g.putImageData(d, 0, 0); boatGray = c; } catch (e) {}
+};
+boatImg.src = IMG_BOAT;
 
 // ---------- 畫面大小與「看到原圖哪一塊」 ----------
 const fx = $('fx'), ctx = fx.getContext('2d');
@@ -359,12 +392,255 @@ addEventListener('keydown', e => {
   if (keys[e.code]) return; keys[e.code] = 1;
   if (['ArrowLeft','KeyA'].includes(e.code)) S.steerL = 1;
   if (['ArrowRight','KeyD'].includes(e.code)) S.steerR = 1;
-  if (['Space','ArrowUp','KeyW'].includes(e.code)) { e.preventDefault(); if (S.phase === 'start') start(); else if (S.phase === 'arrive' && !$('dock').hidden) startStory(); else if (S.phase === 'story') dlgTap(); else row(); }
+  if (['Space','ArrowUp','KeyW'].includes(e.code)) { e.preventDefault(); if (S.phase === 'start') start(); else if (S.phase === 'arrive' && !$('dock').hidden) startStory(); else if (S.phase === 'story' || S.phase === 'paint') dlgTap(); else row(); }
 });
 addEventListener('keyup', e => { keys[e.code] = 0;
   if (['ArrowLeft','KeyA'].includes(e.code)) S.steerL = 0;
   if (['ArrowRight','KeyD'].includes(e.code)) S.steerR = 0; });
 
+
+// ================= 開場：跟著課文一句一句把畫畫出來 =================
+// R：畫面上每樣東西畫到哪裡（0＝還沒畫，1＝畫好）；RT：要慢慢變成的值
+const R = {sky: 0, mtn: 0, wat: 0, dike: 0, pav: 0, mist: 0, cloud: 0, wash: 0, snow: 0, night: 0, fire: 0, boat: 0};
+const RT = Object.assign({}, R);
+const TINT = {col: '#000', a: 0};
+function tgt(o){ Object.assign(RT, o); }
+const P = {i: -1, timer: 0};
+const COLORQ = {q: '大雪下了三天三夜。這幅畫要用什麼顏色當底色？',
+  o: [['雪白', '#f6f6f3'], ['灰藍', '#8e9cab'], ['墨黑', '#2b2a28'], ['暖黃', '#e6d29c']], a: 0,
+  hint: '三天的大雪，把湖面、山、樹、屋頂全都蓋住了……',
+  ex: '大雪蓋住一切，這幅畫以「白」為底，只用墨色的濃淡來畫。也因為全是黑白，等一下出現的那一點紅才會特別顯眼。'};
+const PAINT = [
+  {t: 'wait', s: 1.4},
+  {t: 'nar', who: '畫說', text: '一張空白的宣紙。跟著張岱的文字，一句一句，把這幅畫畫出來。'},
+  {t: 'line', i: 0},
+  {t: 'nar', text: '崇禎五年十二月，余住西湖。'},
+  {t: 'line', i: 1},
+  {t: 'nar', text: '大雪三日——'},
+  {t: 'color'},
+  {t: 'hush'},
+  {t: 'nar', text: '湖中人鳥聲俱絕。', note: '（俱絕：全部消失）'},
+  {t: 'q', q: '「湖中人鳥聲俱絕」，這時候湖上聽得到什麼？', o: ['鳥叫聲', '遊客說話聲', '幾乎什麼都聽不到，只剩風雪', '划船的聲音'], a: 2,
+   hint: '「俱」是全部，「絕」是斷絕、消失。剛剛的鳥叫和人聲，後來怎麼了？', ex: '大雪下了三天，湖上沒有人、也沒有鳥，一片寂靜。張岱用聲音的「無」，寫出雪的大和冷。'},
+  {t: 'line', i: 2},
+  {t: 'set', o: {night: 1}},
+  {t: 'nar', text: '是日，更定矣。', note: '（初更：晚上七點到九點）'},
+  {t: 'q', q: '已經是晚上了，為什麼這幅畫還是白色的？', o: ['張岱忘了寫天黑', '大雪蓋住一切，雪會反光，四周仍是白茫茫', '湖上點了很多燈', '天快要亮了'], a: 1,
+   hint: '晚上走在下過雪的地方，地上是黑的還是白的？', ex: '雪會反射微弱的光，雪夜的湖面依然白茫茫一片，所以張岱在夜裡還能看見「上下一白」。'},
+  {t: 'set', o: {night: 0.08}},
+  {t: 'set', o: {boat: 1}},
+  {t: 'wait', s: 1.6},
+  {t: 'say', who: '舟子', text: '相公，船備好了。', voice: {rate: 0.9, pitch: 0.85}},
+  {t: 'nar', text: '余拏一小舟——上船前，要帶些什麼呢？'},
+  {t: 'pack'},
+  {t: 'set', o: {pav: 1}},
+  {t: 'nar', text: '擁毳衣、爐火，獨往湖心亭看雪。', note: '（畫上出現了第一個顏色：爐火的紅）'},
+  {t: 'line', i: 3},
+  {t: 'set', o: {mist: 1}},
+  {t: 'nar', text: '霧凇沆碭——', note: '（白茫茫的水氣在湖上瀰漫開來）'},
+  {t: 'words'},
+  {t: 'nar', text: '天與雲、與山、與水，上下一白。', note: '（天、雲、山、水融成一片，分不出界線）'},
+  {t: 'q', q: '「天與雲、與山、與水」，張岱為什麼要連用三個「與」？', o: ['一樣一樣看，越看越清楚', '天、雲、山、水連成一片，分不出界線', '想湊字數', '東西太多，要分開數'], a: 1,
+   hint: '後面緊接著「上下一白」——上和下，還分得開嗎？', ex: '三個「與」把天、雲、山、水緊緊連在一起，彷彿分不出界線，最後用「上下一白」總結：天地融成一片白。'},
+  {t: 'row'}
+];
+function pnext(){
+  const s = PAINT[++P.i]; if (!s || S.phase !== 'paint') return;
+  const go = () => pnext();
+  ({
+    wait: () => { P.timer = setTimeout(go, s.s * 1000); },
+    line: () => { showLine(s.i); go(); },
+    set: () => { tgt(s.o); go(); },
+    nar: dlg, say: dlg,
+    q: x => qAsk(x, '繼續 ▶', go, 'st'),
+    color: doColor, hush: doHush, pack: doPack, words: doWords,
+    row: () => { tgt({mist: 0.3, night: 0}); S.rev = 1.6; S.phase = 'row'; document.querySelectorAll('.ctl').forEach(c => c.classList.add('on'));
+      hint('按「划」往前，用 ◀ ▶ 把船頭對準湖心亭', 6); }
+  })[s.t](s);
+}
+// ---- 選底色：選錯時，整幅畫真的變成那個顏色給你看 ----
+function doColor(){
+  const o = $('pk'); o.hidden = false; let wrong = 0, done = false;
+  o.innerHTML = `<div class="pan"><div class="tt"></div><div class="sw"></div><div class="fb"></div></div>`;
+  o.querySelector('.tt').textContent = COLORQ.q;
+  const fb = o.querySelector('.fb'), sw = o.querySelector('.sw');
+  const btns = COLORQ.o.map(([name, col], j) => { const b = document.createElement('button');
+    b.innerHTML = `<i style="background:${col}"></i>`; b.append(name);
+    b.onclick = () => {
+      if (done || b.classList.contains('no')) return;
+      if (j === COLORQ.a) { b.classList.add('yes'); dingSound(true); finish(wrong === 0); fb.textContent = COLORQ.ex; tgt({snow: 1}); return; }
+      wrong++; b.classList.add('no'); dingSound(false); Object.assign(TINT, {col, a: 0.6});
+      if (wrong === 1) fb.textContent = `整幅畫變成${name}色……好像不對。提示：${COLORQ.hint}`;
+      else { btns[COLORQ.a].classList.add('yes'); fb.textContent = '答案是雪白。' + COLORQ.ex; finish(false); tgt({snow: 1}); }
+    }; sw.appendChild(b); return b; });
+  function finish(ok){
+    done = true; RES.push({q: COLORQ.q, ok, ans: '雪白', ex: COLORQ.ex});
+    const n = document.createElement('button'); n.className = 'nx'; n.textContent = '繼續 ▶';
+    n.onclick = () => { o.hidden = true; pnext(); }; o.querySelector('.pan').appendChild(n);
+  }
+}
+// ---- 人鳥聲俱絕：先聽到鳥叫和人聲，再慢慢全部消失 ----
+function doHush(){
+  hint('仔細聽……', 6);
+  if (AC) {
+    const t = AC.currentTime, g = AC.createGain(); g.connect(master);
+    g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 5.2);
+    for (let i = 0; i < 14; i++) { // 鳥叫
+      const tt = t + 0.2 + Math.random() * 4.4, o = AC.createOscillator(), og = AC.createGain(), f = 2300 + Math.random() * 1600;
+      o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * (Math.random() < .5 ? 1.35 : 0.75), tt + 0.09);
+      og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(0.05, tt + 0.02); og.gain.exponentialRampToValueAtTime(0.0005, tt + 0.12);
+      o.connect(og); og.connect(g); o.start(tt); o.stop(tt + 0.14);
+    }
+    const s = AC.createBufferSource(); s.buffer = AC.noise; s.loop = true; // 遠處的人聲（模糊的說話聲）
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.value = 600;
+    const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 3.3; lg.gain.value = 260; lfo.connect(lg); lg.connect(bp.frequency);
+    const vg = AC.createGain(); vg.gain.value = 0.09; s.connect(bp); bp.connect(vg); vg.connect(g);
+    s.start(t); lfo.start(t); s.stop(t + 5.5); lfo.stop(t + 5.5);
+  }
+  P.timer = setTimeout(() => { hint('……', 2); P.timer = setTimeout(pnext, 2000); }, 5600);
+}
+// ---- 收行李：毛筆畫的物品，挑出課文寫的兩樣 ----
+const LN = (a, b, n = 22) => Array.from({length: n + 1}, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
+const QD = (a, c, b, n = 28) => Array.from({length: n + 1}, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; });
+const EL = (cx, cy, rx, ry, a0 = 0, a1 = 6.283, n = 44) => Array.from({length: n + 1}, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+const RED = 'rgba(200,62,30,.85)', WASH = 'rgba(95,92,88,.16)';
+const ITEMS = [
+  {k: '毳衣', ok: true, wash: [[[38, 20], [24, 34], [18, 82], [50, 87], [82, 82], [76, 34], [62, 20], [50, 28]]],
+   st: [[QD([37, 20], [50, 33], [63, 20]), 3], [QD([37, 20], [23, 32], [19, 81]), 3.4], [QD([63, 20], [77, 32], [81, 81]), 3.4], [QD([19, 81], [50, 89], [81, 81]), 2.6], [LN([50, 30], [50, 85]), 1.6],
+     ...Array.from({length: 9}, (_, i) => { const x = 23 + i * 7, y = 83 + Math.sin(i * 2.1) * 1.5; return [LN([x, y], [x + 1.5, y + 4.5], 4), 1.3]; }),
+     ...Array.from({length: 6}, (_, i) => { const x = 39 + i * 4.6, y = 22 + Math.abs(2.5 - i) * -1.2 + 4; return [LN([x, y], [x + 1, y + 4], 4), 1.2]; })]},
+  {k: '爐火', ok: true, wash: [[[30, 48], [33, 77], [67, 77], [70, 48]]],
+   fire: [[[39, 46], [42, 33], [47, 39], [50, 22], [54, 36], [58, 30], [61, 46]]],
+   st: [[EL(50, 47, 21, 5), 2.2], [QD([29, 48], [27, 67], [35, 78]), 3], [QD([71, 48], [73, 67], [65, 78]), 3], [QD([35, 78], [50, 82], [65, 78]), 2.4],
+     [LN([38, 80], [34, 90], 8), 2.6], [LN([62, 80], [66, 90], 8), 2.6], [EL(50, 64, 6, 4.5), 1.6]]},
+  {k: '酒壺', wash: [EL(50, 63, 18, 18), EL(50, 33, 10, 10)],
+   st: [[EL(50, 63, 18, 18, -1.15, 4.3), 2.6], [EL(50, 33, 10, 10, 1.95, 7.47), 2.4], [LN([46, 20], [54, 20], 6), 3], [QD([41, 45], [50, 48], [59, 45]), 1.8], [QD([59, 45], [70, 52], [66, 66]), 1.2]]},
+  {k: '燈籠', wash: [EL(50, 47, 21, 27)],
+   st: [[LN([50, 5], [50, 17], 8), 1.8], [LN([39, 19], [61, 19], 10), 3.6], [EL(50, 47, 21, 27), 2.6], [EL(50, 47, 10, 27, -1.571, 1.571), 1.2], [EL(50, 47, 10, 27, 1.571, 4.712), 1.2],
+     [LN([39, 75], [61, 75], 10), 3.6], [LN([50, 76], [50, 91], 8), 1.6], [LN([47, 77], [44, 90], 8), 1.1], [LN([53, 77], [56, 90], 8), 1.1]]},
+  {k: '書', wash: [[[20, 57], [80, 57], [80, 73], [20, 73]], [[26, 41], [74, 41], [74, 57], [26, 57]]],
+   st: [[LN([20, 57], [80, 57]), 2.2], [LN([80, 57], [80, 73], 8), 2.2], [LN([80, 73], [20, 73]), 2.4], [LN([20, 73], [20, 57], 8), 2.2],
+     [LN([26, 41], [74, 41]), 2.2], [LN([74, 41], [74, 57], 8), 2.2], [LN([26, 41], [26, 57], 8), 2.2], [LN([24, 59], [24, 71], 6), 1.1], [LN([30, 43], [30, 55], 6), 1.1], [LN([60, 43], [60, 53], 5), 1.4], [LN([66, 43], [66, 53], 5), 1.4]]},
+  {k: '傘', wash: [[...QD([14, 46], [50, 2], [86, 46], 16)]],
+   st: [[QD([14, 46], [50, 2], [86, 46]), 2.8], [QD([14, 46], [23, 52], [32, 46], 10), 1.8], [QD([32, 46], [41, 52], [50, 46], 10), 1.8], [QD([50, 46], [59, 52], [68, 46], 10), 1.8], [QD([68, 46], [77, 52], [86, 46], 10), 1.8],
+     [LN([50, 14], [32, 46], 12), 1.1], [LN([50, 14], [68, 46], 12), 1.1], [LN([50, 14], [50, 86]), 2.4], [QD([50, 86], [50, 94], [42, 91], 10), 2.4]]},
+  {k: '釣竿', wash: [],
+   st: [[LN([14, 90], [86, 12], 40), 3.2], [QD([86, 12], [93, 42], [72, 74]), 0.9], [QD([72, 74], [73, 81], [67, 78], 8), 1.4], [EL(25, 78, 4.5, 4.5), 1.6]]}
+];
+const ITEM_HINT = {'酒壺': '酒是到了亭上，金陵客請他喝的，不是自己帶的。', '燈籠': '課文沒寫帶燈。再看看「擁○衣、○火」。',
+  '書': '張岱是去看雪的，課文沒寫帶書。', '傘': '課文沒提到傘。再看看「擁○衣、○火」。', '釣竿': '他不是去釣魚，是去看雪的。'};
+function rnd(seed){ let x = seed * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
+// 毛筆一筆：頭尾細、中間粗，尾巴有飛白
+function brush(g, pts, w, prog, rr, col){
+  if (prog <= 0) return;
+  const n = pts.length, m = Math.floor((n - 1) * Math.min(1, prog));
+  for (let i = 0; i <= m; i++) {
+    const u = i / (n - 1), pr = 0.3 + 0.7 * Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.06)), r = w * pr * (0.85 + 0.3 * rr());
+    if (u > 0.55 && rr() < (u - 0.55) * 0.9) continue;
+    g.fillStyle = col || `rgba(36,35,33,${0.42 + 0.2 * rr()})`;
+    g.beginPath(); g.arc(pts[i][0] + (rr() - .5) * 0.5, pts[i][1] + (rr() - .5) * 0.5, r * 0.62, 0, 6.283); g.fill();
+    if (rr() < 0.5) { g.fillStyle = 'rgba(36,35,33,.18)'; g.beginPath(); g.arc(pts[i][0] + (rr() - .5) * w, pts[i][1] + (rr() - .5) * w, r * 0.35, 0, 6.283); g.fill(); }
+  }
+}
+function paintItem(cv, it, t){ // t：從 0 到 1，一筆一筆畫出來
+  const g = cv.getContext('2d'), k = cv.width / 100; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 100, 100);
+  const wa = Math.min(1, Math.max(0, (t - 0.55) / 0.4));
+  for (const poly of it.wash) { g.fillStyle = WASH.replace('.16', (0.16 * wa).toFixed(3)); g.beginPath(); poly.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
+  if (it.fire) for (const poly of it.fire) { g.fillStyle = RED.replace('.85', (0.85 * wa).toFixed(3)); g.beginPath(); poly.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
+  const ns = it.st.length, rr = rnd(it.k.charCodeAt(0));
+  it.st.forEach(([pts, w], j) => brush(g, pts, w, t * ns * 1.15 - j * 1.0, rr));
+}
+function doPack(){
+  const o = $('pk'); o.hidden = false; let wrong = 0, got = 0;
+  o.innerHTML = `<div class="pan"><div class="tt">上船前，張岱帶了哪兩樣東西？點兩樣帶上船。</div><div class="pk"></div><div class="fb">提示：課文寫「擁○衣、○火」。</div></div>`;
+  const box = o.querySelector('.pk'), fb = o.querySelector('.fb'), cvs = [];
+  ITEMS.slice().sort(() => Math.random() - .5).forEach(it => {
+    const b = document.createElement('button'), cv = document.createElement('canvas'); cv.width = cv.height = 192;
+    b.append(cv, it.k); box.appendChild(b); cvs.push([cv, it]);
+    b.onclick = () => {
+      if (b.classList.contains('got')) return;
+      if (it.ok) { b.classList.add('got'); dingSound(true); got++;
+        fb.textContent = it.k === '爐火' ? '爐火：烤火取暖的小火爐，還可以溫酒。' : '毳衣：用鳥獸細毛做的厚衣，「擁」是把它裹在身上。';
+        if (got === 2) {
+          RES.push({q: '上船前，張岱帶了哪兩樣東西？', ok: wrong === 0, ans: '毳衣、爐火', ex: '「擁毳衣、爐火」：裹著毛衣、帶著火爐。酒是到了亭上，金陵客請他喝的。'});
+          setTimeout(() => { o.hidden = true; tgt({fire: 1}); hint('畫上出現了第一個顏色：爐火的紅', 5); pnext(); }, 1300);
+        }
+      } else { wrong++; dingSound(false); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb.textContent = ITEM_HINT[it.k]; }
+    };
+  });
+  const t0 = performance.now();
+  (function anim(now){ if (o.hidden) return; let all = true;
+    cvs.forEach(([cv, it], i) => { const t = Math.min(1, (now - t0) / 1000 / 1.6 - i * 0.12); if (t < 1) all = false; paintItem(cv, it, Math.max(0, t)); });
+    if (!all) requestAnimationFrame(anim); })(t0);
+}
+// ---- 天與雲、與山、與水：點一個字，把它畫上去 ----
+function doWords(){
+  const w = $('words'); w.hidden = false; w.innerHTML = ''; let left = 4;
+  hint('點一個字，把它畫上去', 0);
+  [['天', 'sky'], ['雲', 'cloud'], ['山', 'mtn'], ['水', 'wat']].forEach(([ch, k]) => {
+    const b = document.createElement('button'); b.textContent = ch; w.appendChild(b);
+    b.onclick = () => { b.classList.add('done'); RT[k] = 1; brushSound();
+      if (--left === 0) { $('hint').classList.remove('on');
+        P.timer = setTimeout(() => { w.hidden = true; tgt({wash: 0.6}); hint('上下一白……', 3);
+          P.timer = setTimeout(() => { tgt({wash: 0, mist: 0.35}); P.timer = setTimeout(pnext, 1600); }, 2400); }, 2200); } };
+  });
+}
+function brushSound(){ // 毛筆刷過宣紙的聲音
+  if (!AC) return; const t = AC.currentTime, s = AC.createBufferSource(); s.buffer = AC.noise;
+  const bp = AC.createBiquadFilter(); bp.type = 'highpass'; bp.frequency.value = 1800;
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.08); g.gain.linearRampToValueAtTime(0.05, t + 0.5); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+  s.connect(bp); bp.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + 0.95);
+}
+function paintStep(dt){
+  for (const k in RT) { const sp = k === 'wash' ? 0.7 : k === 'night' ? 0.5 : 0.42; R[k] += Math.max(-dt * sp, Math.min(dt * sp, RT[k] - R[k])); }
+  S.boatA = R.boat;
+}
+// ---- 船過水痕：船頭把水推開，向兩旁斜斜散開的兩道尾浪 ----
+const WK = []; let wkAcc = 0, wkV = 0;  // wkV：平滑過的船速，尾浪的角度才不會一頓一頓
+function toWorld(x, y){ const u = view.x + x / W * view.w, v = view.y + y / H * view.h; if (v <= YH + 0.004) return null;
+  const D = K / (v - YH); return {wx: S.bx + (u - XC + S.h) * D, wz: S.bz + D}; }
+function wakeStep(dt, on){
+  wkV += (S.v - wkV) * Math.min(1, dt * 0.8);
+  if (on && boatImg.complete && wkV > 0.006) {
+    const b = boatXf(); wkAcc += wkV * dt * 75;
+    while (wkAcc > 1) { wkAcc -= 1;
+      for (const sd of [-1, 1]) {
+        const bp = boatPt(sd < 0 ? 905 : 1114, 756, b), w0 = toWorld(bp.x + sd * 3, bp.y + 3); if (!w0) continue;
+        for (const f of [0.55, 0.36]) WK.push({wx: w0.wx, wz: w0.wz, sd, f, vx: sd * f * wkV * 0.35, age: 0, j: Math.random(), t: S.t});
+      }
+    }
+  }
+  for (let i = WK.length - 1; i >= 0; i--) { const p = WK[i]; p.wx += p.vx * dt; p.vx *= Math.exp(-0.15 * dt); p.age += dt;
+    if (p.age > 10 || p.wz - S.bz < 0.02) WK.splice(i, 1); }
+}
+function drawWake(){
+  // 船頭破水：兩邊翻起的白色水花
+  if (boatImg.complete && S.v > 0.006 && S.shrink < 0.05) {
+    const b = boatXf(), k = Math.min(1, S.v * 9);
+    for (const sd of [-1, 1]) { const bp = boatPt(sd < 0 ? 905 : 1114, 760, b), L = b.w * (0.05 + 0.05 * k);
+      for (let j = 0; j < 3; j++) { const fl = 0.8 + 0.2 * Math.sin(S.t * 9 + j * 2 + sd);
+        ctx.strokeStyle = `rgba(255,255,255,${0.75 * k * fl})`; ctx.lineWidth = 2.6 - j * 0.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(bp.x, bp.y + j * 3); ctx.quadraticCurveTo(bp.x + sd * L * 0.5, bp.y + j * 3 - 2, bp.x + sd * L * (1 - j * 0.15), bp.y + L * 0.45 + j * 4); ctx.stroke();
+        ctx.strokeStyle = `rgba(70,72,74,${0.25 * k * fl})`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(bp.x, bp.y + j * 3 + 2); ctx.quadraticCurveTo(bp.x + sd * L * 0.5, bp.y + j * 3, bp.x + sd * L * (1 - j * 0.15), bp.y + L * 0.45 + j * 4 + 2); ctx.stroke(); }
+    }
+  }
+  // 兩道往後斜斜散開的尾浪：一段一段連成平滑的線，越舊越淡
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const sd of [-1, 1]) for (const f of [0.55, 0.36]) {
+    const pts = [];
+    for (const p of WK) { if (p.sd !== sd || p.f !== f) continue; const q = proj(p.wx, p.wz); if (q) pts.push({q, p}); }
+    for (let i = 1; i < pts.length; i++) {
+      const A = pts[i - 1], B = pts[i]; if (B.p.t - A.p.t > 3) continue;
+      const a = (f > 0.5 ? 0.55 : 0.3) * Math.max(0, 1 - B.p.age / 10), w = Math.min(4, 0.7 + 0.14 / B.q.D);
+      const wob = (B.p.j - 0.5) * 0.4;
+      ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.95, a * 1.8)})`; ctx.lineWidth = w * 2.2;
+      ctx.beginPath(); ctx.moveTo(A.q.x, A.q.y); ctx.lineTo(B.q.x + wob, B.q.y); ctx.stroke();
+      ctx.strokeStyle = `rgba(80,82,85,${a * 0.9})`; ctx.lineWidth = w * 0.75;
+      ctx.beginPath(); ctx.moveTo(A.q.x - sd * w, A.q.y + w * 0.6); ctx.lineTo(B.q.x - sd * w + wob, B.q.y + w * 0.6); ctx.stroke();
+    }
+  }
+}
 
 // ================= 鏡頭升高：空拍＋拖字卡 =================
 // 兩張空拍圖（原圖像素座標）：sky1 斜看（過場用），sky2 正上方（拖字卡用，船上有三個人）
@@ -605,6 +881,8 @@ const STORY = [
    hint: '今晚除了張岱，還有誰也在大雪夜跑到湖心亭？', ex: '是金陵客：他們比張岱更早到，還帶了氈、爐和酒。'},
   {t: 'q', q: '「痴」在這裡是什麼意思？', o: ['笨、傻', '對某件事非常入迷', '生病', '害羞'], a: 1,
    hint: '大雪夜不睡覺，專程跑到湖中心看雪……這是怎樣的人？', ex: '痴是入迷。張岱藉舟子的口，寫出自己和金陵客對美景的痴迷。劉墉說：結尾不自己說，卻藉舟子之口；又不大聲說，而是小聲喃喃自語。'},
+  {t: 'q', q: '開頭張岱說「獨往湖心亭看雪」，可是船上明明還有舟子。為什麼說「獨」？', o: ['舟子是後來才上船的', '舟子只是划船的人，不是來賞雪的；懂這份雅興的只有自己', '張岱忘了船上有人', '舟子坐在另一條船上'], a: 1,
+   hint: '「獨」寫的是船上的人數，還是張岱的心情？誰懂得欣賞雪景？', ex: '「獨」寫的是心境：舟子不懂、也不是來賞雪的，能懂這份雅興的只有張岱自己——所以在亭上遇到金陵客，才那麼驚喜。'},
   {t: 'nar', bg: 'note', who: '劉墉的筆記本', text: '劉墉當過記者，他說〈湖心亭看雪〉簡直是一篇超好的「新聞特寫」：人、地、事、時、物，全有了！'},
   {t: 'sort', title: '把卡片拖進「人、地、事、時、物」', boxes: ['人', '地', '事', '時', '物'],
    cards: [['張岱、舟子、金陵二客、童子', '人'], ['西湖・湖心亭', '地'], ['雪夜坐小船遊湖，在亭上喝三杯酒', '事'], ['崇禎五年十二月，初更', '時'], ['船、酒、亭、爐', '物']],
@@ -655,7 +933,7 @@ function dlgTap(){
   if ($('dlg').hidden) return;
   const ty = ST.type;
   if (ty && ty.n < ty.full.length) { ty.n = ty.full.length; $('dlg').querySelector('.tx').textContent = ty.full; return; }
-  $('dlg').hidden = true; next();
+  $('dlg').hidden = true; S.phase === 'paint' ? pnext() : next();
 }
 $('dlg').addEventListener('click', dlgTap);
 let zhVoice = null;
@@ -748,13 +1026,15 @@ function showRes(){
       ls.appendChild(d); }); }
   o.querySelector('.nx').onclick = () => location.reload();
 }
-function storyStep(dt){
-  ST.bgT += dt;
+function typeStep(dt){ // 對話框的字一個一個出來
   const ty = ST.type;
   if (ty && ty.n < ty.full.length && !$('dlg').hidden) {
     ty.acc = (ty.acc || 0) + dt; while (ty.acc > ty.speed && ty.n < ty.full.length) { ty.acc -= ty.speed; ty.n++; }
     $('dlg').querySelector('.tx').textContent = ty.full.slice(0, ty.n);
   }
+}
+function storyStep(dt){
+  ST.bgT += dt;
   if (ST.bg === 'ting') S.boatA = BG.ting ? 0 : 1;
   else S.boatA = Math.max(0, S.boatA - dt);
   if (ST.bg === 'back' && !BG.back) { S.bz = Math.max(0.1, S.bz - dt * 0.028); S.h += (XC - S.bx / (1 - S.bz) - S.h - XC) * Math.min(1, dt * 1.5); }
@@ -836,20 +1116,27 @@ function reset(){
   $('poem').innerHTML = ''; $('poem').style.opacity = '';
   document.querySelectorAll('.ctl').forEach(c => c.classList.remove('on'));
   $('hint').classList.remove('on');
-  rings.length = 0; smoke.length = 0;
+  rings.length = 0; smoke.length = 0; WK.length = 0;
+  clearTimeout(P.timer); P.i = -1; for (const k in R) R[k] = RT[k] = 0; TINT.a = 0;
+  $('pk').hidden = true; $('words').hidden = true;
 }
 async function start(){
   if (S.phase !== 'start') return;
   if (!AC) initAudio(); else AC.resume?.();
   $('snd').hidden = !AC;
   await texReady;
-  reset(); S.phase = 'intro';
+  reset();
   $('start').style.opacity = 0; setTimeout(() => $('start').hidden = true, 1200);
+  if (location.hash === '#sky') return JUMPS[2][1]();
+  if (location.hash === '#ting') return jumpStory(0);
+  if (location.hash === '#row') return JUMPS[1][1]();
+  S.phase = 'paint'; pnext();
 }
 $('go').onclick = start;
 
 // ---------- 老師角落跳段小印章 ----------
 const JUMPS = [
+  ['〇、作畫開場', () => { S.phase = 'paint'; pnext(); }],
   ['一、划向湖心亭', () => { S.phase = 'row'; S.rev = 1.6; S.boatA = 1; showLine(0); showLine(1); showLine(2); document.querySelectorAll('.ctl').forEach(c => c.classList.add('on')); hint('按「划」往前，用 ◀ ▶ 把船頭對準湖心亭', 5); }],
   ['二、空拍拖字卡', () => { S.rev = 1.6; S.boatA = 1; S.bz = 0.27; startAir(); AIR.aO = 1; AIR.aT = 1; AIR.cam = {x: C0.x, y: C0.y, z: 1}; S.shrink = 1; airGo('q1'); dealCards(CARDS1); airMsg('把字卡拖到湖面上對應的東西（也可以先點字卡，再點湖面）。'); }],
   ['三、空拍理解題', () => { S.rev = 1.6; S.boatA = 1; S.bz = 0.27; startAir(); AIR.aO = 1; AIR.aT = 1; AIR.cam = {x: C0.x, y: C0.y, z: 1}; S.shrink = 1; AIR.placed = {hen: true, dian: true, jie: true, li: true}; airGo('mc'); $('air').classList.add('mc'); showLine(4); airMsg('湖上影子，惟長堤一痕、湖心亭一點，與余舟一芥、舟中人兩三粒而已。'); showQ(0); }],
@@ -899,17 +1186,12 @@ let last = performance.now();
 function frame(now){
   const dt = Math.min((now - last) / 1000, 0.05); last = now; S.t += dt;
   const ph = S.phase;
-  if (ph === 'intro') {
-    S.rev = Math.min(S.t / 8 * 1.45, 1.6);
-    if (S.t > 0.6) showLine(0);
-    if (S.t > 3.6) showLine(1);
-    if (S.t > 6.2) S.boatA = Math.min(1, S.boatA + dt / 1.4);
-    if (S.t > 7.0) showLine(2);
-    if (S.t > 9.5 && location.hash === '#sky') S.bz = 0.27;
-    if (S.t > 9.5 && location.hash === '#ting') { S.bz = ZMAX; S.airDone = true; }
-    if (S.t > 9.5) { S.phase = 'row'; document.querySelectorAll('.ctl').forEach(c => c.classList.add('on'));
-      hint('按「划」往前，用 ◀ ▶ 把船頭對準湖心亭', 6); }
-  } else if (ph === 'start') { S.rev = 0; }
+  if (ph === 'paint') paintStep(dt);
+  else if (ph === 'start') { S.rev = 0; }
+  else { // 作畫完以後：霧、夜色慢慢退到平常的樣子
+    for (const k of ['mist', 'night', 'wash']) R[k] += Math.max(-dt * 0.4, Math.min(dt * 0.4, RT[k] - R[k]));
+  }
+  if (ph === 'story' || ph === 'paint') typeStep(dt);
   if (ph === 'air') airStep(dt);
   if (ph === 'story') storyStep(dt);
   if (ph === 'row' || ph === 'arrive') {
@@ -943,12 +1225,18 @@ function frame(now){
   gl.uniform2f(U.R, $('gl').width, $('gl').height);
   gl.uniform4f(U.V, view.x, view.y, view.w, view.h);
   gl.uniform1f(U.bz, S.bz); gl.uniform1f(U.bx, S.bx); gl.uniform1f(U.h, S.h);
-  gl.uniform1f(U.rev, S.rev); gl.uniform1f(U.tm, S.t);
+  const full = Math.min(1, S.rev / 1.45), pa = ph === 'paint';
+  gl.uniform4f(U.rg, pa ? R.sky : full, pa ? R.mtn : full, pa ? R.wat : full, pa ? 1 : full); // 第四格：長堤一帶跟著山、水一起出現
+  gl.uniform1f(U.rp, pa ? R.pav : full); gl.uniform1f(U.cl, pa ? R.cloud : full);
+  gl.uniform1f(U.ms, R.mist); gl.uniform1f(U.wh, R.wash); gl.uniform1f(U.tm, S.t);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
   // 前景
   ctx.clearRect(0, 0, W, H);
   if (ph !== 'start') {
+    const fireA = ph === 'paint' ? R.fire : 1, snowA = ph === 'paint' ? R.snow : Math.min(1, S.rev);
+    if (R.night > 0.005) { ctx.fillStyle = `rgba(34,38,46,${0.55 * R.night})`; ctx.fillRect(0, 0, W, H); }
+    if (TINT.a > 0.005) { ctx.save(); ctx.globalAlpha = TINT.a; ctx.fillStyle = TINT.col; ctx.fillRect(0, 0, W, H); ctx.restore(); TINT.a = Math.max(0, TINT.a - dt * 0.3); }
     // 伏筆：越靠近湖心亭，遠方亭裡微微透出第二點暖紅爐火光
     if ((ph === 'row' || ph === 'arrive') && S.rev > 1.2 && S.bz > 0.08) {
       const s = 1 / (1 - S.bz), ya = YH + K * s, axs = XC - S.bx * s - S.h;
@@ -972,29 +1260,28 @@ function frame(now){
       ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, Math.max(ry, 0.5), 0, 0.35, 2.79); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * 0.8, Math.max(ry * 0.8, 0.5), 0, 3.5, 5.9); ctx.stroke();
     }
-    // 船頭推開的細浪
-    if (S.v > 0.02 && Math.random() < S.v * 6 * dt * 10) {
-      const s = Math.random() < .5 ? -1 : 1;
-      rings.push({wx: S.bx + S.h * 0.27 + s * 0.012, wz: S.bz + 0.27, r: 0.002, a: 0.25 + S.v});
-    }
+    // 船過水痕
+    wakeStep(dt, (ph === 'row' || ph === 'arrive') && S.shrink < 0.05);
+    if (S.shrink < 0.5) drawWake();
     // 小船
     if (boatImg.complete && S.boatA > 0) {
       const b = boatXf();
       ctx.save(); ctx.globalAlpha = S.boatA;
       ctx.translate(b.x + b.w / 2, b.y + b.h); ctx.rotate(b.rot); ctx.translate(-(b.x + b.w / 2), -(b.y + b.h));
-      ctx.drawImage(boatImg, b.x, b.y, b.w, b.h);
+      if (boatGray && fireA < 0.995) { ctx.drawImage(boatGray, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA * fireA; }
+      ctx.drawImage(boatImg, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA;
       // 爐火：微微閃動的紅光（全畫面唯一的顏色）
       const f = boatPt(FIRE.x, FIRE.y, b), fl = 0.75 + 0.25 * Math.sin(S.t * 9) * Math.sin(S.t * 5.3 + 1);
       const gr = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, b.w * 0.07);
-      gr.addColorStop(0, `rgba(255,96,30,${0.42 * fl})`); gr.addColorStop(1, 'rgba(255,96,30,0)');
+      gr.addColorStop(0, `rgba(255,96,30,${0.42 * fl * fireA})`); gr.addColorStop(1, 'rgba(255,96,30,0)');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(f.x, f.y, b.w * 0.07, 0, 6.283); ctx.fill();
       // 火星
-      if (Math.random() < dt * 3) embers.push({x: f.x + (Math.random() - .5) * b.w * 0.03, y: f.y - 4, vy: -20 - Math.random() * 20, a: 1});
+      if (fireA > 0.6 && Math.random() < dt * 3) embers.push({x: f.x + (Math.random() - .5) * b.w * 0.03, y: f.y - 4, vy: -20 - Math.random() * 20, a: 1});
       for (let i = embers.length - 1; i >= 0; i--) { const e = embers[i]; e.y += e.vy * dt; e.x += Math.sin(S.t * 4 + i) * 0.3; e.a -= dt * 0.9;
         if (e.a <= 0) { embers.splice(i, 1); continue; }
         ctx.fillStyle = `rgba(255,${110 + 60 * e.a | 0},40,${e.a})`; ctx.fillRect(e.x, e.y, 2, 2); }
       // 煙
-      if (Math.random() < dt * 5) smoke.push({x: f.x, y: f.y - b.h * 0.08, r: b.w * 0.01, a: 0.16, sx: (Math.random() - .5) * 6});
+      if (Math.random() < dt * 5 * fireA) smoke.push({x: f.x, y: f.y - b.h * 0.08, r: b.w * 0.01, a: 0.16, sx: (Math.random() - .5) * 6});
       ctx.restore();
     }
     for (let i = smoke.length - 1; i >= 0; i--) { const s = smoke[i];
@@ -1011,7 +1298,8 @@ function frame(now){
       const px = sx(XC + x / f.z - S.h * 0.3), py = sy(YH + f.y / f.z);
       if (px < -10 || px > W + 10) { if (f.z < 1) Object.assign(f, newFlake(false)); continue; }
       const r = f.r * (1.2 / f.z + 0.4);
-      ctx.fillStyle = `rgba(140,140,138,${Math.min(0.55, 0.25 + 0.3 / f.z) * Math.min(1, S.rev)})`;
+      const fc = 140 + 100 * R.night | 0;
+      ctx.fillStyle = `rgba(${fc},${fc},${fc - 2},${Math.min(0.55, 0.25 + 0.3 / f.z) * snowA})`;
       ctx.beginPath(); ctx.arc(px, py, Math.min(r, 4.5), 0, 6.283); ctx.fill();
     }
   }
