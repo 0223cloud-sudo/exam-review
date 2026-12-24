@@ -763,16 +763,33 @@ function storyStep(dt){
       dlg({t: 'nar', who: '劉墉的筆記本', text: '出發、到亭上相遇、再下船回去。劉墉說：從出發到結束，成為一個完滿的「圓」。'}); } }
   if (ST.endT >= 0) ST.endT += dt;
 }
-function coverImg(img, a){
-  const f = Math.max(W / img.width, H / img.height);
-  ctx.save(); ctx.globalAlpha = a; ctx.drawImage(img, (W - img.width * f) / 2, (H - img.height * f) / 2, img.width * f, img.height * f); ctx.restore();
+// 鋪滿畫面；z＞1 時以 (fx,fy)（原圖像素）為中心放大，回傳把原圖座標換成畫面座標的函式
+function coverImg(img, a, z = 1, fx = img.width / 2, fy = img.height / 2, dy = 0){
+  const f = Math.max(W / img.width, H / img.height) * z;
+  let ox = W / 2 - fx * f, oy = H / 2 - fy * f + dy;
+  ox = Math.min(0, Math.max(W - img.width * f, ox)); oy = Math.min(0, Math.max(H - img.height * f, oy));
+  ctx.save(); ctx.globalAlpha = a; ctx.drawImage(img, ox, oy, img.width * f, img.height * f); ctx.restore();
+  return (x, y) => ({x: ox + x * f, y: oy + y * f, f});
+}
+function glow(p, r, al){ // 爐火的紅光，輕輕閃動
+  const fl = 0.75 + 0.15 * Math.sin(S.t * 7.3) + 0.1 * Math.sin(S.t * 13.1);
+  ctx.save(); ctx.globalCompositeOperation = 'multiply';
+  const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+  g.addColorStop(0, `rgba(255,120,60,${al * fl})`); g.addColorStop(1, 'rgba(255,120,60,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); ctx.restore();
 }
 function drawStory(){
   if (!ST.on) return;
   const bg = ST.bg;
-  if (bg === 'ting' && BG.ting) coverImg(BG.ting, 1);
+  if (bg === 'ting' && BG.ting) { // 亭上：鏡頭慢慢推近對坐的三人
+    const m = coverImg(BG.ting, 1, 1 + 0.07 * ease(Math.min(1, ST.bgT / 24)), 1030, 720);
+    const p = m(1100, 800); glow(p, 70 * p.f, 0.35);
+  }
   if (bg === 'back') {
-    if (BG.back) coverImg(BG.back, 1);
+    if (BG.back) { // 回程：船慢慢離開，亭子越來越遠；船身輕輕晃
+      const m = coverImg(BG.back, 1, 1.12 - 0.1 * ease(Math.min(1, ST.bgT / 26)), 1100, 600, Math.sin(S.t * 1.1) * 4);
+      const p = m(1207, 521); glow(p, 26 * p.f, 0.5);
+    }
     else { // 還沒有回程圖：往回看，亭子越來越遠，只剩一點紅
       const s = 1 / (1 - S.bz), ya = YH + K * s, axs = XC - S.bx * s - S.h;
       const p = {x: sx(axs + (0.6025 - 0.605) * s), y: sy(ya + (0.455 - 0.47) * s)}, r = 7 + 10 * s, fl = 0.75 + 0.25 * Math.sin(S.t * 7);
