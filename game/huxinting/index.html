@@ -1137,7 +1137,7 @@ const ZB = {x: 990, y: 700, rx: 95, ry: 165}; // 回程圖裡舟子的身體（�
 const ZCUT = {body: {src: 'img/zi_body.webp', x: 887, y: 557, w: 190, h: 337}, oar: {src: 'img/zi_oar.webp', x: 577, y: 651, w: 530, h: 247}};
 for (const k in ZCUT) { const c = ZCUT[k], im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
   const g = cv.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1e1d1c'; g.fillRect(0, 0, cv.width, cv.height); c.ink = cv; }; im.src = c.src; }
-const ZSIDE = {x: 560, nu: 455, sh: 655, na: 560}; // 字出現的地方：舟子左邊的湖面
+const ZSIDE = {x: 745, nu: 450, sh: 640, na: 560}; // 字出現的地方：舟子左邊的湖面
 const ZI_CAPS = [[0, '看看船頭撐船的舟子……'], [1.6, '這個人，化成了墨——'], [3.6, '奴：做事的人，就是撐船的船夫。'], [5.4, '他撐船的手和槳，也化成了墨——'], [7.2, '手：用手撐船。'], [8.8, '「奴」在上，「手」在下，合起來——'], [10.2, '拏　——　看看旁邊的舟子，是不是正在「用手撐船」？'], [11.6, '劉墉：「拏」字上面是奴，下面是手，自然顯示船夫用手撐的感覺。']];
 function doZi(){ ST.zi = {t: 0, btn: false}; const z = $('zi'); z.hidden = false; z.querySelector('.big').hidden = true; z.querySelector('.cap').textContent = ''; }
 $('zi').querySelector('.big').onclick = () => { $('zi').hidden = true; ST.zi = null; next(); };
