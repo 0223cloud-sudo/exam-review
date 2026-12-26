@@ -130,6 +130,31 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #words button:active{transform:scale(.94)}
 #words button.done{opacity:.25;pointer-events:none}
 @media (max-width:600px){#words button{font-size:36px;width:68px;height:68px}}
+/* 空拍拖字卡：拖曳時字卡浮在手指上方，不擋住下面的船；紅圈標出放下的位置 */
+.wc.ghost.up{transform:translate(-50%,calc(-100% - 38px)) scale(1.08)}
+#adot{position:fixed;width:16px;height:16px;border:2.5px solid #9a3426;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:9;box-shadow:0 0 0 2px #fff8}
+/* 分類：左邊大字類別、右邊長格子、下方卡片 */
+.rows{display:grid;gap:8px}
+.rows .bin{display:grid;grid-template-columns:76px 1fr;min-height:60px;padding:0;gap:0;align-items:stretch}
+.rows .bin>b{font-size:34px;letter-spacing:0;display:grid;place-items:center;border-right:1.5px solid #0002;font-weight:700}
+.rows .slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;color:#999;font-size:15px}
+.rows .bin .wc.sm{font-size:19px;padding:6px 10px;background:#fff;color:var(--ink)}
+#sort .wc.sm{font-size:20px;padding:9px 14px}
+#sort .pan{width:min(820px,100%)}
+/* 舉杯：下方的操作列 */
+#drink{place-items:start center;background:transparent;padding-top:calc(56px + env(safe-area-inset-top,0px))}
+#drink .pan{width:min(560px,100%);padding:12px 16px;background:rgba(239,238,234,.93)}
+#drink .cups{margin:4px 0 2px}
+#drink .big{touch-action:none;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;min-width:200px}
+#drink .big i{position:absolute;left:0;top:0;bottom:0;background:rgba(200,62,30,.55);width:0}
+#drink .big span{position:relative}
+.cup.half i{background:linear-gradient(#0000 55%,#b9b6ae 55%)}
+/* 拆字動畫（拏）的字幕與按鈕 */
+#zi{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(720px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#zi .cap{background:var(--mist);border:1px solid #0003;border-radius:10px;padding:12px 20px;font-size:22px;line-height:1.6;text-align:center;box-shadow:0 6px 30px #0002;min-height:1.6em}
+#zi .big{pointer-events:auto;margin:0}
+.zicv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:12px;pointer-events:auto;z-index:3}
+.pan{position:relative}
 @media (orientation:portrait){#poem{max-height:34vh}}
 @media (prefers-reduced-motion:reduce){#poem p,#hint,.ctl,#start{transition:none}}
 </style>
@@ -148,6 +173,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="air" hidden><div id="amsg"></div><div id="cards"></div></div>
 <div id="pk" class="ov" hidden></div>
 <div id="words" hidden></div>
+<div id="zi" hidden><div class="cap"></div><button class="big" hidden>繼續 ▶</button></div>
 <div id="drink" class="ov" hidden></div>
 <div id="sort" class="ov" hidden></div>
 <div id="fin" hidden></div>
@@ -185,7 +211,7 @@ const S = {phase: 'start', t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, d
 const gl = $('gl').getContext('webgl', {antialias: false, premultipliedAlpha: false});
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;
-uniform sampler2D T;uniform vec2 R;uniform vec4 V;uniform float bz,bx,h,tm,rp,ms,cl,wh;uniform vec4 rg;uniform vec3 paper;
+uniform sampler2D T;uniform vec2 R;uniform vec4 V;uniform float bz,bx,h,tm,rp,ms,cl,wh;uniform vec4 rg;uniform vec3 bl;uniform vec3 paper;
 const float yH=${YH.toFixed(3)},k=${K.toFixed(3)},xc=${XC.toFixed(3)},bx0=${BX0.toFixed(3)};
 const vec2 AP=vec2(0.605,0.47);
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -213,6 +239,12 @@ void main(){
  vec3 tex=texture2D(T,clamp(src,0.,1.)).rgb;
  float inb=smoothstep(0.,.03,src.x)*smoothstep(1.,.97,src.x)*smoothstep(0.,.02,src.y);
  vec3 c=mix(paper,tex,inb);
+ // 長堤（有拱橋、柳樹的那條線）：墨色加深一些，但仍然淡淡的（課本：一痕，只能隱約見到）
+ float dkM=smoothstep(.438,.452,src.y)*(1.-smoothstep(.478,.49,src.y))*(1.-smoothstep(.5,.58,src.x))*(1.-isW);
+ c=clamp(paper-(paper-c)*(1.+.8*dkM),0.,1.);
+ // 山：點「山」的時候用濃墨暈出來，再慢慢退回淡色（bl.z）
+ float mM=smoothstep(.27,.33,src.y)*(1.-smoothstep(.44,.475,src.y))*(1.-isW)*(1.-dkM);
+ c=clamp(paper-(paper-c)*(1.+2.2*bl.z*mM),0.,1.);
  // 水墨暈開：天、山、水、長堤、湖心亭各自依課文畫上去（rg＝天、山、水、長堤；rp＝亭）
  float nz=(fbm(src*vec2(6.,3.)+3.7)-.5)*.09;  // 讓每一區的交界像墨暈開一樣不規則
  float yy=src.y+nz;
@@ -225,12 +257,19 @@ void main(){
  float vis=smoothstep(t-.06,t+.02,rr*.7);
  float edge=vis*(1.-vis)*4.;
  c=mix(paper,c*(1.-.14*edge),vis);
- // 雲：天上淡淡飄動的雲氣
- float sk=1.-smoothstep(.2,.36,src.y);
- c=mix(c,c*.9,cl*sk*.7*smoothstep(.5,.82,fbm(vec2(src.x*2.4+tm*.012,src.y*7.))));
+ // 天：淡墨染出灰灰的雪夜天空（bl.x，上面濃、下面淡）
+ float sk=1.-smoothstep(.16,.4,src.y);
+ float skW=bl.x*sk*(.55+.45*(1.-src.y/.36))*(.8+.4*fbm(src*vec2(3.,6.)+tm*.01));
+ c*=1.-.24*skW;
+ // 雲：天上緩緩飄動的雲，用「留白」畫出來（四周的天染灰，雲是白的），點「雲」時邊緣會暈出墨色（bl.y）
+ float cf=fbm(vec2(src.x*2.4+tm*.012,src.y*7.));
+ float cs=smoothstep(.5,.66,cf);
+ c=mix(c,paper*1.01,cl*cs*sk*.92);
+ float ce=smoothstep(.43,.5,cf)*(1.-smoothstep(.5,.58,cf));
+ c*=1.-cl*ce*sk*(.06+.16*bl.y);
  // 湖面上緩緩飄動的霧（霧凇沆碭時特別濃）
  float band=smoothstep(.34,.42,src.y)*smoothstep(.56,.46,src.y);
- c=mix(c,paper,(.22+.5*ms)*band*smoothstep(.45-.15*ms,.75,fbm(vec2(src.x*3.+tm*.015,src.y*14.))));
+ c=mix(c,paper,(1.-.65*dkM)*(.22+.5*ms)*band*smoothstep(.45-.15*ms,.75,fbm(vec2(src.x*3.+tm*.015,src.y*14.))));
  c=mix(c,paper,wh);
  gl_FragColor=vec4(c,1.);
 }`;
@@ -242,7 +281,7 @@ gl.linkProgram(prog); gl.useProgram(prog);
 const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
 const aP = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
-const U = {}; ['T','R','V','bz','bx','h','tm','paper','rg','rp','ms','cl','wh'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+const U = {}; ['T','R','V','bz','bx','h','tm','paper','rg','rp','ms','cl','wh','bl'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 gl.uniform3f(U.paper, PAPER[0]/255, PAPER[1]/255, PAPER[2]/255);
 const texReady = new Promise(res => {
   const im = new Image(); im.onload = () => {
@@ -334,7 +373,7 @@ $('snd').onclick = () => { soundOn = !soundOn; if (master) master.gain.value = s
 const GLOSS = {
   '更定': '已經是初更（晚上七點至九點）。「更」音 ㄍㄥ。',
   '拏': '牽引、乘坐。上面是「奴」、下面是「手」，顯出船夫用手撐船的感覺（音 ㄋㄚˊ）。',
-  '毳衣': '羽毛衣。「毳」由三個「毛」組成，讓人想到毛茸茸的厚衣服（音 ㄘㄨㄟˋ）。',
+  '毳衣': '用鳥獸的細毛、羽毛做成的衣服，很保暖。「毳」由三個「毛」組成，就是細細的毛（音 ㄘㄨㄟˋ）。',
   '霧凇沆碭': '霧凇：水氣遇冷凝結在枝頭的白色冰花；沆碭（ㄏㄤˋ ㄉㄤˋ）：白茫茫的樣子。',
   '一芥': '「芥」是小草，比喻極細小，這裡當作量詞形容小船渺小。',
   '鋪氈': '鋪上毛毯。「氈」音 ㄓㄢ，獸毛製成的保暖墊褥。'
@@ -401,7 +440,8 @@ addEventListener('keyup', e => { keys[e.code] = 0;
 
 // ================= 開場：跟著課文一句一句把畫畫出來 =================
 // R：畫面上每樣東西畫到哪裡（0＝還沒畫，1＝畫好）；RT：要慢慢變成的值
-const R = {sky: 0, mtn: 0, wat: 0, dike: 0, pav: 0, mist: 0, cloud: 0, wash: 0, snow: 0, night: 0, fire: 0, boat: 0};
+const R = {sky: 0, mtn: 0, wat: 0, dike: 0, pav: 0, mist: 0, cloud: 0, wash: 0, snow: 0, night: 0, fire: 0, boat: 0, bs: 0, bc: 0, bm: 0};
+const BL_ROW = [0.3, 0.5, 0.15]; // 划船時天、雲、山的墨色（作畫後停在這個值）
 const RT = Object.assign({}, R);
 const TINT = {col: '#000', a: 0};
 function tgt(o){ Object.assign(RT, o); }
@@ -505,10 +545,7 @@ const QD = (a, c, b, n = 28) => Array.from({length: n + 1}, (_, i) => { const t 
 const EL = (cx, cy, rx, ry, a0 = 0, a1 = 6.283, n = 44) => Array.from({length: n + 1}, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
 const RED = 'rgba(200,62,30,.85)', WASH = 'rgba(95,92,88,.16)';
 const ITEMS = [
-  {k: '毳衣', ok: true, wash: [[[38, 20], [24, 34], [18, 82], [50, 87], [82, 82], [76, 34], [62, 20], [50, 28]]],
-   st: [[QD([37, 20], [50, 33], [63, 20]), 3], [QD([37, 20], [23, 32], [19, 81]), 3.4], [QD([63, 20], [77, 32], [81, 81]), 3.4], [QD([19, 81], [50, 89], [81, 81]), 2.6], [LN([50, 30], [50, 85]), 1.6],
-     ...Array.from({length: 9}, (_, i) => { const x = 23 + i * 7, y = 83 + Math.sin(i * 2.1) * 1.5; return [LN([x, y], [x + 1.5, y + 4.5], 4), 1.3]; }),
-     ...Array.from({length: 6}, (_, i) => { const x = 39 + i * 4.6, y = 22 + Math.abs(2.5 - i) * -1.2 + 4; return [LN([x, y], [x + 1, y + 4], 4), 1.2]; })]},
+  {k: '毳衣', ok: true, wash: [[[38, 22], [26, 30], [18, 56], [14, 84], [50, 90], [86, 84], [82, 56], [74, 30], [62, 22], [50, 30]]], st: furCoat()},
   {k: '爐火', ok: true, wash: [[[30, 48], [33, 77], [67, 77], [70, 48]]],
    fire: [[[39, 46], [42, 33], [47, 39], [50, 22], [54, 36], [58, 30], [61, 46]]],
    st: [[EL(50, 47, 21, 5), 2.2], [QD([29, 48], [27, 67], [35, 78]), 3], [QD([71, 48], [73, 67], [65, 78]), 3], [QD([35, 78], [50, 82], [65, 78]), 2.4],
@@ -527,6 +564,24 @@ const ITEMS = [
   {k: '釣竿', wash: [],
    st: [[LN([14, 90], [86, 12], 40), 3.2], [QD([86, 12], [93, 42], [72, 74]), 0.9], [QD([72, 74], [73, 81], [67, 78], 8), 1.4], [EL(25, 78, 4.5, 4.5), 1.6]]}
 ];
+// 毳衣：外圈一圈細碎的毛邊，領口、下擺有羽毛——「毳」是鳥獸的細毛
+function feather(cx, cy, len, ang){ // 一片羽毛：中間一根羽軸，兩邊細細的羽絲
+  const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx, out = [[LN([cx, cy], [cx + dx * len, cy + dy * len], 20), 1.0]];
+  for (let i = 1; i <= 4; i++) { const u = i / 5, bx = cx + dx * len * u, by = cy + dy * len * u, l = len * 0.34 * Math.sin(Math.PI * (u * 0.9 + 0.05));
+    out.push([LN([bx, by], [bx + (nx + dx * 0.5) * l, by + (ny + dy * 0.5) * l], 6), 0.7], [LN([bx, by], [bx + (-nx + dx * 0.5) * l, by + (-ny + dy * 0.5) * l], 6), 0.7]); }
+  return out; }
+function furCoat(){
+  const L = QD([38, 22], [20, 40], [14, 84], 90), Rr = QD([62, 22], [80, 40], [86, 84], 90), B = QD([14, 84], [50, 92], [86, 84], 90);
+  const st = [[QD([38, 22], [50, 34], [62, 22], 50), 2.6], [L, 3.2], [Rr, 3.2], [B, 2.4], [LN([50, 32], [50, 88], 70), 1.4],
+    [QD([27, 34], [24, 52], [30, 66], 40), 1.6], [QD([73, 34], [76, 52], [70, 66], 40), 1.6]]; // 衣襟、袖子
+  const fur = (path, sgn) => { for (let i = 2; i < path.length - 2; i += 3) { const [x0, y0] = path[i - 1], [x1, y1] = path[i + 1], [x, y] = path[i];
+      let nx = (y1 - y0) * sgn, ny = -(x1 - x0) * sgn; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
+      const l = 3.6 + ((i * 7) % 5) * 0.7, tw = ((i * 13) % 7 - 3) * 0.14;
+      st.push([QD([x, y], [x + nx * l * 0.6, y + ny * l * 0.6], [x + (nx + tw) * l, y + (ny - tw) * l], 8), 0.8]); } };
+  fur(L, 1); fur(Rr, -1); fur(B, 1);
+  [[44, 24, -2.2], [41, 27, -2.6], [56, 24, -0.9], [59, 27, -0.5], [50, 27, -1.57]].forEach(([x, y, a]) => st.push(...feather(x, y, 9, a)));
+  [[22, 86, 2.0], [36, 89, 1.7], [64, 89, 1.45], [78, 86, 1.15]].forEach(([x, y, a]) => st.push(...feather(x, y, 7, a)));
+  return st; }
 const ITEM_HINT = {'酒壺': '酒是到了亭上，金陵客請他喝的，不是自己帶的。', '燈籠': '課文沒寫帶燈。再看看「擁○衣、○火」。',
   '書': '張岱是去看雪的，課文沒寫帶書。', '傘': '課文沒提到傘。再看看「擁○衣、○火」。', '釣竿': '他不是去釣魚，是去看雪的。'};
 function rnd(seed){ let x = seed * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
@@ -560,18 +615,55 @@ function doPack(){
     b.onclick = () => {
       if (b.classList.contains('got')) return;
       if (it.ok) { b.classList.add('got'); dingSound(true); got++;
-        fb.textContent = it.k === '爐火' ? '爐火：烤火取暖的小火爐，還可以溫酒。' : '毳衣：用鳥獸細毛做的厚衣，「擁」是把它裹在身上。';
-        if (got === 2) {
-          RES.push({q: '上船前，張岱帶了哪兩樣東西？', ok: wrong === 0, ans: '毳衣、爐火', ex: '「擁毳衣、爐火」：裹著毛衣、帶著火爐。酒是到了亭上，金陵客請他喝的。'});
-          setTimeout(() => { o.hidden = true; tgt({fire: 1}); hint('畫上出現了第一個顏色：爐火的紅', 5); pnext(); }, 1300);
-        }
+        fb.textContent = it.k === '爐火' ? '爐火：烤火取暖的小火爐，還可以溫酒。' : '毳衣：用鳥獸的細毛和羽毛做的厚衣服。「擁」是把它緊緊裹在身上——大雪夜的湖上真的很冷。';
+        const after = () => { if (got === 2) done2(); };
+        if (it.k === '毳衣') cuiAnim(o.querySelector('.pan'), it, after); else after();
       } else { wrong++; dingSound(false); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb.textContent = ITEM_HINT[it.k]; }
     };
   });
+  function done2(){
+        {
+          RES.push({q: '上船前，張岱帶了哪兩樣東西？', ok: wrong === 0, ans: '毳衣、爐火', ex: '「擁毳衣、爐火」：裹著用鳥獸細毛、羽毛做成的厚衣，帶著火爐。酒是到了亭上，金陵客請他喝的。'});
+          setTimeout(() => { o.hidden = true; tgt({fire: 1}); hint('畫上出現了第一個顏色：爐火的紅', 5); pnext(); }, 1300);
+        }
+  }
   const t0 = performance.now();
   (function anim(now){ if (o.hidden) return; let all = true;
     cvs.forEach(([cv, it], i) => { const t = Math.min(1, (now - t0) / 1000 / 1.6 - i * 0.12); if (t < 1) all = false; paintItem(cv, it, Math.max(0, t)); });
     if (!all) requestAnimationFrame(anim); })(t0);
+}
+// ---- 拆字：「毳」＝三個「毛」，毛長出細細的絨毛，聚成一件毛茸茸的厚衣，飛上船 ----
+const ZF = '"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai",serif';
+function cuiAnim(pan, it, done){
+  const cv = document.createElement('canvas'); cv.className = 'zicv'; pan.appendChild(cv);
+  const dpr = Math.min(2, devicePixelRatio || 1), w = pan.clientWidth, h = pan.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d');
+  const coat = document.createElement('canvas'); coat.width = coat.height = 400; paintItem(coat, it, 1);
+  const t0 = performance.now(), sz = Math.min(w, h) * 0.5, cx = w / 2, cy = h * 0.44;
+  const caps = [[0, '「毳」這個字多妙！'], [1.7, '由三個「毛」組成——'], [3.2, '毛很多、很細、很密……'], [4.8, '讓人想到毛茸茸的厚衣服。（劉墉）'], [6.6, '張岱把它「擁」在身上，上船！']];
+  const FUR = Array.from({length: 3}, (_, j) => Array.from({length: 46}, (_, i) => { const r = rnd(j * 97 + i)(); return {a: i / 46 * 6.283 + r * 0.3, l: 0.5 + r * 0.6, d: rnd(i * 31 + j)()}; }));
+  (function f(now){
+    const t = (now - t0) / 1000;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.fillStyle = `rgba(239,238,234,${Math.min(0.97, t * 3)})`; g.fillRect(0, 0, w, h);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b2a28';
+    const sp = ease((t - 1.7) / 1.2), fade = 1 - ease((t - 4.8) / 0.8);
+    if (t < 1.75) { g.globalAlpha = ease(t / 0.8); g.font = `700 ${sz}px ${ZF}`; g.fillText('毳', cx, cy); }
+    else if (fade > 0) { // 三個「毛」散開成品字形，再長出絨毛
+      g.globalAlpha = fade;
+      const s0 = sz * 0.5, s1 = sz * 0.56, P0 = [[cx, cy - sz * 0.25], [cx - sz * 0.24, cy + sz * 0.22], [cx + sz * 0.24, cy + sz * 0.22]], P1 = [[cx, cy - sz * 0.42], [cx - sz * 0.62, cy + sz * 0.3], [cx + sz * 0.62, cy + sz * 0.3]];
+      P0.forEach((p0, j) => { const x = p0[0] + (P1[j][0] - p0[0]) * sp, y = p0[1] + (P1[j][1] - p0[1]) * sp, fs = (j ? s0 * 0.92 : s0) + (s1 - s0) * sp;
+        g.font = `700 ${fs}px ${ZF}`; g.fillStyle = '#2b2a28'; g.fillText('毛', x, y);
+        const gr = ease((t - 3.1) / 1.4); if (gr > 0) FUR[j].forEach(q => { if (q.d > gr) return; const r0 = fs * 0.4, l = fs * (0.1 + 0.2 * q.l) * gr, bend = (q.d - 0.5) * 0.5;
+          brush(g, QD([x + Math.cos(q.a) * r0, y + Math.sin(q.a) * r0], [x + Math.cos(q.a + bend * 0.5) * (r0 + l * 0.6), y + Math.sin(q.a + bend * 0.5) * (r0 + l * 0.6)], [x + Math.cos(q.a + bend) * (r0 + l), y + Math.sin(q.a + bend) * (r0 + l)], 14), fs * 0.022, 1, rnd(q.a * 100)); }); });
+    }
+    g.globalAlpha = 1;
+    const ca = ease((t - 5.0) / 0.8), fly = ease((t - 6.6) / 1.1);
+    if (ca > 0) { const cs = sz * 1.15 * (1 - 0.7 * fly); g.globalAlpha = ca * (1 - fly * 0.8); g.drawImage(coat, cx - cs / 2, cy - cs / 2 + fly * h * 0.45, cs, cs); g.globalAlpha = 1; }
+    let cap = ''; for (const [at, c] of caps) if (t >= at) cap = c;
+    g.font = `600 ${Math.max(18, Math.min(26, w / 22))}px ${ZF}`; g.fillStyle = '#2b2a28'; g.fillText(cap, cx, h - 34);
+    if (t < 7.8) requestAnimationFrame(f); else { cv.remove(); done(); }
+  })(t0);
 }
 // ---- 天與雲、與山、與水：點一個字，把它畫上去 ----
 function doWords(){
@@ -580,6 +672,10 @@ function doWords(){
   [['天', 'sky'], ['雲', 'cloud'], ['山', 'mtn'], ['水', 'wat']].forEach(([ch, k]) => {
     const b = document.createElement('button'); b.textContent = ch; w.appendChild(b);
     b.onclick = () => { b.classList.add('done'); RT[k] = 1; brushSound();
+      // 點下去先用濃墨暈開，看得出「畫上去了」，再慢慢退回淡淡的樣子
+      const bk = {sky: 'bs', cloud: 'bc', mtn: 'bm'}[k], settle = {bs: BL_ROW[0], bc: BL_ROW[1], bm: BL_ROW[2]};
+      if (bk) { RT[bk] = 1; if (k === 'cloud') RT.sky = 1; setTimeout(() => { if (S.phase === 'paint') RT[bk] = settle[bk]; }, 3400); }
+      if (k === 'mtn') RT.mist = 0.5; if (k === 'sky' && RT.bc < BL_ROW[1]) RT.bc = 0.2;
       if (--left === 0) { $('hint').classList.remove('on');
         P.timer = setTimeout(() => { w.hidden = true; tgt({wash: 0.6}); hint('上下一白……', 3);
           P.timer = setTimeout(() => { tgt({wash: 0, mist: 0.35}); P.timer = setTimeout(pnext, 1600); }, 2400); }, 2200); } };
@@ -592,7 +688,7 @@ function brushSound(){ // 毛筆刷過宣紙的聲音
   s.connect(bp); bp.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + 0.95);
 }
 function paintStep(dt){
-  for (const k in RT) { const sp = k === 'wash' ? 0.7 : k === 'night' ? 0.5 : 0.42; R[k] += Math.max(-dt * sp, Math.min(dt * sp, RT[k] - R[k])); }
+  for (const k in RT) { const sp = k === 'wash' ? 0.7 : k === 'night' ? 0.5 : k[0] === 'b' && k.length === 2 ? (RT[k] > R[k] ? 1.4 : 0.35) : ['sky', 'mtn', 'wat', 'cloud'].includes(k) ? 0.9 : 0.42; R[k] += Math.max(-dt * sp, Math.min(dt * sp, RT[k] - R[k])); }
   S.boatA = R.boat;
 }
 // ---- 船過水痕：船頭把水推開，向兩旁斜斜散開的兩道尾浪 ----
@@ -645,7 +741,22 @@ function drawWake(){
 // ================= 鏡頭升高：空拍＋拖字卡 =================
 // 兩張空拍圖（原圖像素座標）：sky1 斜看（過場用），sky2 正上方（拖字卡用，船上有三個人）
 const SKY1 = new Image(); SKY1.src = 'img/sky1.jpg';
-const SKY2 = new Image(); SKY2.src = 'img/sky2.jpg';
+const SKY2 = new Image(); let SKY2B = null;
+SKY2.onload = () => { // 長堤上補畫兩座小拱橋和幾棵柳樹，讓學生認得出「就是剛剛遠方那條有橋的長堤」
+  const c = document.createElement('canvas'); c.width = SKY2.width; c.height = SKY2.height; const g = c.getContext('2d'); g.drawImage(SKY2, 0, 0);
+  const at = u => [DIKE[0][0] + (DIKE[1][0] - DIKE[0][0]) * u, DIKE[0][1] + (DIKE[1][1] - DIKE[0][1]) * u + 2], ang = Math.atan2(DIKE[1][1] - DIKE[0][1], DIKE[1][0] - DIKE[0][0]);
+  const rr = rnd(7), ink = a => `rgba(52,52,50,${a})`;
+  for (const u of [0.3, 0.56]) { const [x, y] = at(u); g.save(); g.translate(x, y); g.rotate(ang);
+    brush(g, QD([-30, 1], [0, -15], [30, 1], 30), 3.2, 1, rr, ink(.55)); // 拱起的橋面
+    brush(g, QD([-26, 3], [0, -10], [26, 3], 26), 2, 1, rr, ink(.45));
+    brush(g, EL(0, 5, 9, 8, 3.3, 6.1, 16), 2, 1, rr, ink(.5)); // 橋洞
+    for (let k = -3; k <= 3; k++) { const px = k * 7.5, py = 1 - 15 * (1 - (k / 4) ** 2); brush(g, LN([px, py - 1], [px, py - 6], 3), 1.1, 1, rr, ink(.4)); } // 欄杆
+    g.restore(); }
+  for (const u of [0.1, 0.15, 0.22, 0.4, 0.45, 0.66, 0.72, 0.8]) { const [x, y] = at(u + (rr() - .5) * 0.01), s = 0.8 + rr() * 0.5, side = rr() < 0.6 ? -1 : 1, ty = y + side * (7 + rr() * 4);
+    for (let k = 0; k < 9; k++) { const a = rr() * 6.283, d = rr() * 6 * s; g.fillStyle = ink(.12 + rr() * .14); g.beginPath(); g.arc(x + Math.cos(a) * d, ty + Math.sin(a) * d * 0.7, (2 + rr() * 2.5) * s, 0, 6.283); g.fill(); } // 從上面看的柳樹：一團淡淡的墨點
+    g.fillStyle = ink(.28); g.beginPath(); g.arc(x, ty, 1.1 * s, 0, 6.283); g.fill(); }
+  SKY2B = c; };
+SKY2.src = 'img/sky2.jpg';
 const C0 = {x: 1010, y: 540}, BOATC = {x: 830, y: 828};
 const DIKE = [[40, 245], [1560, 110]];
 const PEOPLE = [[792, 840], [820, 842], [850, 806]];
@@ -695,7 +806,7 @@ function drawSky(img, a, c){
   if (a <= 0 || !img.complete) return;
   c = fitCam(c); const f = airF() * c.z, p = a2s(0, 0, c);
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#efeeea'; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(img, p.x, p.y, IW * f, IH * f); ctx.restore();
+  ctx.drawImage(img === SKY2 && SKY2B ? SKY2B : img, p.x, p.y, IW * f, IH * f); ctx.restore();
 }
 function boatZoom(){ return 0.42 * Math.min(W, H) / (170 * airF()); }
 function airMsg(t){ $('amsg').textContent = t; $('amsg').hidden = !t; }
@@ -766,7 +877,7 @@ function placeCard(el, c, p){
     AIR.placed[c.k] = true; el.remove(); dingSound(true);
     if (AIR.stage === 'q1' && CARDS1.every(x => AIR.placed[x.k])) {
       airMsg('找到了！再靠近小船看看。');
-      setTimeout(() => { AIR.from = {...AIR.cam}; AIR.to = {x: BOATC.x, y: BOATC.y - 10, z: boatZoom()}; airGo('zin'); airMsg(''); }, 900);
+      setTimeout(() => { AIR.from = {...AIR.cam}; AIR.to = {x: BOATC.x, y: BOATC.y - 10 + 0.12 * H / (airF() * boatZoom()), z: boatZoom()}; airGo('zin'); airMsg(''); }, 900);
     } else if (AIR.stage === 'q2') {
       airMsg('對！船裡的人，小得像兩三粒米。');
       setTimeout(() => { AIR.from = {...AIR.cam}; AIR.to = {x: C0.x, y: C0.y, z: 1}; airGo('zout'); }, 1300);
@@ -786,17 +897,18 @@ function dealCards(list){
 function dragCard(e, el, c){
   e.preventDefault();
   const sx0 = e.clientX, sy0 = e.clientY;
-  let moved = false, g = null;
+  let moved = false, g = null, dot = null;
   const mv = ev => {
     if (!moved && Math.hypot(ev.clientX - sx0, ev.clientY - sy0) > 10) {
       moved = true; clearPicked();
-      g = el.cloneNode(true); g.classList.add('ghost'); document.body.appendChild(g); el.classList.add('drag');
+      g = el.cloneNode(true); g.classList.add('ghost', 'up'); document.body.appendChild(g); el.classList.add('drag');
+      dot = document.createElement('div'); dot.id = 'adot'; document.body.appendChild(dot);
     }
-    if (g) { g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; }
+    if (g) { g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; dot.style.left = ev.clientX + 'px'; dot.style.top = ev.clientY + 'px'; }
   };
   const up = ev => {
     removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-    if (g) { g.remove(); el.classList.remove('drag'); }
+    if (g) { g.remove(); dot.remove(); el.classList.remove('drag'); }
     if (ev.type === 'pointercancel') return;
     if (!moved) {
       // 平板友善：點一下選取字卡，再直接點湖面對應位置！
@@ -853,7 +965,7 @@ function dingSound(ok){
 // ================= 後半段：亭上、回程、劉墉的筆記本、結尾 =================
 // 亭上、回程的圖（老師用 Gemini 生成 ⑦⑧）。還沒有圖時用湖景代替。
 const BG = {};
-[['ting', 'img/ting.jpg'], ['back', 'img/back.jpg']].forEach(([k, src]) => {
+[['ting', 'img/ting.jpg'], ['back', 'img/back.jpg'], ['drink', 'img/drink.jpg']].forEach(([k, src]) => {
   const im = new Image(); im.onload = () => BG[k] = im; im.src = src; });
 const STORY = [
   {t: 'nar', bg: 'ting', text: '到亭上，有兩人鋪氈對坐，一童子燒酒，爐正沸。'},
@@ -885,13 +997,14 @@ const STORY = [
    hint: '「獨」寫的是船上的人數，還是張岱的心情？誰懂得欣賞雪景？', ex: '「獨」寫的是心境：舟子不懂、也不是來賞雪的，能懂這份雅興的只有張岱自己——所以在亭上遇到金陵客，才那麼驚喜。'},
   {t: 'nar', bg: 'note', who: '劉墉的筆記本', text: '劉墉當過記者，他說〈湖心亭看雪〉簡直是一篇超好的「新聞特寫」：人、地、事、時、物，全有了！'},
   {t: 'sort', title: '把卡片拖進「人、地、事、時、物」', boxes: ['人', '地', '事', '時', '物'],
-   cards: [['張岱、舟子、金陵二客、童子', '人'], ['西湖・湖心亭', '地'], ['雪夜坐小船遊湖，在亭上喝三杯酒', '事'], ['崇禎五年十二月，初更', '時'], ['船、酒、亭、爐', '物']],
+   cards: [['張岱、舟子、金陵二客、童子（也可能還有張岱的僕人）', '人'], ['西湖：湖心亭一點、長堤一痕', '地'], ['雪夜坐小船遊湖，登上湖心亭和金陵客喝三杯酒，再坐船回家', '事'], ['崇禎五年十二月，大雪三日，初更過後', '時'], ['船、酒、亭、爐', '物']],
    ex: '劉墉：這些素材雖然簡單，在張岱的匠心安排下，卻顯得意味深長！'},
   {t: 'nar', who: '劉墉的筆記本', text: '劉墉說，張岱「工於用字、善於造景、長於著色」。'},
-  {t: 'q', q: '張岱不說「撐」一條船，卻用「拏」。劉墉覺得「拏」好在哪裡？', o: ['筆畫比較少，比較好寫', '上面是奴、下面是手，顯示船夫用手撐船的感覺', '念起來比較好聽', '表示船很重'], a: 1,
+  {t: 'zi', bg: 'back'},
+  {t: 'q', bg: 'note', q: '張岱不說「撐」一條船，卻用「拏」。劉墉覺得「拏」好在哪裡？', o: ['筆畫比較少，比較好寫', '上面是奴、下面是手，顯示船夫用手撐船的感覺', '念起來比較好聽', '表示船很重'], a: 1,
    hint: '把「拏」拆開：上面是什麼字？下面是什麼字？', ex: '拏＝奴＋手，自然顯示船夫用手撐船的感覺。'},
   {t: 'q', q: '「擁毳衣、爐火」的「毳」由三個「毛」組成，讓人想到什麼？', o: ['毛茸茸的厚衣服', '很長的頭髮', '一群小動物', '下雨天'], a: 0,
-   hint: '課本注釋：毳衣＝羽毛衣。', ex: '三個毛，讓人想到毛茸茸的厚衣服，也透露天氣很冷。'},
+   hint: '還記得收行李時，「毳」字拆開變成什麼嗎？', ex: '劉墉：「毳」由三個「毛」組成，讓人想到毛茸茸的厚衣服（用鳥獸細毛、羽毛做成），也透露天氣很冷。'},
   {t: 'q', q: '這一路上，畫面裡唯一有顏色的是什麼？', o: ['雪', '爐火的紅', '湖水的藍', '亭子的綠'], a: 1,
    hint: '回想船上那個一直在冒煙的東西。', ex: '劉墉說：在一片白山黑水之間，爐火添了一點「紅」——這就是「長於著色」。這個遊戲也是照這樣畫的。'},
   {t: 'nar', who: '劉墉的筆記本', text: '劉墉還說：這篇有「有聲」，也有「無聲」。你剛剛一路只聽到槳聲，到了亭上才聽到有人說話。'},
@@ -904,7 +1017,7 @@ const STORY = [
   {t: 'ending', bg: 'end'},
   {t: 'result'}
 ];
-const ST = {on: false, i: -1, bg: '', bgT: 0, type: null, route: null, endT: -1};
+const ST = {on: false, i: -1, bg: '', bgT: 0, type: null, route: null, endT: -1, zi: null};
 
 function hideDock(){ const d = $('dock'); d.classList.remove('on'); d.hidden = true; }
 $('dock').onclick = () => { hideDock(); startStory(); };
@@ -918,7 +1031,7 @@ function startStory(){
 function next(){
   const s = STORY[++ST.i]; if (!s) return;
   if (s.bg && s.bg !== ST.bg) { ST.bg = s.bg; ST.bgT = 0; }
-  ({nar: dlg, say: dlg, q: x => qAsk(x, '繼續 ▶', next, 'st'), drink: doDrink, sort: doSort, route: doRoute, ending: doEnding, result: showRes})[s.t](s);
+  ({nar: dlg, say: dlg, q: x => qAsk(x, '繼續 ▶', next, 'st'), drink: doDrink, zi: doZi, sort: doSort, route: doRoute, ending: doEnding, result: showRes})[s.t](s);
 }
 // ---- 對話框（字一個一個出來；「say」用平板的語音念出來） ----
 function dlg(s){
@@ -946,16 +1059,40 @@ function speak(text, o){
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
-// ---- 舉杯：強飲三大白 ----
+// ---- 舉杯：強飲三大白。按住才會喝，一杯比一杯難，畫面越來越晃 ----
+const DR = {on: false, n: 0, p: 0, hold: false, need: [0.9, 1.9, 3.2], drunk: 0, done: false};
+const DR_MSG = [
+  ['金陵客把你的大杯倒得滿滿的。按住「喝」，把這一大白喝下去。', '好酒量！金陵客笑著又給你滿上了。'],
+  ['第二大白……按住，慢慢喝。（心裡想：其實……不太能喝了）', '頭開始有點暈了……金陵客還在倒！'],
+  ['最後一大白！要按很久——手一放開，就前功盡棄。', '三大白！強飲而別。']];
 function doDrink(){
-  const o = $('drink'); o.hidden = false; let n = 0;
-  o.innerHTML = `<div class="pan"><div class="tt">拉余同飲</div><div class="cups">${['一大白', '二大白', '三大白'].map(t => `<div class="cup"><i></i>${t}</div>`).join('')}</div><button class="big">舉杯</button><div class="fb">金陵客拉你一起喝。點「舉杯」，喝下三大白。</div></div>`;
-  const fb = o.querySelector('.fb'), cups = o.querySelectorAll('.cup');
-  o.querySelector('.big').onclick = () => {
-    if (n >= 3) return; cups[n++].classList.add('done'); pourSound();
-    fb.textContent = ['乾了一大杯！', '再一杯！（有點勉強了……）', '三大白！強飲而別。'][n - 1];
-    if (n === 3) setTimeout(() => { o.hidden = true; next(); }, 1400);
-  };
+  const o = $('drink'); o.hidden = false; Object.assign(DR, {on: true, n: 0, p: 0, hold: false, done: false});
+  ST.bg = 'drink'; ST.bgT = 0; pourSound();
+  o.innerHTML = `<div class="pan"><div class="cups">${['一大白', '二大白', '三大白'].map(t => `<div class="cup"><i></i>${t}</div>`).join('')}</div><button class="big"><i></i><span>按住　喝</span></button><div class="fb"></div></div>`;
+  const fb = o.querySelector('.fb'), btn = o.querySelector('.big'); fb.textContent = DR_MSG[0][0];
+  const on = e => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); if (!DR.done) DR.hold = true; };
+  const off = () => { if (DR.hold && DR.p > 0.05 && DR.p < 1 && DR.n === 2) fb.textContent = '手一鬆……還沒喝完！再按住，勉強喝下去。'; DR.hold = false; };
+  btn.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => btn.addEventListener(ev, off));
+  DR.ui = {fb, btn, cups: o.querySelectorAll('.cup'), bar: btn.querySelector('i')};
+}
+function drinkStep(dt){
+  if (!DR.on) { DR.drunk = Math.max(0, DR.drunk - dt * 0.12); return; }
+  if (DR.done) return;
+  const u = DR.ui;
+  if (DR.hold) { DR.p += dt / DR.need[DR.n]; if (Math.random() < dt * 3) sipSound(); }
+  else DR.p = Math.max(0, DR.p - dt * (DR.n === 2 ? 0.5 : 0.25)); // 放開手：沒喝完的又「滿」回來
+  u.bar.style.width = Math.min(100, DR.p * 100) + '%'; u.cups[DR.n].classList.toggle('half', DR.p > 0.45);
+  if (DR.p >= 1) {
+    u.cups[DR.n].classList.remove('half'); u.cups[DR.n].classList.add('done'); dingSound(true);
+    u.fb.textContent = DR_MSG[DR.n][1]; DR.drunk = Math.min(1, DR.drunk + 0.38); DR.n++; DR.p = 0; DR.hold = false;
+    if (DR.n === 3) { DR.done = true; setTimeout(() => { $('drink').hidden = true; DR.on = false; ST.bg = 'ting'; ST.bgT = 0.6; next(); }, 1800); }
+    else setTimeout(() => { if (!DR.done) { pourSound(); u.fb.textContent = DR_MSG[DR.n][0]; } }, 1400);
+  }
+}
+function sipSound(){
+  if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(180 + Math.random() * 80, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.12);
+  g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.15);
 }
 function pourSound(){
   if (!AC) return; const t = AC.currentTime, s = AC.createBufferSource(); s.buffer = AC.noise;
@@ -966,10 +1103,10 @@ function pourSound(){
 // ---- 分類：拖卡片到格子 ----
 function doSort(s){
   const o = $('sort'); o.hidden = false;
-  o.innerHTML = `<div class="pan"><div class="tt"></div><div class="bins"></div><div class="pile"></div><div class="fb"></div></div>`;
+  o.innerHTML = `<div class="pan"><div class="tt"></div><div class="rows"></div><div class="pile"></div><div class="fb"></div></div>`;
   o.querySelector('.tt').textContent = s.title;
-  const bins = o.querySelector('.bins'), pile = o.querySelector('.pile'), fb = o.querySelector('.fb');
-  s.boxes.forEach(k => { const b = document.createElement('div'); b.className = 'bin'; b.dataset.k = k; b.innerHTML = '<b></b>'; b.firstChild.textContent = k; bins.appendChild(b); });
+  const bins = o.querySelector('.rows'), pile = o.querySelector('.pile'), fb = o.querySelector('.fb');
+  s.boxes.forEach(k => { const b = document.createElement('div'); b.className = 'bin'; b.dataset.k = k; b.innerHTML = '<b></b><div class="slot">把卡片拖到這裡</div>'; b.firstChild.textContent = k; bins.appendChild(b); });
   let left = s.cards.length;
   s.cards.slice().sort(() => Math.random() - .5).forEach(([txt, k]) => {
     const c = document.createElement('div'); c.className = 'wc sm'; c.textContent = txt;
@@ -985,7 +1122,7 @@ function doSort(s){
         removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         g.remove(); c.classList.remove('drag'); if (hot) hot.classList.remove('hot');
         if (ev.type === 'pointercancel' || !hot) return;
-        if (hot.dataset.k === k) { hot.appendChild(c); dingSound(true); fb.textContent = '對！';
+        if (hot.dataset.k === k) { const sl = hot.querySelector('.slot'); if (sl.firstChild?.nodeType === 3) sl.textContent = ''; sl.appendChild(c); dingSound(true); fb.textContent = '對！';
           if (--left === 0) { fb.textContent = s.ex; const n = document.createElement('button'); n.className = 'nx'; n.textContent = '繼續 ▶';
             n.onclick = () => { o.hidden = true; next(); }; o.querySelector('.pan').appendChild(n); } }
         else { dingSound(false); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); fb.textContent = `「${txt}」不是「${hot.dataset.k}」，再想想看。`; }
@@ -995,12 +1132,56 @@ function doSort(s){
     pile.appendChild(c);
   });
 }
+// ---- 拆字：「拏」＝上面「奴」＋下面「手」，配回程圖裡撐船的舟子 ----
+const ZI_PERSON = {x: 990, y: 715, r: 175}, ZI_HANDS = {x: 1010, y: 685, rx: 130, ry: 60};
+const ZI_CAPS = [[0, '張岱不說「撐」一條船，卻用「拏」。'], [2.2, '「拏」字上面是「奴」，下面是「手」——'], [4.2, '奴：做事的人，就是撐船的船夫。'], [6.6, '手：船夫的一雙手，握著槳。'], [9.0, '劉墉：「拏」字上面是奴，下面是手，自然顯示船夫用手撐的感覺。']];
+function doZi(){ ST.zi = {t: 0, btn: false}; const z = $('zi'); z.hidden = false; z.querySelector('.big').hidden = true; z.querySelector('.cap').textContent = ''; }
+$('zi').querySelector('.big').onclick = () => { $('zi').hidden = true; ST.zi = null; next(); };
+function drawZi(m){
+  const Z = ST.zi; if (!Z) return; const t = Z.t;
+  let cap = ''; for (const [at, c] of ZI_CAPS) if (t >= at) cap = c;
+  const ce = $('zi').querySelector('.cap'); if (ce.textContent !== cap) ce.textContent = cap;
+  if (t > 10.2 && !Z.btn) { Z.btn = true; $('zi').querySelector('.big').hidden = false; }
+  // 前面先蓋一層宣紙，拆開後慢慢露出舟子
+  const veil = 0.82 - 0.5 * ease((t - 3.2) / 1.2) + 0.35 * ease((t - 8.8) / 1);
+  ctx.fillStyle = `rgba(239,238,234,${veil})`; ctx.fillRect(0, 0, W, H);
+  const sz = Math.min(W, H) * 0.42, cx = W / 2, cy = H * 0.42;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const split = ease((t - 2.4) / 1.2) * (1 - ease((t - 8.6) / 1.2));
+  if (t < 2.6 || t > 9.6) { // 整個「拏」字：由上往下像毛筆寫出來
+    const rv = t < 2.6 ? ease(t / 1.6) : 1, a = t > 9.6 ? ease((t - 9.6) / 0.5) : 1;
+    ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.rect(0, cy - sz * 0.6, W, sz * 1.2 * rv); ctx.clip();
+    ctx.fillStyle = '#2b2a28'; ctx.font = `700 ${sz}px ${ZF}`; ctx.fillText('拏', cx, cy); ctx.restore();
+  } else { // 拆成「奴」和「手」，各自移到旁邊，指著舟子和他的手
+    const pp = m(ZI_PERSON.x, ZI_PERSON.y), hp = m(ZI_HANDS.x, ZI_HANDS.y), f = pp.f;
+    const nuX = cx + (W * 0.2 - cx) * split, nuY = (cy - sz * 0.22) + (H * 0.3 - cy + sz * 0.22) * split;
+    const shX = cx + (W * 0.8 - cx) * split, shY = (cy + sz * 0.26) + (H * 0.5 - cy - sz * 0.26) * split;
+    const fs = sz * (0.5 + 0.12 * split), hiN = ease((t - 4.2) / 0.5) * (1 - ease((t - 6.6) / 0.5)), hiS = ease((t - 6.6) / 0.5) * (1 - ease((t - 8.6) / 0.5));
+    for (const [ch, x, y, hi] of [['奴', nuX, nuY, hiN], ['手', shX, shY, hiS]]) {
+      ctx.font = `700 ${fs}px ${ZF}`; ctx.fillStyle = hi > 0.05 ? `rgb(${43 + 111 * hi | 0},${42 + 10 * hi | 0},${40 - 2 * hi | 0})` : '#2b2a28';
+      ctx.save(); ctx.shadowColor = '#efeeea'; ctx.shadowBlur = 14; ctx.fillText(ch, x, y); ctx.restore(); }
+    ctx.save(); ctx.strokeStyle = 'rgba(154,52,38,.85)'; ctx.lineWidth = 3.5; ctx.setLineDash([]); ctx.lineCap = 'round';
+    if (hiN > 0.01) { ctx.globalAlpha = hiN; ctx.beginPath(); ctx.arc(pp.x, pp.y, ZI_PERSON.r * f, 0, 6.283 * hiN); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(nuX + fs * 0.45, nuY); ctx.lineTo(pp.x - ZI_PERSON.r * f * 0.9, pp.y - ZI_PERSON.r * f * 0.3); ctx.stroke(); }
+    if (hiS > 0.01) { ctx.globalAlpha = hiS; ctx.beginPath(); ctx.ellipse(hp.x, hp.y, ZI_HANDS.rx * f, ZI_HANDS.ry * f, -0.25, 0, 6.283 * hiS); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(shX - fs * 0.45, shY); ctx.lineTo(hp.x + ZI_HANDS.rx * f * 0.95, hp.y); ctx.stroke(); }
+    ctx.restore();
+  }
+}
 // ---- 路線圖：一個完滿的「圓」 ----
-const ROUTE = [[150, 1060], [520, 980], [830, 828], [1060, 600], [1215, 455], [1330, 560], [1180, 820], [760, 1020], [260, 1100]];
+// 從岸邊出發，經過湖心亭，再回到同一個地方：用毛筆一筆畫成首尾相接的圓（像禪畫的「圓相」）
+const RC = {x: 1000, y: 690}, RR = Math.hypot(1215 - 1000, 440 - 690), RA0 = 2.2; // 起點的角度（左下方）
 function doRoute(){ ST.route = {t: 0, shown: false}; ST.bg = 'route'; ST.bgT = 0; }
-function routePt(u){ // 沿著路線取點（0～1）
-  const n = ROUTE.length - 1, f = Math.min(u, 0.9999) * n, i = Math.floor(f), r = f - i;
-  return [ROUTE[i][0] + (ROUTE[i + 1][0] - ROUTE[i][0]) * r, ROUTE[i][1] + (ROUTE[i + 1][1] - ROUTE[i][1]) * r];
+function routePt(u){ const a = RA0 - u * 6.283 * 1.04; return [RC.x + Math.cos(a) * RR, RC.y + Math.sin(a) * RR * 0.92]; }
+function inkCircle(pts, w, u){ // 毛筆一筆畫圓：起筆重、中間穩、收筆變細並帶飛白
+  const n = pts.length - 1, m = Math.floor(n * u), rr = rnd(5);
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#3a3936';
+  for (let i = 1; i <= m; i++) { const v = i / n, wd = w * (0.78 + 0.32 * Math.sin(v * 6.283 - 0.6)) * (v < 0.06 ? 0.7 + 5 * v : v > 0.75 ? Math.max(0.15, 1 - (v - 0.75) * 3.2) : 1) * (0.9 + 0.2 * rr());
+    const dry = v > 0.7 && rr() < (v - 0.7) * 1.6; ctx.globalAlpha = dry ? 0.25 : 0.82;
+    ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+    if (v > 0.55) { ctx.globalAlpha = 0.35; ctx.lineWidth = wd * 0.18; for (const o of [-0.38, 0.33]) { const dx = pts[i][1] - pts[i - 1][1], dy = pts[i - 1][0] - pts[i][0], d = Math.hypot(dx, dy) || 1;
+      ctx.beginPath(); ctx.moveTo(pts[i - 1][0] + dx / d * wd * o, pts[i - 1][1] + dy / d * wd * o); ctx.lineTo(pts[i][0] + dx / d * wd * o, pts[i][1] + dy / d * wd * o); ctx.stroke(); } } }
+  ctx.restore();
 }
 // ---- 結尾：晴不如雨…… ----
 const FIN = ['西湖之美，', '晴不如雨，', '雨不如夜，', '夜不如雪，', '雪不如月中之雪、', '湖心亭看雪。'];
@@ -1033,14 +1214,33 @@ function typeStep(dt){ // 對話框的字一個一個出來
     $('dlg').querySelector('.tx').textContent = ty.full.slice(0, ty.n);
   }
 }
+const TSN = Array.from({length: 90}, () => ({x: Math.random() * 2000, y: Math.random() * 1125, v: 40 + Math.random() * 50, r: 1.5 + Math.random() * 2.5, w: Math.random() * 6.28}));
+const TSTEAM = [], TEMB = [];
+let amb = null;
+function ambStart(){ // 爐子咕嘟咕嘟的沸騰聲＋炭火聲（一直持續到離開亭子）
+  if (!AC || amb) return; const g = AC.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(1, AC.currentTime + 1.5); g.connect(master);
+  const s = AC.createBufferSource(); s.buffer = AC.noise; s.loop = true; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+  const sg = AC.createGain(); sg.gain.value = 0.05; s.connect(lp); lp.connect(sg); sg.connect(g); s.start(); amb = {g, s};
+}
+function ambStop(){ if (!amb) return; const a = amb; amb = null; a.g.gain.linearRampToValueAtTime(0, AC.currentTime + 1); a.s.stop(AC.currentTime + 1.1); }
+function ambPop(crackle){
+  if (!amb) return; const t = AC.currentTime;
+  if (crackle) { const s = AC.createBufferSource(); s.buffer = AC.noise; const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
+    const g = AC.createGain(); g.gain.setValueAtTime(0.08 * Math.random(), t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.03); s.connect(hp); hp.connect(g); g.connect(amb.g); s.start(t, Math.random()); s.stop(t + 0.04); return; }
+  const o = AC.createOscillator(), g = AC.createGain(), f = 160 + Math.random() * 200; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.8, t + 0.05);
+  g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.07); o.connect(g); g.connect(amb.g); o.start(t); o.stop(t + 0.08);
+}
 function storyStep(dt){
   ST.bgT += dt;
-  if (ST.bg === 'ting') S.boatA = BG.ting ? 0 : 1;
+  if (ST.zi) ST.zi.t += dt;
+  const inTing = ST.bg === 'ting' || ST.bg === 'drink';
+  if (inTing) { ambStart(); if (Math.random() < dt * 6) ambPop(false); if (Math.random() < dt * 4) ambPop(true); } else ambStop();
+  if (inTing) S.boatA = BG[ST.bg] ? 0 : 1;
   else S.boatA = Math.max(0, S.boatA - dt);
   if (ST.bg === 'back' && !BG.back) { S.bz = Math.max(0.1, S.bz - dt * 0.028); S.h += (XC - S.bx / (1 - S.bz) - S.h - XC) * Math.min(1, dt * 1.5); }
   if (ST.route) { ST.route.t += dt;
-    if (ST.route.t > 5 && !ST.route.shown) { ST.route.shown = true;
-      dlg({t: 'nar', who: '劉墉的筆記本', text: '出發、到亭上相遇、再下船回去。劉墉說：從出發到結束，成為一個完滿的「圓」。'}); } }
+    if (ST.route.t > 6 && !ST.route.shown) { ST.route.shown = true;
+      dlg({t: 'nar', who: '劉墉的筆記本', text: '出發、到亭上相遇、再坐船回去，首尾相接。劉墉說：從出發到結束，成為一個完滿的「圓」。'}); } }
   if (ST.endT >= 0) ST.endT += dt;
 }
 // 鋪滿畫面；z＞1 時以 (fx,fy)（原圖像素）為中心放大，回傳把原圖座標換成畫面座標的函式
@@ -1050,6 +1250,17 @@ function coverImg(img, a, z = 1, fx = img.width / 2, fy = img.height / 2, dy = 0
   ox = Math.min(0, Math.max(W - img.width * f, ox)); oy = Math.min(0, Math.max(H - img.height * f, oy));
   ctx.save(); ctx.globalAlpha = a; ctx.drawImage(img, ox, oy, img.width * f, img.height * f); ctx.restore();
   return (x, y) => ({x: ox + x * f, y: oy + y * f, f});
+}
+function potFx(m, sx0, sy0, ex, ey, k){ // 爐正沸：壺口冒熱氣、爐口飛出火星
+  const dt = 1 / 60;
+  if (Math.random() < 0.35) TSTEAM.push({x: sx0 + (Math.random() - .5) * 6, y: sy0, r: 6, a: 0.42 * k, vx: (Math.random() - .5) * 10});
+  if (Math.random() < 0.05) TEMB.push({x: ex + (Math.random() - .5) * 14, y: ey, vx: (Math.random() - .5) * 25, vy: -30 - Math.random() * 40, a: 1});
+  for (let i = TSTEAM.length - 1; i >= 0; i--) { const q = TSTEAM[i]; q.y -= 34 * dt; q.x += (q.vx + Math.sin(S.t * 1.7 + i) * 9) * dt; q.r += 9 * dt; q.a -= 0.1 * dt;
+    if (q.a <= 0 || TSTEAM.length > 160) { TSTEAM.splice(i, 1); continue; }
+    const p = m(q.x, q.y); ctx.fillStyle = `rgba(250,250,248,${q.a})`; ctx.beginPath(); ctx.arc(p.x, p.y, q.r * p.f, 0, 6.283); ctx.fill(); }
+  for (let i = TEMB.length - 1; i >= 0; i--) { const e = TEMB[i]; e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 20 * dt; e.a -= 0.9 * dt;
+    if (e.a <= 0) { TEMB.splice(i, 1); continue; }
+    const p = m(e.x, e.y); ctx.fillStyle = `rgba(255,${120 + 60 * e.a | 0},40,${e.a})`; ctx.fillRect(p.x, p.y, 2.2 * p.f + 1, 2.2 * p.f + 1); }
 }
 function glow(p, r, al){ // 爐火的紅光，輕輕閃動
   const fl = 0.75 + 0.15 * Math.sin(S.t * 7.3) + 0.1 * Math.sin(S.t * 13.1);
@@ -1064,10 +1275,22 @@ function drawStory(){
   if (bg === 'ting' && BG.ting) { // 亭上：鏡頭慢慢推近對坐的三人
     const m = coverImg(BG.ting, 1, 1 + 0.07 * ease(Math.min(1, ST.bgT / 24)), 1030, 720);
     const p = m(1100, 800); glow(p, 70 * p.f, 0.35);
+    potFx(m, 1103, 726, 1105, 806, 1);
+    // 亭外飄雪，亭內不下雪
+    const dt = 1 / 60;
+    for (const q of TSN) { q.y += q.v * dt; q.w += dt; if (q.y > 1125) { q.y = -10; q.x = Math.random() * 2000; }
+      const x = q.x + Math.sin(q.w) * 12, inside = x > 600 && x < 1420 && q.y > 250 && q.y < 880; if (inside) continue;
+      const sp = m(x, q.y); ctx.fillStyle = 'rgba(250,250,248,.85)'; ctx.beginPath(); ctx.arc(sp.x, sp.y, q.r * sp.f * 1.6, 0, 6.283); ctx.fill(); }
+  }
+  if (bg === 'drink' && BG.drink) { // 勸酒：鏡頭隨著喝酒推向酒杯；喝越多，畫面越晃、看出兩個影子
+    const z = 1 + 0.18 * DR.p * (DR.hold ? 1 : 0.6), sw = DR.drunk, wx = Math.sin(S.t * 1.3) * 18 * sw, wy = Math.sin(S.t * 0.9 + 1) * 10 * sw;
+    const m = coverImg(BG.drink, 1, z, 1080 + wx, 830 + wy, 0);
+    if (sw > 0.05) coverImg(BG.drink, 0.28 * sw, z * 1.01, 1080 - wx * 2.2, 830 - wy * 2, 0);
+    const p = m(1302, 885); glow(p, 60 * p.f, 0.45); potFx(m, 1310, 790, 1302, 885, 0.7);
   }
   if (bg === 'back') {
     if (BG.back) { // 回程：船慢慢離開，亭子越來越遠；船身輕輕晃
-      const m = coverImg(BG.back, 1, 1.12 - 0.1 * ease(Math.min(1, ST.bgT / 26)), 1100, 600, Math.sin(S.t * 1.1) * 4);
+      const m = ST.zi ? coverImg(BG.back, 1, 1.02, 1100, 600) : coverImg(BG.back, 1, 1.12 - 0.1 * ease(Math.min(1, ST.bgT / 26)), 1100, 600, Math.sin(S.t * 1.1) * 4);
       const p = m(1207, 521); glow(p, 26 * p.f, 0.5);
     }
     else { // 還沒有回程圖：往回看，亭子越來越遠，只剩一點紅
@@ -1078,19 +1301,22 @@ function drawStory(){
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill();
     }
   }
+  if (bg === 'back' && BG.back && ST.zi) drawZi(coverImg(BG.back, 0, 1.02, 1100, 600));
   if (bg === 'note' || bg === 'route') {
     ctx.fillStyle = '#efeeea'; ctx.fillRect(0, 0, W, H);
     if (SKY2.complete) { AIR.cam = {x: C0.x, y: C0.y, z: 1}; drawSky(SKY2, bg === 'route' ? 0.85 : 0.22, AIR.cam); }
   }
   if (bg === 'route' && ST.route) {
-    const u = ease(ST.route.t / 4.5);
-    ctx.save(); ctx.strokeStyle = 'rgba(43,42,40,.8)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.setLineDash([2, 9]);
-    ctx.beginPath(); for (let k = 0; k <= 80 * u; k++) { const q = routePt(k / 80), p = a2s(q[0], q[1]); k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } ctx.stroke(); ctx.restore();
-    const tags = [[0, '出發：更定，拏一小舟'], [0.5, '湖心亭：強飲三大白'], [0.99, '下船：舟子喃喃']];
-    ctx.font = '600 18px "LXGW WenKai TC","Kaiti TC",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const [at, t] of tags) { if (u < at) continue; const q = routePt(at), p = a2s(q[0], q[1] - 60), tw = ctx.measureText(t).width + 18;
-      ctx.fillStyle = 'rgba(247,246,242,.94)'; ctx.fillRect(p.x - tw / 2, p.y - 16, tw, 32); ctx.strokeStyle = '#2b2a28'; ctx.lineWidth = 1; ctx.strokeRect(p.x - tw / 2, p.y - 16, tw, 32);
-      ctx.fillStyle = '#2b2a28'; ctx.fillText(t, p.x, p.y + 1); }
+    const u = ease(ST.route.t / 4.2), f = airF() * AIR.cam.z, pts = Array.from({length: 241}, (_, k) => { const q = routePt(k / 240), p = a2s(q[0], q[1]); return [p.x, p.y]; });
+    inkCircle(pts, Math.max(7, 16 * f), u);
+    const s0 = a2s(...routePt(0)), lab = '出發・歸來', fs = Math.max(18, Math.min(24, W / 40));
+    ctx.font = `600 ${fs}px ${ZF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(lab).width + 22, lx = Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, s0.x)), ly = Math.max(60, Math.min(H - 190, s0.y + 44));
+    ctx.globalAlpha = ease(ST.route.t / 0.8); ctx.fillStyle = 'rgba(247,246,242,.94)'; ctx.fillRect(lx - tw / 2, ly - fs * 0.85, tw, fs * 1.7);
+    ctx.strokeStyle = '#2b2a28'; ctx.lineWidth = 1; ctx.strokeRect(lx - tw / 2, ly - fs * 0.85, tw, fs * 1.7); ctx.fillStyle = '#2b2a28'; ctx.fillText(lab, lx, ly + 1);
+    const ya = ease((ST.route.t - 4.4) / 1.2); // 圓畫完，中間浮出一個「圓」字
+    if (ya > 0) { const c = a2s(RC.x, RC.y); ctx.globalAlpha = ya * 0.85; ctx.font = `700 ${RR * f * 0.9}px ${ZF}`; ctx.fillText('圓', c.x, c.y); }
+    ctx.globalAlpha = 1;
   }
   if (bg === 'end') { // 月暈：劉墉在畫上加的月亮
     const mx = W * 0.78, my = H * 0.17, mr = Math.min(W, H) * 0.045, a = ease(ST.endT / 3);
@@ -1118,7 +1344,7 @@ function reset(){
   $('hint').classList.remove('on');
   rings.length = 0; smoke.length = 0; WK.length = 0;
   clearTimeout(P.timer); P.i = -1; for (const k in R) R[k] = RT[k] = 0; TINT.a = 0;
-  $('pk').hidden = true; $('words').hidden = true;
+  $('pk').hidden = true; $('words').hidden = true; $('zi').hidden = true; ST.zi = null; DR.on = false; DR.drunk = 0; ambStop();
 }
 async function start(){
   if (S.phase !== 'start') return;
@@ -1193,7 +1419,7 @@ function frame(now){
   }
   if (ph === 'story' || ph === 'paint') typeStep(dt);
   if (ph === 'air') airStep(dt);
-  if (ph === 'story') storyStep(dt);
+  if (ph === 'story') { storyStep(dt); drinkStep(dt); } else ambStop();
   if (ph === 'row' || ph === 'arrive') {
     S.rev = 1.6; S.boatA = 1;
     if (S.rowHeld && S.t > S.rowNext) { row(); S.rowNext = S.t + 0.75; }
@@ -1228,6 +1454,7 @@ function frame(now){
   const full = Math.min(1, S.rev / 1.45), pa = ph === 'paint';
   gl.uniform4f(U.rg, pa ? R.sky : full, pa ? R.mtn : full, pa ? R.wat : full, pa ? 1 : full); // 第四格：長堤一帶跟著山、水一起出現
   gl.uniform1f(U.rp, pa ? R.pav : full); gl.uniform1f(U.cl, pa ? R.cloud : full);
+  if (pa) gl.uniform3f(U.bl, R.bs, R.bc, R.bm); else gl.uniform3f(U.bl, BL_ROW[0] * full, BL_ROW[1] * full, BL_ROW[2] * full);
   gl.uniform1f(U.ms, R.mist); gl.uniform1f(U.wh, R.wash); gl.uniform1f(U.tm, S.t);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -1290,8 +1517,8 @@ function frame(now){
       ctx.fillStyle = `rgba(120,120,118,${s.a * S.boatA})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); }
     drawAir();
     drawStory();
-    // 雪：近的大、落得快；往前划時往兩旁散開
-    for (const f of flakes) {
+    // 雪：近的大、落得快；往前划時往兩旁散開（亭上、勸酒的圖有自己的雪）
+    if (!(ph === 'story' && (ST.bg === 'ting' || ST.bg === 'drink'))) for (const f of flakes) {
       f.y += dt * 0.05; f.w += dt; f.z -= S.v * dt * 1.6;
       const x = f.x + Math.sin(f.w) * 0.02;
       if (f.z < 0.2 || f.y > 0.8) Object.assign(f, newFlake(false));
