@@ -143,7 +143,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #sort .pile .wc.sm{font-size:19px;padding:9px 12px;display:flex;align-items:center;justify-content:center;min-height:52px}
 #sort .pan{width:min(820px,100%)}
 /* 舉杯：下方的操作列 */
-#drink{place-items:center end;background:transparent;padding-right:calc(16px + env(safe-area-inset-right,0px))}
+#drink{place-items:start end;padding-top:calc(56px + env(safe-area-inset-top,0px));background:transparent;padding-right:calc(16px + env(safe-area-inset-right,0px))}
 #drink .pan{width:min(300px,100%);padding:12px 14px;background:rgba(239,238,234,.9)}
 #drink .cups{gap:12px}#drink .cup i{width:52px;height:32px}
 @media (orientation:portrait){#drink{place-items:start center;padding:calc(56px + env(safe-area-inset-top,0px)) 16px 0}#drink .pan{width:min(420px,100%)}}
@@ -151,6 +151,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #drink .big{touch-action:none;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;min-width:200px}
 #drink .big i{position:absolute;left:0;top:0;bottom:0;background:rgba(200,62,30,.55);width:0}
 #drink .big span{position:relative}
+#drink .big.wait{opacity:.55}
 .cup.half i{background:linear-gradient(#0000 55%,#b9b6ae 55%)}
 /* 拆字動畫（拏）的字幕與按鈕 */
 #zi{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(720px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
@@ -943,7 +944,7 @@ function dingSound(ok){
 // ================= 後半段：亭上、回程、劉墉的筆記本、結尾 =================
 // 亭上、回程的圖（老師用 Gemini 生成 ⑦⑧）。還沒有圖時用湖景代替。
 const BG = {};
-[['ting', 'img/ting.jpg'], ['back', 'img/back.jpg'], ['drink', 'img/drink.jpg']].forEach(([k, src]) => {
+[['ting', 'img/ting.jpg'], ['back', 'img/back.jpg'], ['drink', 'img/drink1.jpg'], ['drink2', 'img/drink2.jpg'], ['drink3', 'img/drink3.jpg']].forEach(([k, src]) => {
   const im = new Image(); im.onload = () => BG[k] = im; im.src = src; });
 const STORY = [
   {t: 'nar', bg: 'ting', text: '到亭上，有兩人鋪氈對坐，一童子燒酒，爐正沸。'},
@@ -1044,34 +1045,46 @@ function speak(text, o){
   } catch (e) {}
 }
 // ---- 舉杯：強飲三大白。按住才會喝，一杯比一杯難，畫面越來越晃 ----
-const DR = {on: false, n: 0, p: 0, hold: false, need: [0.9, 1.9, 3.2], drunk: 0, done: false};
+const DR = {on: false, n: 0, p: 0, hold: false, need: [0.9, 1.9, 3.2], drunk: 0, done: false, ph: 'pour', pt: 0, lvl: 0, vis: 0};
+// 三張圖：drink（第一次倒酒、空杯）、drink2（舉杯喝）、drink3（再倒一杯）。座標是 2000×1125 原圖像素
+const DRB = {spout: [967, 708], bowl: [{x: 1003, y: 815, rx: 120, ry: 38, bot: 872}, null, {x: 1000, y: 802, rx: 122, ry: 36, bot: 860}]};
+function drPour(){ DR.ph = 'pour'; DR.pt = 0; DR.lvl = 0; const u = DR.ui; if (!u) return;
+  u.btn.classList.add('wait'); u.btn.querySelector('span').textContent = '倒酒中……'; u.fb.textContent = DR.n === 0 ? '金陵客提起酒壺，把你的大杯倒得滿滿的……' : '金陵客笑著提起酒壺，又給你倒滿……'; }
 const DR_MSG = [
-  ['金陵客把你的大杯倒得滿滿的。按住「喝」，把這一大白喝下去。', '好酒量！金陵客笑著又給你滿上了。'],
-  ['第二大白……按住，慢慢喝。（心裡想：其實……不太能喝了）', '頭開始有點暈了……金陵客還在倒！'],
+  ['倒滿了！按住「喝」，把這一大白喝下去。', '好酒量！兩位客人拍手叫好。'],
+  ['第二大白……按住，慢慢喝。（心裡想：其實……不太能喝了）', '頭開始有點暈了……'],
   ['最後一大白！要按很久——手一放開，就前功盡棄。', '三大白！強飲而別。']];
 function doDrink(){
   const o = $('drink'); o.hidden = false; Object.assign(DR, {on: true, n: 0, p: 0, hold: false, done: false});
-  ST.bg = 'drink'; ST.bgT = 0; pourSound();
+  ST.bg = 'drink'; ST.bgT = 0; DR.vis = 0; DR.ph = 'pour';
   o.innerHTML = `<div class="pan"><div class="cups">${['一大白', '二大白', '三大白'].map(t => `<div class="cup"><i></i>${t}</div>`).join('')}</div><button class="big"><i></i><span>按住　喝</span></button><div class="fb"></div></div>`;
-  const fb = o.querySelector('.fb'), btn = o.querySelector('.big'); fb.textContent = DR_MSG[0][0];
-  const on = e => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); if (!DR.done) DR.hold = true; };
+  const fb = o.querySelector('.fb'), btn = o.querySelector('.big');
+  const on = e => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); if (!DR.done && DR.ph === 'ready') DR.hold = true; };
   const off = () => { if (DR.hold && DR.p > 0.05 && DR.p < 1 && DR.n === 2) fb.textContent = '手一鬆……還沒喝完！再按住，勉強喝下去。'; DR.hold = false; };
   btn.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => btn.addEventListener(ev, off));
-  DR.ui = {fb, btn, cups: o.querySelectorAll('.cup'), bar: btn.querySelector('i')};
+  DR.ui = {fb, btn, cups: o.querySelectorAll('.cup'), bar: btn.querySelector('i')}; drPour();
 }
 function drinkStep(dt){
   DR.sw = (DR.sw || 0) + (DR.drunk - (DR.sw || 0)) * Math.min(1, dt * 0.6); // 晃動慢慢加深，不會突然跳
   if (!DR.on) { DR.drunk = Math.max(0, DR.drunk - dt * 0.12); return; }
+  DR.vis += ((DR.ph === 'ready' ? DR.p : 0) - DR.vis) * Math.min(1, dt * 7); // 舉杯的畫面跟著手慢慢換
   if (DR.done) return;
   const u = DR.ui;
+  if (DR.ph === 'pour') { // 倒酒：酒從壺口流下來，杯裡的酒慢慢升高
+    if (DR.pt === 0 || Math.floor(DR.pt / 0.8) !== Math.floor((DR.pt + dt) / 0.8)) pourSound();
+    DR.pt += dt; DR.lvl = Math.min(1, DR.pt / 2.2);
+    if (DR.pt > 2.5) { DR.ph = 'ready'; u.btn.classList.remove('wait'); u.btn.querySelector('span').textContent = '按住　喝'; u.fb.textContent = DR_MSG[DR.n][0]; }
+    return;
+  }
   if (DR.hold) { DR.p += dt / DR.need[DR.n]; if (Math.random() < dt * 3) sipSound(); }
   else DR.p = Math.max(0, DR.p - dt * (DR.n === 2 ? 0.5 : 0.25)); // 放開手：沒喝完的又「滿」回來
   u.bar.style.width = Math.min(100, DR.p * 100) + '%'; u.cups[DR.n].classList.toggle('half', DR.p > 0.45);
   if (DR.p >= 1) {
     u.cups[DR.n].classList.remove('half'); u.cups[DR.n].classList.add('done'); dingSound(true);
-    u.fb.textContent = DR_MSG[DR.n][1]; DR.drunk = Math.min(1, DR.drunk + 0.38); DR.n++; DR.p = 0; DR.hold = false;
-    if (DR.n === 3) { DR.done = true; setTimeout(() => { $('drink').hidden = true; DR.on = false; ST.bg = 'ting'; ST.bgT = 0.6; next(); }, 1800); }
-    else setTimeout(() => { if (!DR.done) { pourSound(); u.fb.textContent = DR_MSG[DR.n][0]; } }, 1400);
+    u.fb.textContent = DR_MSG[DR.n][1]; DR.drunk = Math.min(1, DR.drunk + 0.38); DR.n++; DR.p = 0; DR.hold = false; DR.lvl = 0;
+    DR.ph = 'after'; u.btn.classList.add('wait'); u.btn.querySelector('span').textContent = '喝完了！'; u.bar.style.width = '0%';
+    if (DR.n === 3) { DR.done = true; setTimeout(() => { $('drink').hidden = true; DR.on = false; ST.bg = 'ting'; ST.bgT = 0.6; next(); }, 2200); }
+    else setTimeout(() => { if (!DR.done) drPour(); }, 1700);
   }
 }
 function sipSound(){
@@ -1287,11 +1300,26 @@ function drawStory(){
       const x = q.x + Math.sin(q.w) * 12, inside = x > 600 && x < 1420 && q.y > 250 && q.y < 880; if (inside) continue;
       const sp = m(x, q.y); ctx.fillStyle = 'rgba(250,250,248,.85)'; ctx.beginPath(); ctx.arc(sp.x, sp.y, q.r * sp.f * 1.6, 0, 6.283); ctx.fill(); }
   }
-  if (bg === 'drink' && BG.drink) { // 勸酒：鏡頭隨著喝酒推向酒杯；喝越多，畫面越晃、看出兩個影子
-    const z = 1, sw = DR.sw || 0; wx = Math.sin(S.t * 1.3) * 18 * sw, wy = Math.sin(S.t * 0.9 + 1) * 10 * sw;
-    const m = coverImg(BG.drink, 1, z, 1080 + wx, 830 + wy, 0);
-    if (sw > 0.05) coverImg(BG.drink, 0.28 * sw, z * 1.01, 1080 - wx * 2.2, 830 - wy * 2, 0);
-    const p = m(1302, 885); glow(p, 60 * p.f, 0.45); potFx(m, 1310, 790, 1302, 885, 0.7);
+  if (bg === 'drink' && BG.drink) { // 勸酒：倒酒 → 按住舉杯（換成舉杯圖）→ 再倒；喝越多，畫面越晃、看出兩個影子
+    const sw = DR.sw || 0, wx = Math.sin(S.t * 1.3) * 18 * sw, wy = Math.sin(S.t * 0.9 + 1) * 10 * sw;
+    const bi = DR.n === 0 ? 0 : 2, base = (bi === 2 && BG.drink3) || BG.drink, v = ease(Math.min(1, DR.vis / 0.35)); // 按下去很快就換成舉杯圖，不會一直半透明
+    const m = coverImg(base, 1, 1 + 0.1 * v, 1000 + wx, 800 + wy, 0); // 杯子往臉靠近
+    const b = DRB.bowl[bi], lv = DR.ph === 'ready' ? 1 - DR.p : DR.lvl;
+    if (lv > 0.02) { // 杯裡的酒
+      const c = m(b.x, b.bot - (b.bot - b.y) * 0.85 * lv), k = 0.55 + 0.45 * lv;
+      ctx.save(); ctx.fillStyle = 'rgba(176,168,150,.7)'; ctx.beginPath(); ctx.ellipse(c.x, c.y, b.rx * k * c.f, b.ry * k * c.f, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(c.x - 10 * c.f, c.y - 4 * c.f, b.rx * k * 0.5 * c.f, b.ry * k * 0.35 * c.f, 0, 3.6, 5.4); ctx.stroke(); ctx.restore();
+    }
+    if (DR.ph === 'pour' && DR.pt < 2.3 && !DR.done) { // 酒從壺口流下來
+      const s0 = m(...DRB.spout), e = m(b.x - 18, b.bot - (b.bot - b.y) * 0.85 * DR.lvl), wob = Math.sin(S.t * 30) * 2 * s0.f;
+      ctx.save(); ctx.strokeStyle = 'rgba(205,196,176,.9)'; ctx.lineCap = 'round'; ctx.lineWidth = 6 * s0.f * Math.min(1, DR.pt * 3, (2.3 - DR.pt) * 4);
+      ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.quadraticCurveTo(s0.x + 16 * s0.f + wob, s0.y + 30 * s0.f, e.x + wob, e.y); ctx.stroke();
+      ctx.fillStyle = 'rgba(235,230,220,.8)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(e.x + (Math.random() - .5) * 24 * s0.f, e.y - Math.random() * 10 * s0.f, 2 * s0.f, 0, 6.283); ctx.fill(); }
+      ctx.restore();
+    }
+    if (v > 0.01 && BG.drink2) coverImg(BG.drink2, v, 0.92 + 0.08 * v, 1000 + wx, 800 + wy, 0);
+    if (sw > 0.05) coverImg(v > 0.5 && BG.drink2 ? BG.drink2 : base, 0.28 * sw, 1.01, 1000 - wx * 2.2, 760 - wy * 2, 0);
+    const p = m(1302, 875); glow(p, 50 * p.f, 0.4 * (1 - v)); if (v < 0.5) potFx(m, 1300, 790, 1300, 875, 0.6);
   }
   if (bg === 'back') {
     if (BG.back) { // 回程：船慢慢離開，亭子越來越遠；船身輕輕晃
