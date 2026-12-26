@@ -70,6 +70,18 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #quiz .fb{margin-top:8px;color:#444}
 #quiz .next{margin-top:10px;text-align:center;border-color:var(--ink)}
 /* 後半段：對話、舉杯、分類、結尾、成績 */
+#rd{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(680px,calc(100vw - 300px));max-height:calc(100vh - 120px);overflow:auto;background:var(--mist);border:1px solid #0002;border-radius:10px;padding:14px 20px;font-size:18px;line-height:1.6;box-shadow:0 6px 30px #0002;pointer-events:auto;z-index:6}
+@media (orientation:portrait){#rd{left:14px;transform:none;width:calc(100vw - 160px)}#rd .txt{font-size:19px}}
+#rd .tag{display:inline-block;font-size:14px;color:#9a3426;border:1px solid #9a342688;border-radius:4px;padding:0 8px;margin-bottom:6px}
+#rd .lead{color:#555;font-size:16px;margin-bottom:4px}
+#rd .q{font-weight:700;margin-bottom:8px}
+#rd .txt{font-family:"LXGW WenKai TC","Kaiti TC",serif;font-size:21px;line-height:2.1;background:#fff7;border-radius:6px;padding:8px 12px}
+#rd .ck{cursor:pointer;padding:3px 2px;border-bottom:2px dotted #0004;border-radius:3px}
+#rd .ck:hover{background:#0000000d}
+#rd .ck.no{color:#aaa;text-decoration:line-through;border-color:transparent}
+#rd .ck.yes{background:#2b2a28;color:#f4f3ef;border-color:transparent}
+#rd .fb{margin-top:8px;color:#444}
+#rd .next{display:block;margin:10px auto 0;font:inherit;font-size:17px;padding:8px 22px;border:1.5px solid var(--ink);border-radius:6px;background:#fff8;color:var(--ink);cursor:pointer}
 #quiz.st{right:auto;left:50%;transform:translateX(-50%);width:min(700px,calc(100vw - 32px))}
 #quiz.st .ops{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 #dlg{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 32px));min-height:96px;background:var(--mist);border:1px solid #0003;border-radius:10px;padding:16px 22px 30px;font-size:22px;line-height:1.7;box-shadow:0 6px 30px #0002;cursor:pointer}
@@ -183,6 +195,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="fin" hidden></div>
 <div id="dlg" hidden role="button" tabindex="0"><span class="who"></span><span class="nt"></span><span class="tx"></span><span class="go3">點一下繼續 ▶</span></div>
 <div id="quiz" hidden></div>
+<div id="rd" hidden></div>
 <div id="res" class="ov" hidden></div>
 <div id="start"><div class="card"><p class="vt t">湖心亭看雪</p><p class="vt s">明・張岱</p><button class="go" id="go">上船</button></div></div>
 
@@ -209,7 +222,7 @@ const LINES = [
 
 // ---------- 狀態 ----------
 const S = {phase: 'start', t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, driftT: 0,
-  boatA: 0, dip: 0, shrink: 0, airDone: false, steerL: 0, steerR: 0, rowHeld: false, rowNext: 0, side: 1, shown: 0, lastHintT: 0, endT: 0};
+  boatA: 0, dip: 0, shrink: 0, airDone: false, rd: 0, reading: false, steerL: 0, steerR: 0, rowHeld: false, rowNext: 0, side: 1, shown: 0, lastHintT: 0, endT: 0};
 
 // ---------- WebGL 背景（湖面＋遠山＋亭子，往前划時依透視放大） ----------
 const gl = $('gl').getContext('webgl', {antialias: false, premultipliedAlpha: false});
@@ -414,7 +427,7 @@ function hint(txt, sec){ $('hint').textContent = txt; $('hint').classList.add('o
 
 // ---------- 操作 ----------
 function row(){
-  if (S.phase !== 'row') return;
+  if (S.phase !== 'row' || S.reading) return;
   S.v = Math.min(S.v + 0.075, 0.16); S.dip = 1;
   S.side = -S.side; oarSound();
   // 槳入水的水紋（在船的左右兩側）
@@ -778,6 +791,60 @@ const CARDS1 = [
 const CARD2 = {k: 'li', w: '兩三粒', tag: '舟中人兩三粒', at: [BOATC.x - 20, BOATC.y - 50],
   ok: (p, t) => Math.hypot(p.x - BOATC.x, p.y - BOATC.y) < 80 || PEOPLE.some(q => Math.hypot(p.x - q[0], p.y - q[1]) < Math.max(28, t)), // 點在船上就算對
   hint: '「粒」像米粒一樣小。船裡面，有什麼小得像米粒？'};
+// ---- 划船途中的「讀一讀，找證據」：停下來，讓學生在原文裡點出是哪幾個字告訴他的 ----
+const RD = [
+  {at: 0.07, lines: 3, lead: '舟子停下了槳。四周……一點聲音也沒有。', qs: [
+    {q: '湖上安靜得連一點聲音都沒有。原文哪一句告訴你的？點一下。', a: ['湖中人鳥聲俱絕'],
+     hint: '找一找寫到「聲」的句子。', ex: '「人鳥聲俱絕」：人的聲音、鳥的叫聲全都沒有了。「俱」是「全、都」。'},
+    {q: '為什麼人和鳥的聲音都沒了？再點出「原因」。', a: ['大雪三日'],
+     hint: '看看「人鳥聲俱絕」前面寫了什麼天氣？', ex: '因為「大雪三日」——連下三天大雪，人不出門、鳥也躲起來了。先找到「結果」，再往前找「原因」，這就是讀文章的方法。'}]},
+  {at: 0.15, lines: 3, lead: '舟子：「相公，這種時候，湖上只有咱們一條船。」', qs: [
+    {q: '為什麼湖上只有他們一條船？找出「時間」的線索，點一下。', a: ['更定矣'],
+     hint: '張岱是幾點出門的？想想古時候晚上「打更」。', ex: '「更定」是初更以後，大約晚上八點。大雪夜、又這麼晚，一般人早就不出門了——所以張岱才說「獨往」，舟子後來也說他「痴」。'}]},
+  {at: 0.38, lines: 5, lead: '剛剛從天上往下看，湖上的東西少得可憐。', qs: [
+    {q: '哪一個片段用了「只有……罷了」的意思，告訴你湖上的東西很少？點一下。', a: ['惟長堤一痕', '舟中人兩三粒而已'],
+     hint: '找「惟」或「而已」這兩個詞。', ex: '「惟……而已」＝只有……罷了。湖上只剩幾個小小的影子，更顯得天地空曠、寂靜。'}]}
+];
+function rdCheck(){
+  if (S.reading) return;
+  while (S.rd < RD.length && S.bz >= RD[S.rd].at) {
+    const r = RD[S.rd++]; if (S.bz - r.at > 0.03) continue; // 從跳段進來的，前面的就略過
+    rdShow(r); return;
+  }
+}
+function rdShow(r){
+  S.reading = true; S.rowHeld = false; S.steerL = S.steerR = 0;
+  document.querySelectorAll('.ctl').forEach(c => c.classList.remove('on')); $('hint').classList.remove('on');
+  const box = $('rd'); box.hidden = false; let qi = 0;
+  const plain = t => t.replace(/[，。、！？：；「」]/g, '');
+  const ask = () => {
+    const Q = r.qs[qi]; let wrong = 0, done = false;
+    box.innerHTML = `<div class="tag">讀一讀，找證據</div>${qi === 0 ? `<div class="lead">${r.lead}</div>` : ''}<div class="q"></div><div class="txt"></div><div class="fb"></div>`;
+    box.querySelector('.q').textContent = Q.q;
+    const txt = box.querySelector('.txt'), fb = box.querySelector('.fb'), cks = [];
+    LINES.slice(0, r.lines).forEach(l => { (l.match(/[^，。、！？：；]+[，。、！？：；]?/g) || []).forEach(c => {
+      const sp = document.createElement('span'); sp.className = 'ck'; sp.textContent = c; sp.onclick = () => pick(sp); txt.appendChild(sp); cks.push(sp); }); txt.appendChild(document.createElement('br')); });
+    const good = sp => Q.a.includes(plain(sp.textContent));
+    function pick(sp){
+      if (done || sp.classList.contains('no')) return;
+      if (good(sp)) { sp.classList.add('yes'); dingSound(true); fb.textContent = Q.ex; finish(wrong === 0); return; }
+      wrong++; sp.classList.add('no'); dingSound(false);
+      if (wrong === 1) fb.textContent = '提示：' + Q.hint;
+      else { cks.filter(good).forEach(c => c.classList.add('yes')); fb.textContent = '答案在這裡。' + Q.ex; finish(false); }
+    }
+    function finish(ok){
+      done = true; RES.push({q: Q.q, ok, ans: Q.a.join(' 或 '), ex: Q.ex});
+      const n = document.createElement('button'); n.className = 'next'; n.textContent = qi < r.qs.length - 1 ? '下一題 ▶' : '繼續划 ▶';
+      n.onclick = () => { qi++; if (qi < r.qs.length) ask(); else rdEnd(); };
+      box.appendChild(n);
+    }
+  };
+  ask();
+}
+function rdEnd(){
+  $('rd').hidden = true; S.reading = false;
+  if (S.phase === 'row') { document.querySelectorAll('.ctl').forEach(c => c.classList.add('on')); hint('繼續划，往湖心亭前進', 3); }
+}
 const MCQ = [
   {q: '「一痕、一點、一芥、兩三粒」照順序看，東西的大小有什麼變化？',
    o: ['越來越大', '越來越小', '差不多大', '忽大忽小'], a: 1,
@@ -1369,11 +1436,11 @@ function drawStory(){
 }
 
 function reset(){
-  Object.assign(S, {t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, driftT: 0, boatA: 0, dip: 0, shrink: 0, airDone: false, shown: 0, endT: 0});
+  Object.assign(S, {t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, driftT: 0, boatA: 0, dip: 0, shrink: 0, airDone: false, rd: 0, reading: false, shown: 0, endT: 0});
   clearPicked(); hideDock();
   AIR.stage = ''; $('air').hidden = true; $('air').classList.remove('mc');
   ST.on = false; ST.i = -1; ST.bg = ''; ST.type = null; ST.route = null; ST.endT = -1;
-  ['quiz','dlg','drink','sort','fin','res'].forEach(id => $(id).hidden = true);
+  ['quiz','rd','dlg','drink','sort','fin','res'].forEach(id => $(id).hidden = true);
   $('gloss').classList.remove('on');
   $('poem').innerHTML = ''; $('poem').style.opacity = '';
   document.querySelectorAll('.ctl').forEach(c => c.classList.remove('on'));
@@ -1469,9 +1536,10 @@ function frame(now){
     S.v *= Math.exp(-0.55 * dt);
     const off = XC - S.bx / (1 - S.bz) - S.h - XC;  // 亭子偏離船頭多少
     if (ph === 'row') {
+      rdCheck();
       if (S.bz > 0.17) showLine(3);
       if (!S.airDone && S.bz >= 0.27) startAir();
-      if (Math.abs(off) > 0.07 && S.t - S.lastHintT > 4) { S.lastHintT = S.t; hint(off > 0 ? '船頭偏左了，按 ▶ 往右轉' : '船頭偏右了，按 ◀ 往左轉', 3); }
+      if (!S.reading && Math.abs(off) > 0.07 && S.t - S.lastHintT > 4) { S.lastHintT = S.t; hint(off > 0 ? '船頭偏左了，按 ▶ 往右轉' : '船頭偏右了，按 ◀ 往左轉', 3); }
       if (S.bz >= ZMAX - 0.003) { S.phase = 'arrive'; S.endT = S.t; document.querySelectorAll('.ctl').forEach(c => c.classList.remove('on')); $('hint').classList.remove('on'); showLine(5); }
     } else {
       S.h += off * Math.min(1, dt * 1.5);  // 到了：船頭慢慢對正亭子
