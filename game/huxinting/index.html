@@ -359,6 +359,29 @@ function boatPt(px, py, b){return {x: b.x + (px - BOAT.x0) / (BOAT.x1 - BOAT.x0)
 
 // ---------- 聲音（程式合成，不用音檔） ----------
 let AC = null, master = null, soundOn = true;
+// ---- 配樂（老師用 Gemini 生成，風雪聲為底）：bgm1 開場＋划船＋空拍、bgm2 亭上＋喝酒、bgm3 回程＋筆記本＋結尾。頭尾已接順，可以一直循環 ----
+const BGM = {raw: {}, buf: {}, cur: null, key: null, want: null, vol: 0.6};
+['bgm1', 'bgm2', 'bgm3'].forEach(k => fetch('audio/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => { if (a) { BGM.raw[k] = a; bgmDecode(k); } }).catch(() => {}));
+function bgmDecode(k){
+  if (!AC || !BGM.raw[k] || BGM.buf[k]) return; const a = BGM.raw[k]; BGM.raw[k] = null;
+  AC.decodeAudioData(a, b => { BGM.buf[k] = b; if (BGM.want === k && BGM.key !== k) bgmSet(k); }, () => {});
+}
+function bgmSet(k, fade = 4){ // 換成 k（null＝靜音），舊的淡出、新的淡入
+  BGM.want = k; if (!AC) return;
+  if (BGM.key === k && BGM.cur) return;
+  const t = AC.currentTime;
+  if (BGM.cur) { const o = BGM.cur; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + fade); o.s.stop(t + fade + 0.1); BGM.cur = null; BGM.key = null; }
+  if (!k || !BGM.buf[k]) return;
+  const src = AC.createBufferSource(); src.buffer = BGM.buf[k]; src.loop = true; src.loopStart = 0.03; src.loopEnd = BGM.buf[k].duration - 0.03;
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BGM.vol, t + fade);
+  src.connect(g); g.connect(master); src.start(t, 0.03); BGM.cur = {s: src, g}; BGM.key = k;
+}
+function bgmAuto(){ // 依現在在哪一段，決定放哪一首
+  let k = null;
+  if (['paint', 'row', 'air', 'arrive'].includes(S.phase)) k = P.hush ? null : 'bgm1';
+  else if (S.phase === 'story') k = (ST.bg === 'ting' || ST.bg === 'drink' || ST.bg === '') ? 'bgm2' : 'bgm3';
+  if (k !== BGM.want) bgmSet(k, k === null && P.hush ? 2.4 : 4);
+}
 function initAudio(){
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -370,6 +393,7 @@ function initAudio(){
     const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
     const g = AC.createGain(); g.gain.value = 0.035;
     src.connect(lp); lp.connect(g); g.connect(master); src.start();
+    bgmDecode('bgm1'); bgmDecode('bgm2'); bgmDecode('bgm3');
   } catch (e) { AC = null; }
 }
 function oarSound(){
@@ -506,7 +530,7 @@ function pnext(){
   const go = () => pnext();
   ({
     wait: () => { P.timer = setTimeout(go, s.s * 1000); },
-    line: () => { showLine(s.i); go(); },
+    line: () => { showLine(s.i); if (s.i === 2) P.hush = false; go(); },
     set: () => { tgt(s.o); go(); },
     nar: dlg, say: dlg,
     q: x => qAsk(x, '繼續 ▶', go, 'st'),
@@ -538,7 +562,7 @@ function doColor(){
 }
 // ---- 人鳥聲俱絕：先聽到鳥叫和人聲，再慢慢全部消失 ----
 function doHush(){
-  hint('仔細聽……', 6);
+  hint('仔細聽……', 6); setTimeout(() => { if (S.phase === 'paint') P.hush = true; }, 2600);
   if (AC) {
     const t = AC.currentTime, g = AC.createGain(); g.connect(master);
     g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 5.2);
@@ -1444,6 +1468,7 @@ function drawStory(){
 }
 
 function reset(){
+  P.hush = false;
   Object.assign(S, {t: 0, rev: 0, bz: 0, bx: BX0, h: 0, v: 0, drift: 0, driftT: 0, boatA: 0, dip: 0, shrink: 0, airDone: false, rd: 0, reading: false, shown: 0, endT: 0});
   clearPicked(); hideDock();
   AIR.stage = ''; $('air').hidden = true; $('air').classList.remove('mc');
@@ -1521,6 +1546,7 @@ async function runJump(fn){
 // ---------- 每一格 ----------
 let last = performance.now();
 function frame(now){
+  bgmAuto();
   const dt = Math.min((now - last) / 1000, 0.05); last = now; S.t += dt;
   const ph = S.phase;
   if (ph === 'paint') paintStep(dt);
