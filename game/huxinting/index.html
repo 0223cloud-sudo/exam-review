@@ -376,11 +376,31 @@ function bgmSet(k, fade = 4){ // 換成 k（null＝靜音），舊的淡出、�
   const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BGM.vol, t + fade);
   src.connect(g); g.connect(master); src.start(t, 0.03); BGM.cur = {s: src, g}; BGM.key = k;
 }
+// ---- 風雪聲（程式合成）：「人鳥聲俱絕」配樂消失後，只剩一陣一陣的風和細細的落雪聲 ----
+let WIND = null;
+function windSet(on){
+  if (!AC) return; const t = AC.currentTime;
+  if (on && !WIND) {
+    const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 3); g.connect(master);
+    const mk = (type, f, q, vol) => { const s = AC.createBufferSource(); s.buffer = AC.noise; s.loop = true; s.playbackRate.value = 0.7 + Math.random() * 0.2;
+      const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const v = AC.createGain(); v.gain.value = vol;
+      s.connect(fl); fl.connect(v); v.connect(g); s.start(t); return {s, fl, v}; };
+    const howl = mk('bandpass', 420, 1.6, 0.16), low = mk('lowpass', 300, 0.7, 0.10), snow = mk('highpass', 5200, 0.5, 0.012);
+    // 風一陣強一陣弱：用很慢的振盪器推動濾波頻率和音量
+    const lfo = (fr, amt, target) => { const o = AC.createOscillator(), a = AC.createGain(); o.frequency.value = fr; a.gain.value = amt; o.connect(a); a.connect(target); o.start(t); return o; };
+    const l1 = lfo(0.11, 260, howl.fl.frequency), l2 = lfo(0.07, 0.09, howl.v.gain), l3 = lfo(0.05, 0.05, low.v.gain);
+    WIND = {g, parts: [howl.s, low.s, snow.s, l1, l2, l3]};
+  } else if (!on && WIND) {
+    const w = WIND; WIND = null; w.g.gain.cancelScheduledValues(t); w.g.gain.setValueAtTime(w.g.gain.value, t); w.g.gain.linearRampToValueAtTime(0, t + 4);
+    w.parts.forEach(n => n.stop(t + 4.2));
+  }
+}
 function bgmAuto(){ // 依現在在哪一段，決定放哪一首
   let k = null;
   if (['paint', 'row', 'air', 'arrive'].includes(S.phase)) k = P.hush ? null : 'bgm1';
   else if (S.phase === 'story') k = (ST.bg === 'ting' || ST.bg === 'drink' || ST.bg === '') ? 'bgm2' : 'bgm3';
   if (k !== BGM.want) bgmSet(k, k === null && P.hush ? 2.4 : 4);
+  const wantWind = S.phase === 'paint' && P.hush; if (wantWind !== !!WIND) windSet(wantWind);
 }
 function initAudio(){
   try {
