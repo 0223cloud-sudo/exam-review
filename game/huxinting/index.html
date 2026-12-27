@@ -390,7 +390,7 @@ $('snd').onclick = () => { soundOn = !soundOn; if (master) master.gain.value = s
 const GLOSS = {
   '更定': '已經是初更（晚上七點至九點）。「更」音 ㄍㄥ。',
   '拏': '牽引、乘坐。上面是「奴」、下面是「手」，顯出船夫用手撐船的感覺（音 ㄋㄚˊ）。',
-  '毳衣': '用鳥獸的細毛、羽毛做成的衣服，很保暖。「毳」由三個「毛」組成，就是細細的毛（音 ㄘㄨㄟˋ）。',
+  '毳衣': '用鳥獸的細毛、羽毛做成的衣服，很保暖（毳，音 ㄘㄨㄟˋ）。',
   '霧凇沆碭': '霧凇：水氣遇冷凝結在枝頭的白色冰花；沆碭（ㄏㄤˋ ㄉㄤˋ）：白茫茫的樣子。',
   '一芥': '「芥」是小草，比喻極細小，這裡當作量詞形容小船渺小。',
   '鋪氈': '鋪上毛毯。「氈」音 ㄓㄢ，獸毛製成的保暖墊褥。'
@@ -634,7 +634,7 @@ function doPack(){
       if (it.ok) { b.classList.add('got'); dingSound(true); got++;
         fb.textContent = it.k === '爐火' ? '爐火：烤火取暖的小火爐，還可以溫酒。' : '毳衣：用鳥獸的細毛和羽毛做的厚衣服。「擁」是把它緊緊裹在身上——大雪夜的湖上真的很冷。';
         const after = () => { if (got === 2) done2(); };
-        if (it.k === '毳衣') cuiAnim(o.querySelector('.pan'), it, after); else after();
+        after(); // 毳的拆字動畫移到後面的筆記本（2026-12-27 老師要求）
       } else { wrong++; dingSound(false); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb.textContent = ITEM_HINT[it.k]; }
     };
   });
@@ -651,13 +651,13 @@ function doPack(){
 }
 // ---- 拆字：「毳」＝三個「毛」，毛長出細細的絨毛，聚成一件毛茸茸的厚衣，飛上船 ----
 const ZF = '"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai",serif';
-function cuiAnim(pan, it, done){
+function cuiAnim(pan, it, done, lastCap = '張岱把它「擁」在身上，上船！'){
   const cv = document.createElement('canvas'); cv.className = 'zicv'; pan.appendChild(cv);
   const dpr = Math.min(2, devicePixelRatio || 1), w = pan.clientWidth, h = pan.clientHeight;
   cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d');
   const coat = document.createElement('canvas'); coat.width = coat.height = 400; paintItem(coat, it, 1);
   const t0 = performance.now(), sz = Math.min(w, h) * 0.5, cx = w / 2, cy = h * 0.44;
-  const caps = [[0, '「毳」這個字多妙！'], [1.7, '由三個「毛」組成——'], [3.2, '毛很多、很細、很密……'], [4.8, '讓人想到毛茸茸的厚衣服。（劉墉）'], [6.6, '張岱把它「擁」在身上，上船！']];
+  const caps = [[0, '「毳」這個字多妙！'], [1.7, '由三個「毛」組成——'], [3.2, '毛很多、很細、很密……'], [4.8, '讓人想到毛茸茸的厚衣服。（劉墉）'], [6.6, lastCap]];
   const FUR = Array.from({length: 3}, (_, j) => Array.from({length: 46}, (_, i) => { const r = rnd(j * 97 + i)(); return {a: i / 46 * 6.283 + r * 0.3, l: 0.5 + r * 0.6, d: rnd(i * 31 + j)()}; }));
   (function f(now){
     const t = (now - t0) / 1000;
@@ -1049,6 +1049,9 @@ const STORY = [
   {t: 'q', q: '張岱不說「撐」一條船，卻用「拏」。劉墉覺得「拏」好在哪裡？', o: ['筆畫比較少，比較好寫', '上面是奴、下面是手，顯示船夫用手撐船的感覺', '念起來比較好聽', '表示船很重'], a: 1,
    hint: '把「拏」拆開：上面是什麼字？下面是什麼字？', ex: '拏＝奴＋手。看看舟子怎麼變成這個字……'},
   {t: 'zi', bg: 'back'},
+  {t: 'q', bg: 'note', q: '「擁毳衣、爐火」的「毳」，由三個「毛」組成。這讓人想到什麼？', o: ['毛茸茸的厚衣服', '很長的頭髮', '一群小動物', '下雨天'], a: 0,
+   hint: '一個「毛」是細細的毛，三個「毛」疊在一起，毛就很多、很密……', ex: '毳＝三個毛。看看這個字怎麼變成一件衣服……'},
+  {t: 'cui', bg: 'note'},
   {t: 'q', bg: 'note', q: '在一片白山黑水之間，張岱特別寫了爐火。這一點「紅」有什麼作用？', o: ['在冰冷的雪夜裡帶來溫度，也讓整幅白色的畫有了一個亮點', '表示湖上發生了火災', '表示天快要亮了', '只是隨手寫的，沒有特別意思'], a: 0,
    hint: '想想看，大雪三日、上下一白，那天晚上有多冷？畫面上全是黑白，這一點紅會不會特別顯眼？', ex: '劉墉說：爐火除了有溫度，顯示天氣寒冷，而且在夜裡點上爐火，在一片白山黑水之間，添一點「紅」——這就是張岱「長於著色」。'},
   {t: 'nar', who: '劉墉的筆記本', text: '劉墉還說：這篇有「有聲」，也有「無聲」。你剛剛一路只聽到槳聲，到了亭上才聽到有人說話。'},
@@ -1083,7 +1086,7 @@ function startStory(){
 function next(){
   const s = STORY[++ST.i]; if (!s) return;
   if (s.bg && s.bg !== ST.bg) { ST.bg = s.bg; ST.bgT = 0; }
-  ({nar: dlg, say: dlg, q: x => qAsk(x, '繼續 ▶', next, 'st'), drink: doDrink, zi: doZi, rt: doRt, sort: doSort, ending: doEnding, result: showRes})[s.t](s);
+  ({nar: dlg, say: dlg, q: x => qAsk(x, '繼續 ▶', next, 'st'), drink: doDrink, zi: doZi, cui: doCui, rt: doRt, sort: doSort, ending: doEnding, result: showRes})[s.t](s);
 }
 // ---- 對話框（字一個一個出來；「say」用平板的語音念出來） ----
 function dlg(s){
@@ -1206,6 +1209,11 @@ for (const k in ZCUT) { const c = ZCUT[k], im = new Image(); im.onload = () => {
   const g = cv.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1e1d1c'; g.fillRect(0, 0, cv.width, cv.height); c.ink = cv; }; im.src = c.src; }
 const ZSIDE = {x: 745, nu: 450, sh: 640, na: 560}; // 字出現的地方：舟子左邊的湖面
 const ZI_CAPS = [[0, '看看船頭撐船的舟子……'], [1.6, '這個人，化成了墨——'], [3.6, '奴：做事的人，就是撐船的船夫。'], [5.4, '他撐船的手和槳，也化成了墨——'], [7.2, '手：用手撐船。'], [8.8, '「奴」在上，「手」在下，合起來——'], [10.2, '拏　——　看看旁邊的舟子，是不是正在「用手撐船」？'], [11.6, '劉墉：「拏」字上面是奴，下面是手，自然顯示船夫用手撐的感覺。']];
+function doCui(){ // 筆記本：毳 → 三個毛 → 毛茸茸的厚衣
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:8';
+  document.body.appendChild(box); ST.cuiBox = box;
+  cuiAnim(box, ITEMS.find(x => x.k === '毳衣'), () => { if (!box.isConnected) return; box.remove(); ST.cuiBox = null; next(); }, '劉墉：加上爐火，除了有溫度，也顯示天氣寒冷。');
+}
 function doZi(){ ST.zi = {t: 0, btn: false}; const z = $('zi'); z.hidden = false; z.querySelector('.big').hidden = true; z.querySelector('.cap').textContent = ''; }
 $('zi').querySelector('.big').onclick = () => { $('zi').hidden = true; ST.zi = null; next(); };
 function inkChar(ch, x, y, size, k, a = 1){ // 墨收攏成字：一開始模糊暈開，慢慢變清楚
@@ -1447,7 +1455,7 @@ function reset(){
   $('hint').classList.remove('on');
   rings.length = 0; smoke.length = 0; WK.length = 0;
   clearTimeout(P.timer); P.i = -1; for (const k in R) R[k] = RT[k] = 0; TINT.a = 0;
-  $('pk').hidden = true; $('words').hidden = true; $('zi').hidden = true; ST.zi = null; DR.on = false; DR.drunk = 0; ambStop();
+  $('pk').hidden = true; $('words').hidden = true; $('zi').hidden = true; ST.zi = null; if (ST.cuiBox) { ST.cuiBox.remove(); ST.cuiBox = null; } DR.on = false; DR.drunk = 0; ambStop();
 }
 async function start(){
   if (S.phase !== 'start') return;
