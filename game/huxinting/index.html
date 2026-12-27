@@ -176,6 +176,23 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .pan{position:relative}
 @media (orientation:portrait){#poem{max-height:34vh}}
 @media (prefers-reduced-motion:reduce){#poem p,#hint,.ctl,#start{transition:none}}
+/* 2026-12-27 老師要求：注音紅色、強調詞性藍色、講到「紅」的紅字紅色 */
+.zy,.rz{color:#c0392b}.pos{color:#1f5fbf;font-weight:700}
+#quiz .ops button.yes .zy,#quiz .ops button.yes .rz{color:#ffb4a8}#quiz .ops button.yes .pos{color:#a9c8ff}
+/* 題目的框框和字放大一點 */
+#quiz{width:min(540px,calc(100vw - 32px));font-size:20px}
+#quiz .q{font-size:22px}
+#quiz button{font-size:20px;padding:12px 16px}
+#quiz.st{width:min(820px,calc(100vw - 32px))}
+#quiz.st .ops{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+@media (max-width:900px){#quiz{width:min(640px,calc(100vw - 24px));font-size:19px}}
+#rd{width:min(780px,calc(100vw - 260px));font-size:20px}
+#rd .q{font-size:21px}#rd .lead{font-size:18px}#rd .txt{font-size:24px}
+@media (orientation:portrait){#rd{width:calc(100vw - 150px)}#rd .txt{font-size:22px}}
+.pan{font-size:20px}.pan .tt{font-size:22px}
+/* 答案卡的字靠左對齊 */
+.wc.sm{text-align:left}
+#sort .pile .wc.sm{justify-content:flex-start}
 </style>
 
 <canvas id="gl"></canvas>
@@ -445,7 +462,7 @@ const GLOSS = {
 let glossTimer = 0;
 function showGloss(k){
   const g = $('gloss'); if (!GLOSS[k]) return;
-  g.innerHTML = `<b>${k}</b>${GLOSS[k]}`;
+  g.innerHTML = `<b>${k}</b>${deco(GLOSS[k])}`;
   g.classList.add('on');
   clearTimeout(glossTimer);
   glossTimer = setTimeout(() => g.classList.remove('on'), 6000);
@@ -470,7 +487,15 @@ function showLine(i){
   requestAnimationFrame(() => requestAnimationFrame(() => p.className = 'on'));
 }
 let hintTimer = 0;
-function hint(txt, sec){ $('hint').textContent = txt; $('hint').classList.add('on'); clearTimeout(hintTimer); if (sec) hintTimer = setTimeout(() => $('hint').classList.remove('on'), sec * 1000); }
+// 文字上色：注音→紅、強調詞性→藍、講到「紅」的紅字→紅
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function deco(t){
+  return esc(t).replace(/[ㄅ-ㄩ][ㄅ-ㄩˊˇˋ˙]*(?: [ㄅ-ㄩ][ㄅ-ㄩˊˇˋ˙]*)*/g, m => `<span class="zy">${m}</span>`)
+    .replace(/(數量詞|量詞|名詞|動詞|形容詞|副詞|介詞|連詞|代詞|助詞)/g, '<span class="pos">$1</span>')
+    .replace(/紅/g, '<span class="rz">紅</span>');
+}
+function setT(el, t){ el.innerHTML = deco(t); }
+function hint(txt, sec){ setT($('hint'), txt); $('hint').classList.add('on'); clearTimeout(hintTimer); if (sec) hintTimer = setTimeout(() => $('hint').classList.remove('on'), sec * 1000); }
 
 // ---------- 操作 ----------
 function row(){
@@ -530,7 +555,7 @@ const PAINT = [
   {t: 'set', o: {night: 1}},
   {t: 'nar', text: '是日，更定矣。', note: '（初更：晚上七點到九點）'},
   {t: 'q', q: '已經是晚上了，為什麼這幅畫還是白色的？', o: ['張岱忘了寫天黑', '大雪蓋住一切，雪會反光，四周仍是白茫茫', '湖上點了很多燈', '天快要亮了'], a: 1,
-   hint: '晚上走在下過雪的地方，地上是黑的還是白的？', ex: '雪會反射微弱的光，雪夜的湖面依然白茫茫一片，所以張岱在夜裡還能看見「上下一白」。'},
+   hint: '晚上走在下過雪的地方，地上是黑的還是白的？', ex: '雪會反射微弱的光，雪夜的湖面依然白茫茫一片，所以張岱在夜裡還能看見白茫茫的雪景。'},
   {t: 'set', o: {night: 0.08}},
   {t: 'set', o: {boat: 1}},
   {t: 'wait', s: 1.6},
@@ -566,16 +591,16 @@ function pnext(){
 function doColor(){
   const o = $('pk'); o.hidden = false; let wrong = 0, done = false;
   o.innerHTML = `<div class="pan"><div class="tt"></div><div class="sw"></div><div class="fb"></div></div>`;
-  o.querySelector('.tt').textContent = COLORQ.q;
+  setT(o.querySelector('.tt'), COLORQ.q);
   const fb = o.querySelector('.fb'), sw = o.querySelector('.sw');
   const btns = COLORQ.o.map(([name, col], j) => { const b = document.createElement('button');
     b.innerHTML = `<i style="background:${col}"></i>`; b.append(name);
     b.onclick = () => {
       if (done || b.classList.contains('no')) return;
-      if (j === COLORQ.a) { b.classList.add('yes'); dingSound(true); finish(wrong === 0); fb.textContent = COLORQ.ex; tgt({snow: 1}); return; }
+      if (j === COLORQ.a) { b.classList.add('yes'); dingSound(true); finish(wrong === 0); setT(fb, COLORQ.ex); tgt({snow: 1}); return; }
       wrong++; b.classList.add('no'); dingSound(false); Object.assign(TINT, {col, a: 0.6});
-      if (wrong === 1) fb.textContent = `整幅畫變成${name}色……好像不對。提示：${COLORQ.hint}`;
-      else { btns[COLORQ.a].classList.add('yes'); fb.textContent = '答案是雪白。' + COLORQ.ex; finish(false); tgt({snow: 1}); }
+      if (wrong === 1) setT(fb, `整幅畫變成${name}色……好像不對。提示：${COLORQ.hint}`);
+      else { btns[COLORQ.a].classList.add('yes'); setT(fb, '答案是雪白。' + COLORQ.ex); finish(false); tgt({snow: 1}); }
     }; sw.appendChild(b); return b; });
   function finish(ok){
     done = true; RES.push({q: COLORQ.q, ok, ans: '雪白', ex: COLORQ.ex});
@@ -646,7 +671,7 @@ function furCoat(){
   [[44, 24, -2.2], [41, 27, -2.6], [56, 24, -0.9], [59, 27, -0.5], [50, 27, -1.57]].forEach(([x, y, a]) => st.push(...feather(x, y, 9, a)));
   [[22, 86, 2.0], [36, 89, 1.7], [64, 89, 1.45], [78, 86, 1.15]].forEach(([x, y, a]) => st.push(...feather(x, y, 7, a)));
   return st; }
-const ITEM_HINT = {'酒壺': '酒是到了亭上，金陵客請他喝的，不是自己帶的。', '燈籠': '課文沒寫帶燈。再看看「擁○衣、○火」。',
+const ITEM_HINT = {'酒壺': '課文只寫「擁○衣、○火」，沒有寫帶酒。', '燈籠': '課文沒寫帶燈。再看看「擁○衣、○火」。',
   '書': '張岱是去看雪的，課文沒寫帶書。', '傘': '課文沒提到傘。再看看「擁○衣、○火」。', '釣竿': '他不是去釣魚，是去看雪的。'};
 function rnd(seed){ let x = seed * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
 // 毛筆一筆：頭尾細、中間粗，尾巴有飛白
@@ -682,7 +707,7 @@ function doPack(){
         fb.textContent = it.k === '爐火' ? '爐火：烤火取暖的小火爐，還可以溫酒。' : '毳衣：用鳥獸的細毛和羽毛做的厚衣服。「擁」是把它緊緊裹在身上——大雪夜的湖上真的很冷。';
         const after = () => { if (got === 2) done2(); };
         after(); // 毳的拆字動畫移到後面的筆記本（2026-12-27 老師要求）
-      } else { wrong++; dingSound(false); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb.textContent = ITEM_HINT[it.k]; }
+      } else { wrong++; dingSound(false); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); setT(fb, ITEM_HINT[it.k]); }
     };
   });
   function done2(){
@@ -847,7 +872,7 @@ const RD = [
      hint: '看看「人鳥聲俱絕」前面寫了什麼天氣？', ex: '因為「大雪三日」——連下三天大雪，人不出門、鳥也躲起來了。先找到「結果」，再往前找「原因」，這就是讀文章的方法。'}]},
   {at: 0.15, lines: 3, lead: '舟子：「相公，這種時候，湖上只有咱們一條船。」', qs: [
     {q: '為什麼湖上只有他們一條船？找出「時間」的線索，點一下。', a: ['更定矣'],
-     hint: '張岱是幾點出門的？想想古時候晚上「打更」。', ex: '「更定」是初更以後，大約晚上八點。大雪夜、又這麼晚，一般人早就不出門了——所以張岱才說「獨往」，舟子後來也說他「痴」。'}]}
+     hint: '張岱是幾點出門的？想想古時候晚上「打更」。', ex: '「更定」是初更以後，大約晚上八點。大雪夜、又這麼晚，一般人早就不出門了，所以湖上只有他們一條船。'}]}
 ];
 function rdCheck(){
   if (S.reading) return;
@@ -864,17 +889,17 @@ function rdShow(r){
   const ask = () => {
     const Q = r.qs[qi]; let wrong = 0, done = false;
     box.innerHTML = `<div class="tag">讀一讀，找證據</div>${qi === 0 ? `<div class="lead">${r.lead}</div>` : ''}<div class="q"></div><div class="txt"></div><div class="fb"></div>`;
-    box.querySelector('.q').textContent = Q.q;
+    setT(box.querySelector('.q'), Q.q);
     const txt = box.querySelector('.txt'), fb = box.querySelector('.fb'), cks = [];
     LINES.slice(0, r.lines).forEach(l => { (l.match(/[^，。、！？：；]+[，。、！？：；]?/g) || []).forEach(c => {
       const sp = document.createElement('span'); sp.className = 'ck'; sp.textContent = c; sp.onclick = () => pick(sp); txt.appendChild(sp); cks.push(sp); }); txt.appendChild(document.createElement('br')); });
     const good = sp => Q.a.includes(plain(sp.textContent));
     function pick(sp){
       if (done || sp.classList.contains('no')) return;
-      if (good(sp)) { sp.classList.add('yes'); dingSound(true); fb.textContent = Q.ex; finish(wrong === 0); return; }
+      if (good(sp)) { sp.classList.add('yes'); dingSound(true); setT(fb, Q.ex); finish(wrong === 0); return; }
       wrong++; sp.classList.add('no'); dingSound(false);
-      if (wrong === 1) fb.textContent = '提示：' + Q.hint;
-      else { cks.filter(good).forEach(c => c.classList.add('yes')); fb.textContent = '答案在這裡。' + Q.ex; finish(false); }
+      if (wrong === 1) setT(fb, '提示：' + Q.hint);
+      else { cks.filter(good).forEach(c => c.classList.add('yes')); setT(fb, '答案在這裡。' + Q.ex); finish(false); }
     }
     function finish(ok){
       done = true; RES.push({q: Q.q, ok, ans: Q.a.join(' 或 '), ex: Q.ex});
@@ -892,14 +917,14 @@ function rdEnd(){
 const MCQ = [
   {q: '「一痕、一點、一芥、兩三粒」照順序看，東西的大小有什麼變化？',
    o: ['越來越大', '越來越小', '差不多大', '忽大忽小'], a: 1,
-   hint: '想想剛剛拖的順序：長堤 → 亭子 → 船 → 人。',
+   hint: '想想剛剛找的順序：長堤 → 亭子 → 船 → 人。',
    ex: '長堤最長，亭子是一點，船像小草，人只剩米粒——越來越小，畫面像空拍機一樣越拉越遠。'},
   {q: '張岱坐在船上，其實看不到自己的船「像一根小草」。他這樣寫，最主要想表現什麼？',
    o: ['西湖的船都做得很小', '在廣大的天地之間，人顯得非常渺小', '那天霧太濃，看不清楚', '張岱覺得天氣很冷'], a: 1,
    hint: '天、雲、山、水「上下一白」那麼大；和它比起來，人呢？',
    ex: '張岱像跳到天上往下看，連自己也寫成畫裡的「兩三粒」。劉墉說這是「須彌芥子、滄海一粟」。'},
   {q: '張岱前面寫自己「獨往」，但放大一看船上卻有「兩三粒」人影。劉墉因此推測，船上除了張岱和船夫，可能還有誰？',
-   o: ['先上船的金陵客', '張岱隨身的僕人', '西湖的巡邏官兵', '船夫的家人'], a: 1,
+   o: ['一起出遊的朋友', '張岱隨身的僕人', '西湖的巡邏官兵', '船夫的家人'], a: 1,
    hint: '張岱加上搖船的舟子只有 2 個人，「兩三粒」暗示可能還有第 3 位貼身跟著出門的人喔！',
    ex: '劉墉在第 7 段細心推測：「也可能還有個張岱隨身的僕人，只是沒寫得很清楚。」連「兩三粒」都讀出了線索！'}
 ];
@@ -1027,16 +1052,16 @@ function qAsk(Q, nextLabel, onNext, cls){
   const box = $('quiz'); box.className = cls; box.hidden = false;
   let wrong = 0, done = false;
   box.innerHTML = `<div class="q"></div><div class="ops"></div><div class="fb"></div>`;
-  box.querySelector('.q').textContent = Q.q;
-  const btns = Q.o.map((t, j) => { const b = document.createElement('button'); b.textContent = 'ABCD'[j] + '　' + t;
+  setT(box.querySelector('.q'), Q.q);
+  const btns = Q.o.map((t, j) => { const b = document.createElement('button'); setT(b, 'ABCD'[j] + '　' + t);
     b.onclick = () => pick(j, b); box.querySelector('.ops').appendChild(b); return b; });
   const fb = box.querySelector('.fb');
   function pick(j, b){
     if (done || b.classList.contains('no')) return;
-    if (j === Q.a) { b.classList.add('yes'); dingSound(true); fb.textContent = Q.ex; finish(wrong === 0); return; }
+    if (j === Q.a) { b.classList.add('yes'); dingSound(true); setT(fb, Q.ex); finish(wrong === 0); return; }
     wrong++; b.classList.add('no'); dingSound(false);
-    if (wrong === 1) fb.textContent = '提示：' + Q.hint;
-    else { btns[Q.a].classList.add('yes'); fb.textContent = '答案是 ' + 'ABCD'[Q.a] + '。' + Q.ex; finish(false); }
+    if (wrong === 1) setT(fb, '提示：' + Q.hint);
+    else { btns[Q.a].classList.add('yes'); setT(fb, '答案是 ' + 'ABCD'[Q.a] + '。' + Q.ex); finish(false); }
   }
   function finish(ok){
     done = true; RES.push({q: Q.q, ok, ans: 'ABCD'[Q.a] + '　' + Q.o[Q.a], ex: Q.ex});
@@ -1061,17 +1086,17 @@ const STORY = [
   {t: 'nar', bg: 'ting', text: '到亭上，有兩人鋪氈對坐，一童子燒酒，爐正沸。'},
   {t: 'q', q: '「鋪氈對坐」的「氈」，是什麼東西？', o: ['竹蓆', '毛毯', '木凳', '棉被'], a: 1,
    hint: '天這麼冷，坐在亭子的地上，要先鋪什麼？', ex: '氈是毛毯。兩人帶著毛毯來鋪著坐，劉墉說：可見他們多麼「有備而來」。'},
-  {t: 'say', who: '金陵客', note: '（見余，大喜，曰）', text: '湖中焉得更有此人！', voice: {rate: 0.95, pitch: 1.1}},
+  {t: 'say', who: '亭上的客人', note: '（見余，大喜，曰）', text: '湖中焉得更有此人！', voice: {rate: 0.95, pitch: 1.1}},
   {t: 'q', q: '「湖中焉得更有此人！」意思最接近哪一句？', o: ['湖上怎麼還會有這樣的人！', '湖上哪裡找得到這個人？', '湖上一定還有別人吧？', '我們要找的人在湖上嗎？'], a: 0,
-   hint: '「焉得」是「怎麼能、哪裡會」；「更」是「還、又」。', ex: '金陵客以為大雪夜只有自己會來，沒想到「還有」這樣的人——所以是驚嘆句。'},
-  {t: 'q', q: '金陵客說這句話時，心情是什麼？', o: ['害怕有陌生人闖進來', '驚喜遇到和自己一樣的雅人', '生氣被人打擾', '失望湖上人太多'], a: 1,
+   hint: '「焉得」是「怎麼能、哪裡會」；「更」是「還、又」。', ex: '亭上的客人以為大雪夜只有自己會來，沒想到「還有」這樣的人——所以是驚嘆句。'},
+  {t: 'q', q: '亭上的客人說這句話時，心情是什麼？', o: ['害怕有陌生人闖進來', '驚喜遇到和自己一樣的雅人', '生氣被人打擾', '失望湖上人太多'], a: 1,
    hint: '課文寫他們見到張岱時「大喜」。', ex: '劉墉說：此情此時此景，能相遇，除了有緣，更驚訝彼此的雅興！'},
   {t: 'nar', text: '拉余同飲，余強飲三大白而別。'},
   {t: 'drink'},
   {t: 'q', q: '「三大白」的「白」指的是什麼？', o: ['白雪', '白酒', '酒杯', '白色的衣服'], a: 2,
    hint: '你剛剛舉了幾次杯？課本注釋：三大白＝三大……', ex: '白，指酒杯。「三大白」就是三大杯。'},
   {t: 'q', q: '「余強飲三大白」的「強」，意思最接近什麼？', o: ['強壯', '勉強、盡力', '強迫別人', '堅強'], a: 1,
-   hint: '這裡的「強」念ㄑㄧㄤˇ。張岱是被金陵客「拉」去喝的。', ex: '強，念ㄑㄧㄤˇ，勉強、盡力。遇到知音，再勉強也要喝三大杯——劉墉說張岱除了「飲」，更要「強飲」。'},
+   hint: '這裡的「強」念ㄑㄧㄤˇ。張岱是被客人「拉」去喝的。', ex: '強，念ㄑㄧㄤˇ，勉強、盡力。遇到知音，再勉強也要喝三大杯——劉墉說張岱除了「飲」，更要「強飲」。'},
   {t: 'nar', text: '問其姓氏，是金陵人客此。'},
   {t: 'q', q: '「是金陵人客此」的「客」是什麼意思？', o: ['客人', '到這裡作客', '客氣', '顧客'], a: 1,
    hint: '「客此」後面接的是地點，「客」在這裡是一個動作。', ex: '客此：到這裡作客。「客」在這裡當動詞用。金陵就是今天的南京。'},
@@ -1136,7 +1161,7 @@ function next(){
 function dlg(s){
   const d = $('dlg'); d.hidden = false; d.classList.toggle('mur', !!s.murmur);
   d.querySelector('.who').textContent = s.who || '';
-  d.querySelector('.nt').textContent = s.note || '';
+  setT(d.querySelector('.nt'), s.note || '');
   d.querySelector('.tx').textContent = '';
   ST.type = {full: s.text, n: 0, speed: s.murmur ? 0.16 : 0.055};
   // 老師說不需要語音（2026-12-27）：人物說話只顯示文字，不再用平板語音念
@@ -1163,7 +1188,7 @@ const DR = {on: false, n: 0, p: 0, hold: false, need: [0.9, 1.9, 3.2], drunk: 0,
 // 三張圖：drink（第一次倒酒、空杯）、drink2（舉杯喝）、drink3（再倒一杯）。座標是 2000×1125 原圖像素
 const DRB = {spout: [967, 708], bowl: [{x: 1003, y: 815, rx: 120, ry: 38, bot: 872}, null, {x: 1000, y: 802, rx: 122, ry: 36, bot: 860}]};
 function drPour(){ DR.ph = 'pour'; DR.pt = 0; DR.lvl = 0; const u = DR.ui; if (!u) return;
-  u.btn.classList.add('wait'); u.btn.querySelector('span').textContent = '倒酒中……'; u.fb.textContent = DR.n === 0 ? '金陵客提起酒壺，把你的大杯倒得滿滿的……' : '金陵客笑著提起酒壺，又給你倒滿……'; }
+  u.btn.classList.add('wait'); u.btn.querySelector('span').textContent = '倒酒中……'; u.fb.textContent = DR.n === 0 ? '客人提起酒壺，把你的大杯倒得滿滿的……' : '客人笑著提起酒壺，又給你倒滿……'; }
 const DR_MSG = [
   ['倒滿了！按住「喝」，把這一大白喝下去。', '好酒量！兩位客人拍手叫好。'],
   ['第二大白……按住，慢慢喝。（心裡想：其實……不太能喝了）', '頭開始有點暈了……'],
@@ -1236,7 +1261,7 @@ function doSort(s){
         g.remove(); c.classList.remove('drag'); if (hot) hot.classList.remove('hot');
         if (ev.type === 'pointercancel' || !hot) return;
         if (hot.dataset.k === k) { const sl = hot.querySelector('.slot'); if (sl.firstChild?.nodeType === 3) sl.textContent = ''; sl.appendChild(c); dingSound(true); fb.textContent = '對！';
-          if (--left === 0) { fb.textContent = s.ex; const n = document.createElement('button'); n.className = 'nx'; n.textContent = '繼續 ▶';
+          if (--left === 0) { setT(fb, s.ex); const n = document.createElement('button'); n.className = 'nx'; n.textContent = '繼續 ▶';
             n.onclick = () => { o.hidden = true; next(); }; o.querySelector('.pan').appendChild(n); } }
         else { dingSound(false); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); fb.textContent = `「${txt}」不是「${hot.dataset.k}」，再想想看。`; }
       };
@@ -1260,12 +1285,18 @@ function doCui(){ // 筆記本：毳 → 三個毛 → 毛茸茸的厚衣
 }
 function doZi(){ ST.zi = {t: 0, btn: false}; const z = $('zi'); z.hidden = false; z.querySelector('.big').hidden = true; z.querySelector('.cap').textContent = ''; }
 $('zi').querySelector('.big').onclick = () => { $('zi').hidden = true; ST.zi = null; next(); };
-function inkChar(ch, x, y, size, k, a = 1){ // 墨收攏成字：一開始模糊暈開，慢慢變清楚
+function inkChar(ch, x, y, size, k, a = 1, col = '#2b2a28'){ // 墨收攏成字：一開始模糊暈開，慢慢變清楚
   if (k <= 0 || a <= 0) return; ctx.save(); ctx.globalAlpha = Math.min(1, k * 1.4) * a;
   ctx.font = `700 ${size}px ${ZF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(30,29,28,.8)'; ctx.shadowBlur = 40 * (1 - k) + 2; ctx.fillStyle = '#2b2a28'; ctx.fillText(ch, x, y); ctx.restore();
+  ctx.shadowColor = col === '#2b2a28' ? 'rgba(30,29,28,.8)' : 'rgba(170,40,25,.6)'; ctx.shadowBlur = 40 * (1 - k) + 2; ctx.fillStyle = col; ctx.fillText(ch, x, y); ctx.restore();
 }
 // 墨影：先蓋在舟子身上變成一片墨，再一邊散開一邊飛到旁邊
+const ZRED = '#b8321f';
+function inkChar2(x, y, size, k){ // 「拏」：上半部奴黑色、下半部手紅色
+  if (k <= 0) return; const cut = y + size * 0.06;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - size, y - size, size * 2, cut - (y - size)); ctx.clip(); inkChar('拏', x, y, size, k); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(x - size, cut, size * 2, size); ctx.clip(); inkChar('拏', x, y, size, k, 1, ZRED); ctx.restore();
+}
 function inkGhost(m, c, inA, fly, tx, ty){
   if (!c.ink || inA <= 0) return; const p = m(c.x, c.y), f = p.f, w = c.w * f, h = c.h * f;
   const cx = p.x + w / 2, cy = p.y + h / 2, sc = 1 + 0.5 * fly, a = inA * (1 - fly);
@@ -1292,14 +1323,11 @@ function drawZi(m){
   const nuK = ease((t - 3.4) / 1.2), shK = ease((t - 7.2) / 1.2), mg = ease((t - 8.8) / 1.2);
   if (mg < 1) {
     inkChar('奴', nuP.x, nuP.y + (naP.y - sz * 0.26 - nuP.y) * mg, sz * (1 - 0.42 * mg), nuK);
-    inkChar('手', shP.x, shP.y + (naP.y + sz * 0.3 - shP.y) * mg, sz * 0.85 * (1 - 0.3 * mg), shK);
+    inkChar('手', shP.x, shP.y + (naP.y + sz * 0.3 - shP.y) * mg, sz * 0.85 * (1 - 0.3 * mg), shK, 1, ZRED);
   }
   if (mg > 0.85) {
     const k = Math.min(1, (mg - 0.85) / 0.15);
-    inkChar('拏', naP.x, naP.y, sz * 1.25, k);
-    const pk = ease((t - 10.4) / 0.8); // 拏和舟子之間畫一條淡淡的虛線做對照
-    if (pk > 0) { ctx.save(); ctx.globalAlpha = 0.45 * pk; ctx.strokeStyle = '#2b2a28'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(naP.x + sz * 0.7, naP.y); ctx.lineTo(naP.x + sz * 0.7 + (c.x - ZB.rx * f - naP.x - sz * 0.7) * pk, naP.y + (c.y - naP.y) * pk); ctx.stroke(); ctx.restore(); }
+    inkChar2(naP.x, naP.y, sz * 1.25, k);
   }
 }
 // ---- 路線圖：一個完滿的「圓」 ----
@@ -1340,7 +1368,7 @@ function showRes(){
   else { const h = document.createElement('div'); h.className = 'tt'; h.textContent = '要再看一次的題目'; ls.appendChild(h);
     bad.forEach(r => { const d = document.createElement('div'); d.className = 'it';
       d.innerHTML = '<div class="q"></div><div class="a"></div><div class="e"></div>';
-      d.querySelector('.q').textContent = r.q; d.querySelector('.a').textContent = '答案：' + r.ans; d.querySelector('.e').textContent = r.ex;
+      setT(d.querySelector('.q'), r.q); setT(d.querySelector('.a'), '答案：' + r.ans); setT(d.querySelector('.e'), r.ex);
       ls.appendChild(d); }); }
   o.querySelector('.nx').onclick = () => location.reload();
 }
@@ -1522,7 +1550,7 @@ const JUMPS = [
   ['一、划向湖心亭', () => { S.phase = 'row'; S.rev = 1.6; S.boatA = 1; showLine(0); showLine(1); showLine(2); document.querySelectorAll('.ctl').forEach(c => c.classList.add('on')); hint('按「划」往前，用 ◀ ▶ 把船頭對準湖心亭', 5); }],
   ['二、空拍拖字卡', () => { S.rev = 1.6; S.boatA = 1; S.bz = 0.27; startAir(); AIR.aO = 1; AIR.aT = 1; AIR.cam = {x: C0.x, y: C0.y, z: 1}; S.shrink = 1; airGo('q1'); dealCards(CARDS1); }],
   ['三、空拍理解題', () => { S.rev = 1.6; S.boatA = 1; S.bz = 0.27; startAir(); AIR.aO = 1; AIR.aT = 1; AIR.cam = {x: C0.x, y: C0.y, z: 1}; S.shrink = 1; AIR.placed = {hen: true, dian: true, jie: true, li: true}; airGo('mc'); $('air').classList.add('mc'); showLine(4); airMsg('湖上影子，惟長堤一痕、湖心亭一點，與余舟一芥、舟中人兩三粒而已。'); showQ(0); }],
-  ['四、登亭遇金陵客', () => jumpStory(0)],
+  ['四、登上湖心亭', () => jumpStory(0)],
   ['五、強飲三大白', () => jumpStory(STORY.findIndex(x => x.t === 'drink'))],
   ['六、回程舟子喃喃', () => jumpStory(STORY.findIndex(x => x.bg === 'back'))],
   ['七、劉墉的筆記本', () => jumpStory(STORY.findIndex(x => x.bg === 'note'))],
