@@ -1092,7 +1092,7 @@ function dlg(s){
   d.querySelector('.nt').textContent = s.note || '';
   d.querySelector('.tx').textContent = '';
   ST.type = {full: s.text, n: 0, speed: s.murmur ? 0.16 : 0.055};
-  if (s.t === 'say') speak(s.text, s.voice || {});
+  // 老師說不需要語音（2026-12-27）：人物說話只顯示文字，不再用平板語音念
 }
 function dlgTap(){
   if ($('dlg').hidden) return;
