@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"></head><body>
 <meta charset="utf-8">
 <title>湖心亭看雪文章理解</title>
 <meta name="claude:search" content="水墨風格的課文小遊戲：從一張空白宣紙開始，跟著〈湖心亭看雪〉一句一句把畫畫出來——選雪景的底色、聽人鳥聲消失、收行李帶上毳衣和爐火、點天雲山水把景色畫上去；再坐小船划向湖心亭，空拍找出一痕一點一芥兩三粒，到亭上遇見金陵客。只有爐火是紅色。">
@@ -7,7 +7,7 @@
 <style>
 /* 湖心亭看雪：第一段「划向湖心亭」試玩。全畫面黑白灰，唯一的紅是爐火。 */
 :root{--paper:#efeeea;--ink:#2b2a28;--mist:rgba(239,238,234,.9);color-scheme:light}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai","PingFang TC",serif;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai","PingFang TC",serif;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [hidden]{display:none!important}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #poem{transition:opacity 1s;position:fixed;top:calc(18px + env(safe-area-inset-top,0px));right:calc(20px + env(safe-area-inset-right,0px));writing-mode:vertical-rl;max-height:min(58vh,520px);display:flex;flex-direction:column;flex-wrap:wrap;gap:0 14px;align-content:flex-start;pointer-events:none}
@@ -55,6 +55,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #air{position:fixed;inset:0;pointer-events:none}
 #amsg{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--mist);border:1px solid #0002;border-radius:10px;padding:8px 18px;font-size:18px;line-height:1.5;text-align:left;max-width:min(620px,calc(100vw - 32px));box-shadow:0 2px 10px #0001}
 #air.mc #amsg{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
+@media (max-width:1000px){#air.mc #amsg{top:calc(54px + env(safe-area-inset-top,0px))}} /* 窄螢幕：放在「聲音」「跳段」按鈕下面，不要疊在一起 */
 #cards{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:14px;pointer-events:none}
 .wc{font:inherit;font-size:26px;letter-spacing:.1em;padding:10px 18px;background:#f7f6f2;border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 3px 10px #0002;cursor:grab;touch-action:none;transition:transform .15s,background .15s,color .15s}
 .wc.picked{background:#2b2a28;color:#f7f6f2;transform:translateY(-4px);box-shadow:0 6px 18px #0003}
@@ -84,7 +85,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #rd .next{display:block;margin:10px auto 0;font:inherit;font-size:17px;padding:8px 22px;border:1.5px solid var(--ink);border-radius:6px;background:#fff8;color:var(--ink);cursor:pointer}
 #quiz.st{right:auto;left:50%;transform:translateX(-50%);width:min(700px,calc(100vw - 32px))}
 #quiz.st .ops{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-#dlg{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 32px));min-height:96px;background:var(--mist);border:1px solid #0003;border-radius:10px;padding:16px 22px 30px;font-size:22px;line-height:1.7;box-shadow:0 6px 30px #0002;cursor:pointer}
+#dlg{box-sizing:border-box;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 32px));min-height:96px;background:var(--mist);border:1px solid #0003;border-radius:10px;padding:16px 22px 30px;font-size:22px;line-height:1.7;box-shadow:0 6px 30px #0002;cursor:pointer}
 #dlg .who{position:absolute;top:-16px;left:18px;background:var(--ink);color:#f4f3ef;font-size:17px;padding:3px 14px;border-radius:4px;letter-spacing:.1em}
 #dlg .who:empty{display:none}
 #dlg .nt{color:#777;font-size:17px;margin-right:.3em}
@@ -153,6 +154,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .rows .bin{display:grid;grid-template-columns:76px 1fr;min-height:60px;padding:0;gap:0;align-items:stretch}
 .rows .bin>b{font-size:34px;letter-spacing:0;display:flex;align-items:center;justify-content:flex-start;padding-left:12px;border-right:1.5px solid #0002;font-weight:700}
 .rows .slot{display:grid;gap:6px;justify-items:start;align-content:center;padding:6px 10px;color:#999;font-size:15px}
+.rows.two .bin{grid-template-columns:104px 1fr}.rows .bin>b{white-space:nowrap}
 .rows.wide .bin{grid-template-columns:132px 1fr}
 .rows.pick .bin{grid-template-columns:132px 200px 1fr}
 .rows .pk2{display:flex;align-items:center;gap:6px;padding:4px 8px;border-right:1.5px solid #0002}
@@ -180,7 +182,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #zi .cap{background:var(--mist);border:1px solid #0003;border-radius:10px;padding:12px 20px;font-size:22px;line-height:1.6;text-align:left;box-shadow:0 6px 30px #0002;min-height:1.6em}
 #zi .big{pointer-events:auto;margin:0}
 .zicv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:12px;pointer-events:auto;z-index:3}
-.pan{position:relative}
+.pan{position:relative;box-sizing:border-box} /* 寬度連內距一起算，窄螢幕才不會超出畫面（2026-12-29） */
 @media (orientation:portrait){#poem{max-height:34vh}}
 @media (prefers-reduced-motion:reduce){#poem p,#hint,.ctl,#start{transition:none}}
 /* 2026-12-27 老師要求：注音紅色、強調詞性藍色、講到「紅」的紅字紅色 */
@@ -201,6 +203,45 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* 答案卡的字靠左對齊 */
 .wc.sm{text-align:left}
 #sort .pile .wc.sm{justify-content:flex-start}
+/* 手機（窄螢幕）版面，2026-12-29：直排原文縮小、放在按鈕下面；跳出題目框時原文變淡，閱讀題框用滿整個寬度 */
+@media (max-width:600px){
+  #poem{top:calc(54px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));max-height:30vh;gap:0 8px}
+  #poem p{font-size:16px;letter-spacing:.1em}
+  body:has(#rd:not([hidden])) #poem,body:has(#pk:not([hidden])) #poem,body:has(#quiz:not([hidden])) #poem{opacity:.12}
+  #rd{left:10px;right:10px;transform:none;width:auto;top:calc(54px + env(safe-area-inset-top,0px));max-height:calc(100vh - 150px);padding:12px 14px}
+  #rd .txt{font-size:19px;line-height:2}
+  #dlg{font-size:19px;padding:12px 16px 26px;width:calc(100vw - 20px)}
+  .pan{padding:14px 14px}
+  .ov{padding-top:calc(52px + env(safe-area-inset-top,0px))} .ov .pan{max-height:calc(100vh - 60px)} /* 題目框排在上方按鈕下面 */
+  .rows.wide .bin{grid-template-columns:104px 1fr}.rows.wide .bin>b{font-size:22px}
+  .rows.pick .bin{grid-template-columns:104px 1fr}.rows.pick .bin .slot{grid-column:1/-1;border-top:1.5px solid #0002;min-height:52px}
+  .rows .pk2{border-right:0}.rows .pk2 span{font-size:20px;padding:4px 8px}
+}
+@media (max-height:500px){
+  #poem{max-height:calc(100vh - 80px)}
+  body:has(#rd:not([hidden])) #poem,body:has(#pk:not([hidden])) #poem,body:has(#quiz:not([hidden])) #poem{opacity:.12}
+  #rd{top:calc(50px + env(safe-area-inset-top,0px));max-height:calc(100vh - 58px);width:min(780px,calc(100vw - 40px))}
+  .ov{padding-top:calc(50px + env(safe-area-inset-top,0px));padding-bottom:6px} .ov .pan{max-height:calc(100vh - 56px)}
+  .pan{max-height:calc(100vh - 16px)}
+  #dlg{min-height:0;padding:10px 16px 22px;font-size:18px}
+  /* 手機橫放：分類表格放左邊、卡片放右邊，不用捲動就拖得到 */
+  #sort{padding:50px 10px 6px;place-items:start center}
+  #sort .pan{width:100%;max-height:calc(100vh - 56px);display:grid;grid-template-columns:1.15fr 1fr;gap:0 12px;align-content:start;padding:10px 12px}
+  #sort .pan .tt,#sort .pan .fb,#sort .pan .nx{grid-column:1/-1}
+  #sort .pan .tt{font-size:18px;margin-bottom:6px}
+  #sort .rows{gap:5px}
+  #sort .rows .bin{min-height:40px}
+  #sort .rows .bin>b{font-size:24px}
+  #sort .rows.wide .bin,#sort .rows.pick .bin{grid-template-columns:96px 1fr}
+  #sort .rows.wide .bin>b{font-size:19px}
+  #sort .rows.pick .bin .slot{grid-column:1/-1;border-top:1.5px solid #0002;min-height:40px}
+  #sort .rows .pk2{border-right:0}
+  #sort .rows .pk2 span{font-size:18px;padding:2px 7px}
+  #sort .pile{margin-top:0;grid-template-columns:1fr;gap:6px;align-content:start}
+  #sort .pile .wc.sm{min-height:0;font-size:16px;padding:6px 10px}
+  #sort .rows .bin .wc.sm{font-size:15px;padding:3px 8px}
+  #sort .pan .fb{margin-top:6px;font-size:16px}
+}
 </style>
 
 <canvas id="gl"></canvas>
@@ -338,8 +379,8 @@ const texReady = new Promise(res => {
     gl.uniform1i(U.T, 0); res();
   }; im.src = IMG_LAKE;
 });
-// 空船（火爐和煙擦掉）：收行李時點了「爐火」火爐才出現、點了「毳衣」衣服才出現（2026-12-29 老師要求）
-const boatEmpty = new Image(); let boatEmptyGray = null, coatCv = null;
+// 空船（火爐和煙擦掉）：收行李時點了「爐火」火爐才出現（2026-12-29 老師要求）
+const boatEmpty = new Image(); let boatEmptyGray = null;
 boatEmpty.onload = () => { try { const c = document.createElement('canvas'); c.width = boatEmpty.width; c.height = boatEmpty.height;
   const g = c.getContext('2d'); g.drawImage(boatEmpty, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
   for (let i = 0; i < a.length; i += 4) { const y = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; a[i] = a[i + 1] = a[i + 2] = y; }
@@ -545,7 +586,7 @@ addEventListener('keyup', e => { keys[e.code] = 0;
 
 // ================= 開場：跟著課文一句一句把畫畫出來 =================
 // R：畫面上每樣東西畫到哪裡（0＝還沒畫，1＝畫好）；RT：要慢慢變成的值
-const R = {sky: 0, mtn: 0, wat: 0, dike: 0, pav: 0, mist: 0, cloud: 0, wash: 0, snow: 0, night: 0, fire: 0, stove: 0, coat: 0, boat: 0, bs: 0, bc: 0, bm: 0};
+const R = {sky: 0, mtn: 0, wat: 0, dike: 0, pav: 0, mist: 0, cloud: 0, wash: 0, snow: 0, night: 0, fire: 0, stove: 0, boat: 0, bs: 0, bc: 0, bm: 0};
 const BL_ROW = [0.3, 0.5, 0.15]; // 划船時天、雲、山的墨色（作畫後停在這個值）
 const RT = Object.assign({}, R);
 const TINT = {col: '#000', a: 0};
@@ -719,7 +760,7 @@ function doPack(){
     b.append(cv, it.k); box.appendChild(b); cvs.push([cv, it]);
     b.onclick = () => {
       if (b.classList.contains('got')) return;
-      if (it.ok) { b.classList.add('got'); dingSound(true); got++; tgt(it.k === '爐火' ? {stove: 1} : {coat: 1});
+      if (it.ok) { b.classList.add('got'); dingSound(true); got++; if (it.k === '爐火') tgt({stove: 1}); // 毳衣不放上船（2026-12-29 老師說一件衣服擺在船上太怪）
         fb.textContent = it.k === '爐火' ? '爐火：烤火取暖的小火爐，還可以溫酒。' : '毳衣：用鳥獸的細毛和羽毛做的厚衣服。「擁」是把它緊緊裹在身上——大雪夜的湖上真的很冷。';
         const after = () => { if (got === 2) done2(); };
         after(); // 毳的拆字動畫移到後面的筆記本（2026-12-27 老師要求）
@@ -954,7 +995,7 @@ const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x);
 // 空拍圖：原圖座標 ↔ 畫面座標
 const airF = () => Math.max(W / IW, H / IH);
 // 鏡頭不要移出圖外（不然邊緣會露出空白）
-function fitCam(c){ const f = airF() * c.z, hw = W / 2 / f, hh = H / 2 / f;
+function fitCam(c){ if (c.free) return c; const f = airF() * c.z, hw = W / 2 / f, hh = H / 2 / f;
   return {x: hw * 2 >= IW ? IW / 2 : Math.max(hw, Math.min(IW - hw, c.x)), y: hh * 2 >= IH ? IH / 2 : Math.max(hh, Math.min(IH - hh, c.y)), z: c.z}; }
 function a2s(x, y, c = AIR.cam){ c = fitCam(c); const f = airF() * c.z; return {x: (x - c.x) * f + W / 2, y: (y - c.y) * f + H / 2}; }
 function s2a(x, y){ const c = fitCam(AIR.cam), f = airF() * c.z; return {x: (x - W / 2) / f + c.x, y: (y - H / 2) / f + c.y}; }
@@ -1278,7 +1319,7 @@ function doSort(s){
   o.innerHTML = `<div class="pan"><div class="tt"></div><div class="rows"></div><div class="pile"></div><div class="fb"></div></div>`;
   o.querySelector('.tt').textContent = s.title;
   o.querySelector('.pile').style.setProperty('--cols', s.cards.length <= 4 ? 2 : 3);
-  o.querySelector('.rows').classList.toggle('wide', s.boxes.some(k => k.length > 2)); // 「無我之境」這種四個字的類別，左欄放寬
+  o.querySelector('.rows').classList.toggle('wide', s.boxes.some(k => k.length > 2)); o.querySelector('.rows').classList.toggle('two', s.boxes.every(k => k.length === 2)); // 「無聲」「有聲」兩個字：左欄放寬一點，不要斷成兩行 // 「無我之境」這種四個字的類別，左欄放寬
   const bins = o.querySelector('.rows'), pile = o.querySelector('.pile'), fb = o.querySelector('.fb');
   let picks = s.pick ? s.pick.length : 0; // 有 pick：每格先圈「主觀／客觀」，圈完才出現卡片（2026-12-29 老師要求）
   if (picks) { bins.classList.add('pick'); pile.classList.add('wait'); setT(fb, s.pickHint || '先在每一格圈出對的詞。'); }
@@ -1535,7 +1576,11 @@ function drawStory(){
   if (bg === 'back' && BG.back && ST.zi) drawZi(coverImg(BG.back, 0, 1.02, 1100, 600));
   if (bg === 'note' || bg === 'route') {
     ctx.fillStyle = '#efeeea'; ctx.fillRect(0, 0, W, H);
-    if (SKY2.complete) { AIR.cam = {x: C0.x, y: C0.y, z: 1}; drawSky(SKY2, bg === 'route' ? 0.85 : 0.22, AIR.cam); }
+    // 路線圖：圓放在上方按鈕和下方對話框之間，太大就縮小（手機直放、橫放都看得到整個圓，2026-12-29）
+    let cam = {x: C0.x, y: C0.y, z: 1};
+    if (bg === 'route') { const F0 = airF(), top = 52, bot = H - 130, rmax = Math.min(W * 0.42, (bot - top) / 2 * 0.92), z = Math.min(1, rmax / (RR * F0)), f = F0 * z;
+      cam = {x: RC.x, y: RC.y - ((top + bot) / 2 - H / 2) / f, z, free: true}; }
+    if (SKY2.complete) { AIR.cam = cam; drawSky(SKY2, bg === 'route' ? 0.85 : 0.22, AIR.cam); }
   }
   if (bg === 'route') { const RS = rtState();
     const u = RS.u, f = airF() * AIR.cam.z, pts = Array.from({length: 241}, (_, k) => { const q = routePt(k / 240), p = a2s(q[0], q[1]); return [p.x, p.y]; });
@@ -1581,8 +1626,12 @@ function reset(){
   clearTimeout(P.timer); P.i = -1; for (const k in R) R[k] = RT[k] = 0; TINT.a = 0;
   $('pk').hidden = true; $('words').hidden = true; $('zi').hidden = true; ST.zi = null; if (ST.cuiBox) { ST.cuiBox.remove(); ST.cuiBox = null; } DR.on = false; DR.drunk = 0; ambStop();
 }
+// 畫面不能被兩指縮放（iPad Safari 不理 user-scalable，要另外擋；連點兩下放大已由 body 的 touch-action:none 擋住），2026-12-29
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive: false}));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
 async function start(){
   if (S.phase !== 'start') return;
+  try { await Promise.race([document.fonts.load('700 40px "LXGW WenKai TC"', '拏奴手毳毛圓天雲山水'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} // 字體先載好，畫在畫面上的書法字才不會用到別的字型
   if (!AC) initAudio(); else AC.resume?.();
   $('snd').hidden = !AC;
   await texReady;
@@ -1734,16 +1783,10 @@ function frame(now){
       const b = boatXf();
       ctx.save(); ctx.globalAlpha = S.boatA;
       ctx.translate(b.x + b.w / 2, b.y + b.h); ctx.rotate(b.rot); ctx.translate(-(b.x + b.w / 2), -(b.y + b.h));
-      const stoveA = ph === 'paint' ? R.stove : 1, coatA = ph === 'paint' ? R.coat : 1;
+      const stoveA = ph === 'paint' ? R.stove : 1;
       if (stoveA < 0.995 && boatEmptyGray) { ctx.drawImage(boatEmptyGray, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA * stoveA; }
       if (boatGray && fireA < 0.995) { ctx.drawImage(boatGray, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA * fireA; }
       if (fireA > 0.005) ctx.drawImage(boatImg, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA;
-      // 毳衣：放在船艙左邊的船板上
-      if (coatA > 0.005) { if (!coatCv) { const t = document.createElement('canvas'); t.width = t.height = 192; paintItem(t, ITEMS[0], 1);
-          coatCv = document.createElement('canvas'); coatCv.width = coatCv.height = 192; const g = coatCv.getContext('2d'); g.setTransform(1.92, 0, 0, 1.92, 0, 0);
-          g.fillStyle = '#ebe8e1'; g.beginPath(); ITEMS[0].wash[0].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); // 底色：讓衣服在深色船艙裡看得清楚
-          g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }
-        const k = b.w / 1120; ctx.globalAlpha = S.boatA * coatA; ctx.drawImage(coatCv, b.x + 300 * k, b.y + 200 * k, 180 * k, 180 * k); ctx.globalAlpha = S.boatA; }
       // 爐火：微微閃動的紅光（全畫面唯一的顏色）
       const f = boatPt(FIRE.x, FIRE.y, b), fl = 0.75 + 0.25 * Math.sin(S.t * 9) * Math.sin(S.t * 5.3 + 1);
       const gr = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, b.w * 0.07);
