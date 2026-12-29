@@ -153,7 +153,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .rows .bin{display:grid;grid-template-columns:76px 1fr;min-height:60px;padding:0;gap:0;align-items:stretch}
 .rows .bin>b{font-size:34px;letter-spacing:0;display:flex;align-items:center;justify-content:flex-start;padding-left:12px;border-right:1.5px solid #0002;font-weight:700}
 .rows .slot{display:grid;gap:6px;justify-items:start;align-content:center;padding:6px 10px;color:#999;font-size:15px}
-.rows.wide .bin{grid-template-columns:132px 1fr}.rows.wide .bin>b{font-size:26px}
+.rows.wide .bin{grid-template-columns:132px 1fr}
+.rows.pick .bin{grid-template-columns:132px 200px 1fr}
+.rows .pk2{display:flex;align-items:center;gap:6px;padding:4px 8px;border-right:1.5px solid #0002}
+.rows .pk2 span{font-size:22px;padding:4px 10px;white-space:nowrap;letter-spacing:0;border:2.5px solid transparent;border-radius:50%;cursor:pointer;color:var(--ink)}
+.rows .pk2 span.cir{border-color:#c0392b}
+.rows .pk2 span.no{animation:sh .35s;color:#999}
+#sort .pile.wait{visibility:hidden}.rows.wide .bin>b{font-size:26px}
 .rows .bin .wc.sm{font-size:19px;padding:6px 10px;background:#fff;color:var(--ink)}
 #sort .pile{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:10px}
 #sort .pile .wc.sm{font-size:19px;padding:9px 12px;display:flex;align-items:center;justify-content:center;min-height:52px}
@@ -1154,8 +1160,9 @@ const STORY = [
   {t: 'q', q: '那寫人的後半呢？「景」和「人」哪個比較大？', o: ['景比較大：還是一片白茫茫', '人比較大：亭上的人說話、喝酒，成了主角', '一樣大', '後半沒有寫到人'], a: 1,
    hint: '後半寫的是雪景，還是人說的話、做的事？', ex: '後半人成了主角：見面、大喜、拉著喝酒、舟子說痴，「我」的存在感很強——這是「有我之境」。'},
   {t: 'nar', who: '劉墉的筆記本', text: '再看「我」的情感。後半「大喜」「強飲」「痴」，心情直接寫出來，是主觀的；前半只寫景物，心情藏在景裡，看起來很客觀。'},
-  {t: 'sort', title: '把「情感」和「主觀、客觀」放進對的境界', boxes: ['無我之境', '有我之境'],
-   cards: [['情感藏在景物裡（上下一白、兩三粒）', '無我之境'], ['情感直接寫出來（大喜、強飲、痴）', '有我之境'], ['看起來客觀', '無我之境'], ['主觀', '有我之境']],
+  {t: 'sort', title: '先在每一格圈出「主觀」或「客觀」，再把「情感」卡片拖到對的境界', boxes: ['無我之境', '有我之境'], opts: ['主觀', '客觀'], pick: ['客觀', '主觀'],
+   pickHint: '先圈一圈：無我之境、有我之境，各是主觀還是客觀？',
+   cards: [['情感藏在景物裡（上下一白、兩三粒）', '無我之境'], ['情感直接寫出來（大喜、強飲、痴）', '有我之境']],
    ex: '無我之境：「我」小、情感藏在景裡、看起來客觀；有我之境：「我」大、情感直接寫出、是主觀的。'},
   {t: 'q', q: '前半是「無我之境」，是不是代表張岱寫雪景時，心裡沒有任何感情？', o: ['對，他只是把風景記下來', '不是，感情藏在景物裡，讀得出安靜、孤獨的心境', '不是，他其實很生氣', '對，因為他忘了寫自己'], a: 1,
    hint: '讀「人鳥聲俱絕」「上下一白」，你感覺到的是熱鬧還是安靜？', ex: '無我之境不是沒有感情，而是把感情藏在景物裡（寓情於景）。天地一片白、自己小得像米粒，讀得出張岱安靜、孤獨的心境。'},
@@ -1266,7 +1273,14 @@ function doSort(s){
   o.querySelector('.pile').style.setProperty('--cols', s.cards.length <= 4 ? 2 : 3);
   o.querySelector('.rows').classList.toggle('wide', s.boxes.some(k => k.length > 2)); // 「無我之境」這種四個字的類別，左欄放寬
   const bins = o.querySelector('.rows'), pile = o.querySelector('.pile'), fb = o.querySelector('.fb');
-  s.boxes.forEach(k => { const b = document.createElement('div'); b.className = 'bin'; b.dataset.k = k; b.innerHTML = '<b></b><div class="slot">把卡片拖到這裡</div>'; setT(b.firstChild, k); bins.appendChild(b); });
+  let picks = s.pick ? s.pick.length : 0; // 有 pick：每格先圈「主觀／客觀」，圈完才出現卡片（2026-12-29 老師要求）
+  if (picks) { bins.classList.add('pick'); pile.classList.add('wait'); setT(fb, s.pickHint || '先在每一格圈出對的詞。'); }
+  s.boxes.forEach((k, bi) => { const b = document.createElement('div'); b.className = 'bin'; b.dataset.k = k; b.innerHTML = '<b></b>' + (picks ? '<div class="pk2"></div>' : '') + '<div class="slot">把卡片拖到這裡</div>'; setT(b.firstChild, k); bins.appendChild(b);
+    if (picks) s.opts.forEach(w => { const sp = document.createElement('span'); sp.textContent = w; b.querySelector('.pk2').appendChild(sp);
+      sp.onclick = () => { const box = b.querySelector('.pk2'); if (box.querySelector('.cir')) return;
+        if (w === s.pick[bi]) { sp.classList.add('cir'); dingSound(true);
+          if (--picks === 0) { pile.classList.remove('wait'); setT(fb, '圈對了！現在把下面的卡片拖到對的格子。'); } else setT(fb, '對！再圈另一格。'); }
+        else { dingSound(false); sp.classList.remove('no'); void sp.offsetWidth; sp.classList.add('no'); setT(fb, `「${k}」是「${w}」嗎？想想「我」的情感有沒有直接寫出來。`); } }; }); });
   let left = s.cards.length;
   s.cards.slice().sort(() => Math.random() - .5).forEach(([txt, k]) => {
     const c = document.createElement('div'); c.className = 'wc sm'; c.textContent = txt;
