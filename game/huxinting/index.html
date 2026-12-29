@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
 <meta charset="utf-8">
-<title>湖心亭看雪・試玩</title>
+<title>湖心亭看雪文章理解</title>
 <meta name="claude:search" content="水墨風格的課文小遊戲：從一張空白宣紙開始，跟著〈湖心亭看雪〉一句一句把畫畫出來——選雪景的底色、聽人鳥聲消失、收行李帶上毳衣和爐火、點天雲山水把景色畫上去；再坐小船划向湖心亭，空拍找出一痕一點一芥兩三粒，到亭上遇見金陵客。只有爐火是紅色。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -1404,7 +1404,14 @@ function doEnding(){
     b.onclick = () => { f.hidden = true; next(); }; f.appendChild(b); }, 1200 + sp.length * 1500);
 }
 // ---- 成績：列出答錯的題目、正確答案和說明 ----
+// 學生版（github.io）：「印・跳段」要全部玩完才出現，玩完記在這台平板上（2026-12-29 老師要求）。網址加 ?teacher 老師可以直接用。
+function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+const STUDENT = /github\.io$/.test(location.hostname) && !/[?&]teacher\b/.test(location.search);
+const canJump = () => !STUDENT || lsGet('hxt_done') === '1';
+$('tbtn').hidden = !canJump();
 function showRes(){
+  lsSet('hxt_done', '1'); $('tbtn').hidden = false;
   const ok = RES.filter(r => r.ok).length, bad = RES.filter(r => !r.ok), o = $('res'); o.hidden = false;
   o.innerHTML = `<div class="pan"><h2>遊湖結束</h2><div class="sc">第一次就答對 <b>${ok}</b> / ${RES.length} 題</div><div class="ls"></div><button class="nx">再遊一次</button></div>`;
   const ls = o.querySelector('.ls');
@@ -1581,9 +1588,11 @@ async function start(){
   await texReady;
   reset();
   $('start').style.opacity = 0; setTimeout(() => $('start').hidden = true, 1200);
-  if (location.hash === '#sky') return JUMPS[2][1]();
-  if (location.hash === '#ting') return jumpStory(0);
-  if (location.hash === '#row') return JUMPS[1][1]();
+  if (canJump()) {
+    if (location.hash === '#sky') return JUMPS[2][1]();
+    if (location.hash === '#ting') return jumpStory(0);
+    if (location.hash === '#row') return JUMPS[1][1]();
+  }
   S.phase = 'paint'; pnext();
 }
 $('go').onclick = start;
