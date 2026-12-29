@@ -338,6 +338,13 @@ const texReady = new Promise(res => {
     gl.uniform1i(U.T, 0); res();
   }; im.src = IMG_LAKE;
 });
+// 空船（火爐和煙擦掉）：收行李時點了「爐火」火爐才出現、點了「毳衣」衣服才出現（2026-12-29 老師要求）
+const boatEmpty = new Image(); let boatEmptyGray = null, coatCv = null;
+boatEmpty.onload = () => { try { const c = document.createElement('canvas'); c.width = boatEmpty.width; c.height = boatEmpty.height;
+  const g = c.getContext('2d'); g.drawImage(boatEmpty, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const y = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; a[i] = a[i + 1] = a[i + 2] = y; }
+  g.putImageData(d, 0, 0); boatEmptyGray = c; } catch (e) {} };
+boatEmpty.src = 'img/boat_empty.webp';
 const boatImg = new Image(); let boatGray = null;
 boatImg.onload = () => { // 灰色版的船：爐火還沒帶上船前，畫面完全沒有顏色
   try { const c = document.createElement('canvas'); c.width = boatImg.width; c.height = boatImg.height;
@@ -538,7 +545,7 @@ addEventListener('keyup', e => { keys[e.code] = 0;
 
 // ================= 開場：跟著課文一句一句把畫畫出來 =================
 // R：畫面上每樣東西畫到哪裡（0＝還沒畫，1＝畫好）；RT：要慢慢變成的值
-const R = {sky: 0, mtn: 0, wat: 0, dike: 0, pav: 0, mist: 0, cloud: 0, wash: 0, snow: 0, night: 0, fire: 0, boat: 0, bs: 0, bc: 0, bm: 0};
+const R = {sky: 0, mtn: 0, wat: 0, dike: 0, pav: 0, mist: 0, cloud: 0, wash: 0, snow: 0, night: 0, fire: 0, stove: 0, coat: 0, boat: 0, bs: 0, bc: 0, bm: 0};
 const BL_ROW = [0.3, 0.5, 0.15]; // 划船時天、雲、山的墨色（作畫後停在這個值）
 const RT = Object.assign({}, R);
 const TINT = {col: '#000', a: 0};
@@ -712,7 +719,7 @@ function doPack(){
     b.append(cv, it.k); box.appendChild(b); cvs.push([cv, it]);
     b.onclick = () => {
       if (b.classList.contains('got')) return;
-      if (it.ok) { b.classList.add('got'); dingSound(true); got++;
+      if (it.ok) { b.classList.add('got'); dingSound(true); got++; tgt(it.k === '爐火' ? {stove: 1} : {coat: 1});
         fb.textContent = it.k === '爐火' ? '爐火：烤火取暖的小火爐，還可以溫酒。' : '毳衣：用鳥獸的細毛和羽毛做的厚衣服。「擁」是把它緊緊裹在身上——大雪夜的湖上真的很冷。';
         const after = () => { if (got === 2) done2(); };
         after(); // 毳的拆字動畫移到後面的筆記本（2026-12-27 老師要求）
@@ -1718,8 +1725,16 @@ function frame(now){
       const b = boatXf();
       ctx.save(); ctx.globalAlpha = S.boatA;
       ctx.translate(b.x + b.w / 2, b.y + b.h); ctx.rotate(b.rot); ctx.translate(-(b.x + b.w / 2), -(b.y + b.h));
+      const stoveA = ph === 'paint' ? R.stove : 1, coatA = ph === 'paint' ? R.coat : 1;
+      if (stoveA < 0.995 && boatEmptyGray) { ctx.drawImage(boatEmptyGray, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA * stoveA; }
       if (boatGray && fireA < 0.995) { ctx.drawImage(boatGray, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA * fireA; }
-      ctx.drawImage(boatImg, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA;
+      if (fireA > 0.005) ctx.drawImage(boatImg, b.x, b.y, b.w, b.h); ctx.globalAlpha = S.boatA;
+      // 毳衣：放在船艙左邊的船板上
+      if (coatA > 0.005) { if (!coatCv) { const t = document.createElement('canvas'); t.width = t.height = 192; paintItem(t, ITEMS[0], 1);
+          coatCv = document.createElement('canvas'); coatCv.width = coatCv.height = 192; const g = coatCv.getContext('2d'); g.setTransform(1.92, 0, 0, 1.92, 0, 0);
+          g.fillStyle = '#ebe8e1'; g.beginPath(); ITEMS[0].wash[0].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); // 底色：讓衣服在深色船艙裡看得清楚
+          g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }
+        const k = b.w / 1120; ctx.globalAlpha = S.boatA * coatA; ctx.drawImage(coatCv, b.x + 300 * k, b.y + 200 * k, 180 * k, 180 * k); ctx.globalAlpha = S.boatA; }
       // 爐火：微微閃動的紅光（全畫面唯一的顏色）
       const f = boatPt(FIRE.x, FIRE.y, b), fl = 0.75 + 0.25 * Math.sin(S.t * 9) * Math.sin(S.t * 5.3 + 1);
       const gr = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, b.w * 0.07);
