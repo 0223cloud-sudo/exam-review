@@ -153,6 +153,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .rows .bin{display:grid;grid-template-columns:76px 1fr;min-height:60px;padding:0;gap:0;align-items:stretch}
 .rows .bin>b{font-size:34px;letter-spacing:0;display:grid;place-items:center;border-right:1.5px solid #0002;font-weight:700}
 .rows .slot{display:grid;gap:6px;justify-items:start;align-content:center;padding:6px 10px;color:#999;font-size:15px}
+.rows.wide .bin{grid-template-columns:132px 1fr}.rows.wide .bin>b{font-size:26px}
 .rows .bin .wc.sm{font-size:19px;padding:6px 10px;background:#fff;color:var(--ink)}
 #sort .pile{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:10px}
 #sort .pile .wc.sm{font-size:19px;padding:9px 12px;display:flex;align-items:center;justify-content:center;min-height:52px}
@@ -1127,6 +1128,12 @@ const STORY = [
   {t: 'sort', title: '這些句子是「無聲」還是「有聲」？', boxes: ['無聲', '有聲'],
    cards: [['大雪三日，湖中人鳥聲俱絕', '無聲'], ['天與雲、與山、與水，上下一白', '無聲'], ['見余，大喜，曰：「湖中焉得更有此人！」', '有聲'], ['舟子喃喃曰：「莫說相公痴……」', '有聲']],
    ex: '寂靜的雪景是「無聲」，亭上的笑語和舟子的喃喃是「有聲」。'},
+  {t: 'nar', who: '劉墉的筆記本', text: '劉墉又說：這篇有「有我之境」，也有「無我之境」。有我之境：「我」的情感很明顯；無我之境：「我」和景物融在一起，情感藏在景物裡。'},
+  {t: 'sort', title: '這些句子屬於「無我之境」還是「有我之境」？', boxes: ['無我之境', '有我之境'],
+   cards: [['霧凇沆碭，天與雲、與山、與水，上下一白', '無我之境'], ['長堤一痕、湖心亭一點，與余舟一芥、舟中人兩三粒而已', '無我之境'], ['見余，大喜，曰：「湖中焉得更有此人！」', '有我之境'], ['拉余同飲，余強飲三大白而別', '有我之境']],
+   ex: '前半寫雪景，沒有情緒詞，連自己都寫成「兩三粒」，是「無我之境」；後半有「大喜」「強飲」，遇到知己的驚喜很明顯，是「有我之境」。'},
+  {t: 'q', q: '前半是「無我之境」，是不是代表張岱寫雪景時，心裡沒有任何感情？', o: ['對，他只是把風景記下來', '不是，感情藏在景物裡，讀得出安靜、孤獨的心境', '不是，他其實很生氣', '對，因為他忘了寫自己'], a: 1,
+   hint: '讀「人鳥聲俱絕」「上下一白」，你感覺到的是熱鬧還是安靜？', ex: '無我之境不是沒有感情，而是把感情藏在景物裡（寓情於景）。天地一片白、自己小得像米粒，讀得出張岱安靜、孤獨的心境。'},
   {t: 'nar', bg: 'route', who: '劉墉的筆記本', text: '劉墉說，這篇的結構像一個「圓」。我們跟著張岱的路線，一筆一筆把它畫出來。'},
   {t: 'q', q: '這趟旅程，一開始張岱是怎麼出發的？', o: ['更定以後，拏一小舟，獨往湖心亭看雪', '白天和朋友走長堤過去', '金陵客派船來接他', '早上起床就去釣魚'], a: 0,
    hint: '回想開頭：「是日，更定矣，余拏一小舟……」', ex: '更定以後，張岱拏一小舟，獨往湖心亭看雪——這是第一筆。'},
@@ -1243,6 +1250,7 @@ function doSort(s){
   o.innerHTML = `<div class="pan"><div class="tt"></div><div class="rows"></div><div class="pile"></div><div class="fb"></div></div>`;
   o.querySelector('.tt').textContent = s.title;
   o.querySelector('.pile').style.setProperty('--cols', s.cards.length === 4 ? 2 : 3);
+  o.querySelector('.rows').classList.toggle('wide', s.boxes.some(k => k.length > 2)); // 「無我之境」這種四個字的類別，左欄放寬
   const bins = o.querySelector('.rows'), pile = o.querySelector('.pile'), fb = o.querySelector('.fb');
   s.boxes.forEach(k => { const b = document.createElement('div'); b.className = 'bin'; b.dataset.k = k; b.innerHTML = '<b></b><div class="slot">把卡片拖到這裡</div>'; b.firstChild.textContent = k; bins.appendChild(b); });
   let left = s.cards.length;
